@@ -1,0 +1,709 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "jasmine",
+ "name": {
+  "zh": "茉莉水巷",
+  "en": "Jasmine Waterway"
+ },
+ "meta": {
+  "key": "F pentatonic",
+  "melody": "Mo Li Hua (Qing-dynasty folk song), traditional, public domain",
+  "composer": "Traditional melody; arranged and procedurally rendered by the Resonant Atlas project",
+  "instruments": [
+   "zither",
+   "bamboo flute",
+   "harp",
+   "string ensemble",
+   "wood blocks"
+  ],
+  "difficulty": 2,
+  "headRadius": 0.2,
+  "finishPadBeats": 3
+ },
+ "audio": {
+  "files": [
+   "track.m4a",
+   "track.mp3"
+  ],
+  "durationSec": 90.345,
+  "sampleRate": 44100,
+  "syncOnsetSec": 0.30002,
+  "lufs": -15.0,
+  "truePeakDb": -1.06
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 88
+  }
+ ],
+ "beatZeroSec": 3.027273,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 116,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 5.866667
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "D5",
+   "voice": "zither"
+  },
+  {
+   "beat": 6.0,
+   "note": "A4",
+   "voice": "zither"
+  },
+  {
+   "beat": 8,
+   "note": "A4",
+   "voice": "zither"
+  },
+  {
+   "beat": 10.0,
+   "note": "D5",
+   "voice": "zither"
+  },
+  {
+   "beat": 11.0,
+   "note": "F5",
+   "voice": "zither"
+  },
+  {
+   "beat": 12.0,
+   "note": "C5",
+   "voice": "zither"
+  },
+  {
+   "beat": 14.0,
+   "note": "C5",
+   "voice": "zither"
+  },
+  {
+   "beat": 16.0,
+   "note": "A4",
+   "voice": "zither"
+  },
+  {
+   "beat": 18.0,
+   "note": "D5",
+   "voice": "zither"
+  },
+  {
+   "beat": 19.0,
+   "note": "F5",
+   "voice": "zither"
+  },
+  {
+   "beat": 20.0,
+   "note": "C5",
+   "voice": "zither"
+  },
+  {
+   "beat": 22.0,
+   "note": "C5",
+   "voice": "zither"
+  },
+  {
+   "beat": 24.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 25.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 26.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 28.0,
+   "note": "D6",
+   "voice": "flute"
+  },
+  {
+   "beat": 29.0,
+   "note": "D6",
+   "voice": "flute"
+  },
+  {
+   "beat": 30.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 32.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 34.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 36.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 38.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 40.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 41.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 42.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 44.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 46.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 48.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 50.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 51.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 52.0,
+   "note": "C5",
+   "voice": "flute"
+  },
+  {
+   "beat": 54.0,
+   "note": "D5",
+   "voice": "flute"
+  },
+  {
+   "beat": 55.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 56.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 58.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 59.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 60.0,
+   "note": "C5",
+   "voice": "flute"
+  },
+  {
+   "beat": 64,
+   "note": "F5",
+   "voice": "zither"
+  },
+  {
+   "beat": 65.0,
+   "note": "D5",
+   "voice": "zither"
+  },
+  {
+   "beat": 66.0,
+   "note": "C5",
+   "voice": "zither"
+  },
+  {
+   "beat": 67.0,
+   "note": "A4",
+   "voice": "zither"
+  },
+  {
+   "beat": 68.0,
+   "note": "G4",
+   "voice": "zither"
+  },
+  {
+   "beat": 69.0,
+   "note": "A4",
+   "voice": "zither"
+  },
+  {
+   "beat": 70.0,
+   "note": "C5",
+   "voice": "zither"
+  },
+  {
+   "beat": 72,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 73.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 74.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 75.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 76.0,
+   "note": "D6",
+   "voice": "flute"
+  },
+  {
+   "beat": 77.0,
+   "note": "D6",
+   "voice": "flute"
+  },
+  {
+   "beat": 78.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 79.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 80.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 81.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 82.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 83.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 84.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 86.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 87.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 88.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 89.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 90.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 92.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 93.0,
+   "note": "D6",
+   "voice": "flute"
+  },
+  {
+   "beat": 94.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 96.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 97.0,
+   "note": "A5",
+   "voice": "flute"
+  },
+  {
+   "beat": 98.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 99.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 100.0,
+   "note": "C5",
+   "voice": "flute"
+  },
+  {
+   "beat": 101.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 102.0,
+   "note": "D5",
+   "voice": "flute"
+  },
+  {
+   "beat": 103.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 104.0,
+   "note": "G5",
+   "voice": "flute"
+  },
+  {
+   "beat": 106.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 107.0,
+   "note": "F5",
+   "voice": "flute"
+  },
+  {
+   "beat": 108.0,
+   "note": "C5",
+   "voice": "flute"
+  },
+  {
+   "beat": 110.0,
+   "note": "C6",
+   "voice": "flute"
+  },
+  {
+   "beat": 112,
+   "note": "F6",
+   "voice": "flute"
+  },
+  {
+   "beat": 114.0,
+   "note": "C6",
+   "voice": "flute"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 150
+  },
+  {
+   "beat": 24,
+   "ms": 145
+  },
+  {
+   "beat": 64,
+   "ms": 150
+  },
+  {
+   "beat": 72,
+   "ms": 135
+  },
+  {
+   "beat": 112,
+   "ms": 150
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "推窗",
+    "en": "Opening the shutters"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 8,
+   "id": "A1",
+   "name": {
+    "zh": "水巷 · 起",
+    "en": "Waterway · first line"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 24,
+   "id": "A2",
+   "name": {
+    "zh": "花香 · 承",
+    "en": "Fragrance · third line"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 40,
+   "id": "A3",
+   "name": {
+    "zh": "石桥 · 转",
+    "en": "Stone bridge · turn"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 52,
+   "id": "A4",
+   "name": {
+    "zh": "归舟 · 合",
+    "en": "Boats home · close"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 64,
+   "id": "INTER",
+   "name": {
+    "zh": "涟漪",
+    "en": "Ripples"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 72,
+   "id": "B1",
+   "name": {
+    "zh": "满园花开",
+    "en": "The whole garden"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 88,
+   "id": "B2",
+   "name": {
+    "zh": "月门 · 再现",
+    "en": "Moon gates"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 100,
+   "id": "B3",
+   "name": {
+    "zh": "花落满舟",
+    "en": "Petals on the boats"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 112,
+   "id": "CODA",
+   "name": {
+    "zh": "远山",
+    "en": "Far hills"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 9.0
+  },
+  {
+   "beat": 15.0
+  },
+  {
+   "beat": 19.5
+  },
+  {
+   "beat": 25.5
+  },
+  {
+   "beat": 29.5
+  },
+  {
+   "beat": 37.0
+  },
+  {
+   "beat": 41.5
+  },
+  {
+   "beat": 49.0
+  },
+  {
+   "beat": 53.0
+  },
+  {
+   "beat": 58.5
+  },
+  {
+   "beat": 64.5
+  },
+  {
+   "beat": 68.5
+  },
+  {
+   "beat": 72.5
+  },
+  {
+   "beat": 76.5
+  },
+  {
+   "beat": 79.5
+  },
+  {
+   "beat": 83.5
+  },
+  {
+   "beat": 87.5
+  },
+  {
+   "beat": 92.5
+  },
+  {
+   "beat": 96.5
+  },
+  {
+   "beat": 100.5
+  },
+  {
+   "beat": 103.5
+  },
+  {
+   "beat": 109.0
+  },
+  {
+   "beat": 115.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "light",
+   "value": 0.0
+  },
+  {
+   "beat": 8,
+   "type": "bloom",
+   "zone": 0
+  },
+  {
+   "beat": 24,
+   "type": "light",
+   "value": 0.35
+  },
+  {
+   "beat": 24,
+   "type": "bloom",
+   "zone": 1
+  },
+  {
+   "beat": 40,
+   "type": "bloom",
+   "zone": 2
+  },
+  {
+   "beat": 64,
+   "type": "light",
+   "value": 0.5
+  },
+  {
+   "beat": 72,
+   "type": "bloom",
+   "zone": 3
+  },
+  {
+   "beat": 74,
+   "type": "light",
+   "value": 0.9
+  },
+  {
+   "beat": 88,
+   "type": "bloom",
+   "zone": 4
+  },
+  {
+   "beat": 112,
+   "type": "light",
+   "value": 1.0
+  },
+  {
+   "beat": 112,
+   "type": "pavilion",
+   "value": 1
+  },
+  {
+   "beat": 116,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}

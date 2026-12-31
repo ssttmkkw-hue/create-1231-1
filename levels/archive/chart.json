@@ -1,0 +1,956 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "archive",
+ "name": {
+  "zh": "极光档案馆",
+  "en": "Aurora Archive"
+ },
+ "meta": {
+  "key": "D minor",
+  "composer": "Resonant Atlas project (original, procedurally rendered)",
+  "instruments": [
+   "cello-like lead",
+   "synth arpeggio",
+   "analog bass",
+   "string ensemble",
+   "bells",
+   "electronic kit"
+  ],
+  "difficulty": 3,
+  "headRadius": 0.2,
+  "finishPadBeats": 3
+ },
+ "audio": {
+  "files": [
+   "track.m4a",
+   "track.mp3"
+  ],
+  "durationSec": 94.891,
+  "sampleRate": 44100,
+  "syncOnsetSec": 0.30002,
+  "lufs": -15.0,
+  "truePeakDb": -1.57
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 132
+  }
+ ],
+ "beatZeroSec": 2.118182,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 184,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 7.26
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "A4",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 6.0,
+   "note": "D5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 8.0,
+   "note": "F5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "E5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 14.0,
+   "note": "C5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 16,
+   "note": "D4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 18.0,
+   "note": "F4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 19.0,
+   "note": "A4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "A#4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 23.0,
+   "note": "A4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "F4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 26.0,
+   "note": "A4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 27.0,
+   "note": "C5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 28.0,
+   "note": "E5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 32.0,
+   "note": "D5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 34.0,
+   "note": "A4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 35.0,
+   "note": "F4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "G4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 37.5,
+   "note": "F4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 39.0,
+   "note": "D4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 40.0,
+   "note": "G4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 42.0,
+   "note": "A#4",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 43.0,
+   "note": "D5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "C#5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 46.0,
+   "note": "E5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 48,
+   "note": "D5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 50.0,
+   "note": "F5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 51.0,
+   "note": "A5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 52.0,
+   "note": "A#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 53.5,
+   "note": "F5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 55.0,
+   "note": "D5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "C5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 58.0,
+   "note": "C6",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 59.0,
+   "note": "A5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "G5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 61.5,
+   "note": "E5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 63.0,
+   "note": "C5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 64.0,
+   "note": "A#4",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 66.0,
+   "note": "A#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 67.0,
+   "note": "D6",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 68.0,
+   "note": "A5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 69.5,
+   "note": "F5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 71.0,
+   "note": "D5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 72.0,
+   "note": "A#4",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 73.0,
+   "note": "D5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 74.0,
+   "note": "F5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 75.0,
+   "note": "A#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 76.0,
+   "note": "A5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 78.0,
+   "note": "C#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 79.0,
+   "note": "E5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 80,
+   "note": "D5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 84.0,
+   "note": "E5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 88.0,
+   "note": "F5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 92.0,
+   "note": "A4",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 94.0,
+   "note": "D5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 96.0,
+   "note": "A#4",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 100.0,
+   "note": "C#5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 104.0,
+   "note": "D5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 106.0,
+   "note": "F5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 108.0,
+   "note": "E5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 109.0,
+   "note": "G5",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 110.0,
+   "note": "C6",
+   "voice": "bell_lead"
+  },
+  {
+   "beat": 112,
+   "note": "G5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 114.0,
+   "note": "A#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 116.0,
+   "note": "A5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 118.0,
+   "note": "C#6",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 120.0,
+   "note": "D6",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 121.0,
+   "note": "A#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 122.0,
+   "note": "F5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 123.0,
+   "note": "A#5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 124.0,
+   "note": "E6",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 125.0,
+   "note": "C6",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 126.0,
+   "note": "G5",
+   "voice": "arp_lead"
+  },
+  {
+   "beat": 128,
+   "note": "D5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 130.0,
+   "note": "F5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 131.0,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 132.0,
+   "note": "A#5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 134.0,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 135.0,
+   "note": "F5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 136.0,
+   "note": "F5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 137.0,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 138.0,
+   "note": "C6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 140.0,
+   "note": "E6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 142.0,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 143.0,
+   "note": "C6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 144.0,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 145.0,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 146.0,
+   "note": "F5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 147.0,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 148.0,
+   "note": "G5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 149.5,
+   "note": "F5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 151.0,
+   "note": "D5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 152.0,
+   "note": "G5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 153.0,
+   "note": "A#5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 154.0,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 155.0,
+   "note": "G6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 156.0,
+   "note": "A6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 158.0,
+   "note": "E6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 159.0,
+   "note": "C#6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 160.0,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 161.0,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 162.0,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 163.0,
+   "note": "F6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 164.0,
+   "note": "A#5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 165.5,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 167.0,
+   "note": "F6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 168.0,
+   "note": "E6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 169.0,
+   "note": "G6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 170.0,
+   "note": "E6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 171.0,
+   "note": "C6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 172.0,
+   "note": "D6",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 176,
+   "note": "A5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 178.0,
+   "note": "F5",
+   "voice": "cello_lead"
+  },
+  {
+   "beat": 180.0,
+   "note": "D5",
+   "voice": "cello_lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 120
+  },
+  {
+   "beat": 48,
+   "ms": 108
+  },
+  {
+   "beat": 80,
+   "ms": 120
+  },
+  {
+   "beat": 112,
+   "ms": 105
+  },
+  {
+   "beat": 128,
+   "ms": 96
+  },
+  {
+   "beat": 160,
+   "ms": 92
+  },
+  {
+   "beat": 176,
+   "ms": 115
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "星门 · 引子",
+    "en": "Star gate · intro"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 16,
+   "id": "A1",
+   "name": {
+    "zh": "弦歌 · 主题",
+    "en": "String song · theme"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 32,
+   "id": "A2",
+   "name": {
+    "zh": "主题 · 应答",
+    "en": "Theme · answer"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 48,
+   "id": "B1",
+   "name": {
+    "zh": "琶音长廊",
+    "en": "Arpeggio gallery"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 64,
+   "id": "B2",
+   "name": {
+    "zh": "长廊 · 攀升",
+    "en": "Gallery · climb"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 80,
+   "id": "C1",
+   "name": {
+    "zh": "失重 · 间奏",
+    "en": "Weightless · break"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 96,
+   "id": "C2",
+   "name": {
+    "zh": "间奏 · 星图",
+    "en": "Break · star chart"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 112,
+   "id": "BUILD",
+   "name": {
+    "zh": "蓄势",
+    "en": "Build"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 128,
+   "id": "D1",
+   "name": {
+    "zh": "极光 · 高潮",
+    "en": "Aurora · climax"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 144,
+   "id": "D2",
+   "name": {
+    "zh": "高潮 · 回旋",
+    "en": "Climax · turn"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 160,
+   "id": "D3",
+   "name": {
+    "zh": "最终攀升",
+    "en": "Final ascent"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 176,
+   "id": "CODA",
+   "name": {
+    "zh": "天文台 · 尾声",
+    "en": "Observatory · coda"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 10.0
+  },
+  {
+   "beat": 18.5
+  },
+  {
+   "beat": 23.5
+  },
+  {
+   "beat": 27.5
+  },
+  {
+   "beat": 34.5
+  },
+  {
+   "beat": 39.5
+  },
+  {
+   "beat": 43.5
+  },
+  {
+   "beat": 49.0
+  },
+  {
+   "beat": 52.75
+  },
+  {
+   "beat": 58.5
+  },
+  {
+   "beat": 62.25
+  },
+  {
+   "beat": 66.5
+  },
+  {
+   "beat": 70.25
+  },
+  {
+   "beat": 74.5
+  },
+  {
+   "beat": 78.5
+  },
+  {
+   "beat": 86.0
+  },
+  {
+   "beat": 95.0
+  },
+  {
+   "beat": 107.0
+  },
+  {
+   "beat": 111.0
+  },
+  {
+   "beat": 117.0
+  },
+  {
+   "beat": 121.5
+  },
+  {
+   "beat": 125.5
+  },
+  {
+   "beat": 130.5
+  },
+  {
+   "beat": 134.5
+  },
+  {
+   "beat": 137.5
+  },
+  {
+   "beat": 143.5
+  },
+  {
+   "beat": 146.5
+  },
+  {
+   "beat": 150.25
+  },
+  {
+   "beat": 153.5
+  },
+  {
+   "beat": 158.5
+  },
+  {
+   "beat": 161.5
+  },
+  {
+   "beat": 164.75
+  },
+  {
+   "beat": 168.5
+  },
+  {
+   "beat": 174.0
+  },
+  {
+   "beat": 182.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "aurora",
+   "value": 0.05
+  },
+  {
+   "beat": 16,
+   "type": "aurora",
+   "value": 0.2
+  },
+  {
+   "beat": 48,
+   "type": "aurora",
+   "value": 0.5
+  },
+  {
+   "beat": 48,
+   "type": "pulse",
+   "value": 1
+  },
+  {
+   "beat": 80,
+   "type": "aurora",
+   "value": 0.35
+  },
+  {
+   "beat": 80,
+   "type": "pulse",
+   "value": 0
+  },
+  {
+   "beat": 80,
+   "type": "float",
+   "value": 1
+  },
+  {
+   "beat": 112,
+   "type": "aurora",
+   "value": 0.5
+  },
+  {
+   "beat": 128,
+   "type": "aurora",
+   "value": 1.0
+  },
+  {
+   "beat": 128,
+   "type": "pulse",
+   "value": 1
+  },
+  {
+   "beat": 128,
+   "type": "float",
+   "value": 0
+  },
+  {
+   "beat": 128,
+   "type": "drop",
+   "value": 1
+  },
+  {
+   "beat": 176,
+   "type": "observatory",
+   "value": 1
+  },
+  {
+   "beat": 176,
+   "type": "pulse",
+   "value": 0
+  },
+  {
+   "beat": 184,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}
