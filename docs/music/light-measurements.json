@@ -27,7 +27,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11650,
-   "renderMs": 1581,
+   "renderMs": 1367,
    "trackNotes": 307,
    "turnNotes": 114,
    "tapPitches": 20
@@ -59,7 +59,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 7509,
-   "renderMs": 752,
+   "renderMs": 672,
    "trackNotes": 229,
    "turnNotes": 65,
    "tapPitches": 16
@@ -89,7 +89,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 6960,
-   "renderMs": 739,
+   "renderMs": 618,
    "trackNotes": 221,
    "turnNotes": 87,
    "tapPitches": 10
@@ -121,7 +121,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 12209,
-   "renderMs": 918,
+   "renderMs": 844,
    "trackNotes": 346,
    "turnNotes": 86,
    "tapPitches": 14
@@ -152,7 +152,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 9997,
-   "renderMs": 876,
+   "renderMs": 769,
    "trackNotes": 287,
    "turnNotes": 73,
    "tapPitches": 9
@@ -185,7 +185,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11380,
-   "renderMs": 1021,
+   "renderMs": 944,
    "trackNotes": 318,
    "turnNotes": 80,
    "tapPitches": 10
@@ -216,7 +216,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 13295,
-   "renderMs": 1012,
+   "renderMs": 943,
    "trackNotes": 393,
    "turnNotes": 87,
    "tapPitches": 11
@@ -247,7 +247,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11150,
-   "renderMs": 808,
+   "renderMs": 720,
    "trackNotes": 283,
    "turnNotes": 120,
    "tapPitches": 10
@@ -279,7 +279,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 10325,
-   "renderMs": 828,
+   "renderMs": 762,
    "trackNotes": 282,
    "turnNotes": 85,
    "tapPitches": 14

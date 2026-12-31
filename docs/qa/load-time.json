@@ -1,50 +1,56 @@
 [
-  {
-    "profile": "slow-200kbit",
-    "build": "old",
-    "menuSec": 8.1,
-    "menuKB": 187,
-    "levelSec": 64.8,
-    "levelKB": 1470
-  },
-  {
-    "profile": "slow-200kbit",
-    "build": "new",
-    "menuSec": 8.3,
-    "menuKB": 193,
-    "levelSec": 5.4,
-    "levelKB": 14
-  },
-  {
-    "profile": "slow4g-1.6Mbit",
-    "build": "old",
-    "menuSec": 1.4,
-    "menuKB": 187,
-    "levelSec": 12.1,
-    "levelKB": 1470
-  },
-  {
-    "profile": "slow4g-1.6Mbit",
-    "build": "new",
-    "menuSec": 1.4,
-    "menuKB": 193,
-    "levelSec": 5,
-    "levelKB": 14
-  },
-  {
-    "profile": "unthrottled",
-    "build": "old",
-    "menuSec": 0.1,
-    "menuKB": 187,
-    "levelSec": 4.3,
-    "levelKB": 1470
-  },
-  {
-    "profile": "unthrottled",
-    "build": "new",
-    "menuSec": 0.1,
-    "menuKB": 193,
-    "levelSec": 4.8,
-    "levelKB": 14
-  }
+ {
+  "profile": "slow-200kbit",
+  "build": "old",
+  "level": "starlight",
+  "menuSec": 8.1,
+  "menuKB": 187,
+  "levelSec": 64.9,
+  "levelKB": 1470
+ },
+ {
+  "profile": "slow-200kbit",
+  "build": "new",
+  "level": "starlight",
+  "menuSec": 8.3,
+  "menuKB": 193,
+  "levelSec": 5.5,
+  "levelKB": 14
+ },
+ {
+  "profile": "slow4g-1.6Mbit",
+  "build": "old",
+  "level": "starlight",
+  "menuSec": 1.4,
+  "menuKB": 187,
+  "levelSec": 12.4,
+  "levelKB": 1470
+ },
+ {
+  "profile": "slow4g-1.6Mbit",
+  "build": "new",
+  "level": "starlight",
+  "menuSec": 1.4,
+  "menuKB": 193,
+  "levelSec": 5,
+  "levelKB": 14
+ },
+ {
+  "profile": "unthrottled",
+  "build": "old",
+  "level": "starlight",
+  "menuSec": 0.1,
+  "menuKB": 187,
+  "levelSec": 4.2,
+  "levelKB": 1470
+ },
+ {
+  "profile": "unthrottled",
+  "build": "new",
+  "level": "starlight",
+  "menuSec": 0.1,
+  "menuKB": 193,
+  "levelSec": 4.6,
+  "levelKB": 14
+ }
 ]

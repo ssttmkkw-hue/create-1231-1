@@ -54,6 +54,10 @@ async function ensureServer() {
 }
 
 let browser;
+// Every run that plays a level passes `nostall`: on this software rasteriser a frame takes 50-220 ms and
+// now and then more than the 250 ms at which the game pauses itself, so with the guard on a run can
+// stop for a reason that has nothing to do with what is being checked. (That is how the guard was seen
+// working: it paused these very runs. It has no check of its own in this suite.)
 async function open(viewport, query = '', storage = null) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 900 });
   if (storage !== null) await context.addInitScript((v) => localStorage.setItem('resonant-atlas.save', v), storage);
@@ -343,7 +347,7 @@ const tests = {
 
   // ------------------------------------------------------------------ real input, failure, retry
   async input() {
-    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
     const chart = await chartOf(page, 'conservatory');
     const spb = 60 / chart.tempoMap[0].bpm;
     const turnTimes = chart.turns.map((t) => chart.beatZeroSec + t.beat * spb);
@@ -394,7 +398,7 @@ const tests = {
   // ------------------------------------------------------------------ pause, resume, backgrounding
   // ------------------------------------------------------------------ round 2: timing feedback, pull, latency hint
   async feedback() {
-    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
     const chart = await chartOf(page, 'conservatory');
     const spb = 60 / chart.tempoMap[0].bpm;
     const turnTimes = chart.turns.map((t) => chart.beatZeroSec + t.beat * spb);
@@ -447,7 +451,7 @@ const tests = {
   },
 
   async pause() {
-    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0');
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0&nostall');
     await loadLevel(page, 'estuary');
     await page.click('#begin');
     await waitSong(page, 5);
@@ -487,7 +491,7 @@ const tests = {
 
   // ------------------------------------------------------------------ practice mode
   async practice() {
-    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
     await loadLevel(page, 'archive', true);
     const e0 = (await snap(page)).energy;
     const buttons = await page.$$('.phrases button');
@@ -577,7 +581,7 @@ const tests = {
       const errors = [];
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-      await page.goto(`http://127.0.0.1:4175${PREFIX}?dev&auto=1&q=low&overlay=0`);
+      await page.goto(`http://127.0.0.1:4175${PREFIX}?dev&auto=1&q=low&overlay=0&nostall`);
       await page.waitForFunction(() => window.__atlas && document.querySelector('[data-play]'));
       await loadLevel(page, 'estuary');
       await page.click('#begin');
@@ -609,7 +613,7 @@ const tests = {
 
   // ------------------------------------------------------------------ repeated retries and level switches
   async endurance() {
-    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
     await page.evaluate(() => {
       const g = window.__atlas;
       g.save.settings.freePlay = true;

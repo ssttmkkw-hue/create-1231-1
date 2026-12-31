@@ -67,7 +67,7 @@ flat_old = [v['flatness2to10k'] for v in oldmix['levels'].values()]
 flat_new = [v['flatness2to10k'] for v in light['levels'].values()]
 lt = {(r['profile'], r['build']): r for r in loadtime}
 slow_old, slow_new = lt[('slow-200kbit', 'old')], lt[('slow-200kbit', 'new')]
-w(f"| Music feels heavy and split, with some noise; not crisp like a music box | The mixes layered 7–10 voices with noise-based percussion (shaker, brushes, wind chimes). Noise meter (spectral flatness 2–10 kHz): {min(flat_old)}–{max(flat_old)} on those mixes | New music engine: one bright lead and two or three quiet voices, struck or plucked tones only, no percussion, no noise sources, no limiter. Same meter now {min(flat_new)}–{max(flat_new)} |")
+w(f"| Music feels heavy and split, with some noise; not crisp like a music box | The mixes layered 6–10 pitched voices (`music/scores/*.score.json`) plus percussion built from noise (shaker, brushes, wind chimes) and a soft kick. Noise meter (spectral flatness 2–10 kHz): {min(flat_old)}–{max(flat_old)} on those mixes | New music engine: one bright lead and two or three quiet voices, struck or plucked tones only, no percussion, no noise sources, no limiter. Same meter now {min(flat_new)}–{max(flat_new)} |")
 w('| The sound on a tap feels out of place | There was no note on a tap at all; the only tap-related sound was a pickup chime walking up a fixed scale, unrelated to the tune | The tap plays the tune: every turn is a note of the melody, rendered in the lead instrument and started by the tap. No tap, no note. Crystals echo the last tune note an octave up |')
 w(f"| A level takes one to two minutes to load | Each level downloaded a {slow_old['levelKB']} kB audio file; on a {200} kbit/s link that alone took {slow_old['levelSec']} s (measured below) | Music is a score of about 10 kB rendered in the browser; chart, score and scenery code load in parallel. Same link: {slow_new['levelSec']} s, {slow_new['levelKB']} kB |")
 w('| Wants different music; scenery may be simpler | — | Three new levels on well-known tunes (Ode to Joy, 送别, Für Elise) with one deliberately plain parametric scene in three themes |')
@@ -93,7 +93,8 @@ w('')
 w('## Music meters (`npm run music:meter`)')
 w('')
 w('The nine scores rendered to WAV by the game\'s own synthesiser (tune included, as a perfect player')
-w('hears it), then measured. These are meters, not ears.')
+w(f"hears it) at {light['sampleRate']} Hz, then measured. In the browser the same code renders at 32 kHz (partials above 14.4 kHz are")
+w('left out there). These are meters, not ears.')
 w('')
 w('| World | Loudness (LUFS) | True peak (dBTP) | Noise meter: flatness 2–10 kHz | Tune over accompaniment (dB) | Share of the tune played by taps | 6–16 kHz band (dB rel. total) | Clipped samples |')
 w('|---|---|---|---|---|---|---|---|')
@@ -302,6 +303,12 @@ w('- **Human play of the new levels.** Difficulty and readability of worlds 7–
 w('  person; the modelled play-test was not re-run for them.')
 w('- **The look of the previous commit.** The block-shaped head and lower camera came with the commit this')
 w('  round started from; they were seen here only in the screenshots of this run.')
+w('- **The stall guard and frame cost.** Every browser run here has the stall guard switched off (`nostall`).')
+w('  With it on, runs on this software rasteriser were paused by the guard: frames take 50–220 ms here and')
+w('  sometimes pass the 250 ms limit. The build of the previous commit (`a8994f8`) behaved the same way when')
+w('  tried on the same day, and its first worlds render more slowly here than in the report committed before')
+w('  that commit\'s look changes (Conservatory about 86 ms a frame then, about 125 ms now, same triangle count).')
+w('  Whether that matters on a phone GPU was not measured; the cause was not investigated in this round.')
 w('- **GitHub Pages itself.** Only the sub-path layout was simulated locally.')
 w('')
 

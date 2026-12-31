@@ -173,7 +173,7 @@ Tried and dropped: a painted horizon wrapped around the camera. The flattest sho
 
 ### 4.1 诊断（都有文件可查）
 
-- **“重、有杂音”**：旧编曲每首叠了 7–10 个声部，还有用噪声做的打击乐（沙锤、刷子、风铃）和高频提升。
+- **“重、有杂音”**：旧编曲每首叠了 6–10 个有音高的声部（见 `music/scores/*.score.json`），外加用噪声做的打击乐（沙锤、刷子、风铃）、软底鼓和高频提升。
   用同一把“噪声尺”（2–10 kHz 频谱平坦度）量，旧混音是 0.007–0.022（`docs/music/round3-mix-meters.json`），新音乐是 0–0.0002（`docs/music/light-measurements.json`）。
 - **“点击的声音违和”**：查代码发现点击其实**没有任何音符**，唯一与操作有关的声音是吃晶体时按固定音阶往上走的提示音，和旋律无关。
 - **“加载一两分钟”**：线上每关要下载一个约 1.5 MB 的音频文件。限速 200 kbit/s 实测旧版进关 65 秒左右，与反馈吻合（`docs/qa/load-time.json`）。

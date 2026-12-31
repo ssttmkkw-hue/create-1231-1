@@ -1,23 +1,28 @@
 {
- "startedAt": "2026-12-31T06:42:05+00:00",
- "total": 101,
- "passed": 101,
+ "startedAt": "2026-12-31T18:07:48+00:00",
+ "total": 200,
+ "passed": 200,
  "failed": 0,
  "files": [
   {
    "file": "tests/unit/camera.test.ts",
-   "tests": 16,
-   "passed": 16
+   "tests": 41,
+   "passed": 41
   },
   {
    "file": "tests/unit/levels.test.ts",
-   "tests": 25,
-   "passed": 25
+   "tests": 73,
+   "passed": 73
   },
   {
    "file": "tests/unit/misc.test.ts",
-   "tests": 19,
-   "passed": 19
+   "tests": 20,
+   "passed": 20
+  },
+  {
+   "file": "tests/unit/path.test.ts",
+   "tests": 11,
+   "passed": 11
   },
   {
    "file": "tests/unit/route.test.ts",
@@ -30,9 +35,14 @@
    "passed": 21
   },
   {
+   "file": "tests/unit/synth.test.ts",
+   "tests": 15,
+   "passed": 15
+  },
+  {
    "file": "tests/unit/tempo.test.ts",
-   "tests": 8,
-   "passed": 8
+   "tests": 7,
+   "passed": 7
   }
  ]
 }
