@@ -300,6 +300,60 @@ const tests = {
   },
 
   // ------------------------------------------------------------------ pause, resume, backgrounding
+  // ------------------------------------------------------------------ round 2: timing feedback, pull, latency hint
+  async feedback() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    const chart = await chartOf(page, 'conservatory');
+    const spb = 60 / chart.tempoMap[0].bpm;
+    const turnTimes = chart.turns.map((t) => chart.beatZeroSec + t.beat * spb);
+    await loadLevel(page, 'conservatory');
+    await page.click('#begin');
+    await waitState(page, ['countdown', 'playing']);
+    // eight real key presses, every one 60 ms late
+    const LATE = 0.06;
+    let judgeSeen = null;
+    for (let i = 0; i < 8; i++) {
+      await pressAt(page, turnTimes[i] + LATE);
+      if (i === 3) {
+        await sleep(60);
+        judgeSeen = await page.evaluate(() => {
+          const j = document.querySelector('.judge');
+          return j ? { cls: j.className, text: j.textContent } : null;
+        });
+      }
+    }
+    await sleep(200);
+    const mid = await snap(page);
+    check('feedback: eight taps 60 ms late all turn the ribbon and it survives', mid.turns === 8 && mid.alive, `turns=${mid.turns} alive=${mid.alive}`);
+    check('feedback: each turn shows its timing grade, and that it was late', !!judgeSeen && /show/.test(judgeSeen.cls) && /late/.test(judgeSeen.cls) && (judgeSeen.text ?? '').length > 0, JSON.stringify(judgeSeen));
+    await shot(page, 'conservatory-judge-portrait');
+    const failed = await waitState(page, ['failed'], 20000);
+    await page.waitForSelector('#fail-panel', { timeout: 5000 });
+    const tend = failed.summary?.tendencyMs;
+    report.measurements.tapTendency = { injectedLateMs: LATE * 1000, measuredMedianMs: tend === null || tend === undefined ? null : +tend.toFixed(1) };
+    check('feedback: the run reports a late tendency close to the injected 60 ms', typeof tend === 'number' && Math.abs(tend - 60) < 25, `median ${tend?.toFixed?.(1)} ms`);
+    const hasFix = await page.$('#tend-fix');
+    check('feedback: the fail panel offers to compensate', !!hasFix, (await page.textContent('#fail-panel') ?? '').replace(/\s+/g, ' ').slice(0, 140));
+    if (hasFix) {
+      await shot(page, 'conservatory-tendency-portrait');
+      await page.click('#tend-fix');
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save')));
+      const off = saved.settings.inputOffsetMs;
+      check('feedback: one tap stores the compensation as the input offset', Math.abs(off - Math.round(tend)) <= 1, `inputOffsetMs=${off}`);
+      // with the compensation in place, the same late taps are now judged as on time
+      await page.click('#retry');
+      await waitState(page, ['countdown', 'playing'], 5000);
+      for (let i = 0; i < 8; i++) await pressAt(page, turnTimes[i] + LATE);
+      await sleep(200);
+      const second = await waitState(page, ['failed'], 20000);
+      const tend2 = second.summary?.tendencyMs;
+      report.measurements.tapTendency.afterCompensationMs = typeof tend2 === 'number' ? +tend2.toFixed(1) : null;
+      check('feedback: after compensating, the same taps are judged within 25 ms of the beat', typeof tend2 === 'number' && Math.abs(tend2) < 25, `median ${tend2?.toFixed?.(1)} ms`);
+    }
+    check('feedback: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+
   async pause() {
     const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0');
     await loadLevel(page, 'estuary');

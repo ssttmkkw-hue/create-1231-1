@@ -14,7 +14,9 @@
     "music": "python3 tools/music/build_all.py",
     "validate": "vitest run tests/unit/levels.test.ts",
     "docs:routes": "vitest run tests/tools",
-    "playtest": "vitest run tests/tools/playtest-sim.test.ts"
+    "playtest": "vitest run tests/tools/playtest-sim.test.ts",
+    "test:report": "vitest run tests/unit --reporter=json --outputFile=docs/qa/unit-report.json",
+    "qa:report": "npm run test:report && python3 tools/qa/report.py"
   },
   "dependencies": {
     "three": "^0.171.0"

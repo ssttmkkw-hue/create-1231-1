@@ -22,12 +22,19 @@ procedurally from source in this repository. No backend, login, ads or runtime A
 
 - **轻点屏幕 / 空格键 / 鼠标点击**：光带在 +X 与 +Z 之间转向。转角都落在旋律的音头上，听到清脆的提示音时点。
   Tap, click or press Space to turn. Every corner sits on a note of the melody.
+- **共鸣牵引**：只要点在转角的落点范围内，偏差的一半会被旋律“吸”回去（点早了会稍等一下再转，点晚了会滑回一半），
+  所以小误差不会越积越多；但点在范围之外不会被救回。每次转向都会显示判定（精准 / 良好 / 勉强，以及偏早还是偏晚）和连击数。
+  Resonance pull: a tap that lands inside a corner's window has half of its error taken back (an early tap turns a
+  moment later, a late one slides half-way back), so small errors do not pile up; a tap outside the window is never
+  rescued. Every turn shows its grade, whether it was early or late, and the current streak.
 - 离开路面或撞上障碍即失败；正式模式从头再来，**练习模式**可从任意乐句的检查点开始、免费、带路线提示，但不计入通关。
   Leaving the path or hitting an obstacle ends the run. Practice mode has phrase checkpoints, is free and never counts as a clear.
 - **能量**：共 10 格，每次正式出发消耗 1 格，每 3 分钟恢复 1 格；练习不耗能量，设置里可开启"自由游玩"。
   Energy: 10 charges, one per real start, one restored every 3 minutes; practice is free, and a free-play setting removes the cost.
 - 得分 = 完成度 6000 + 晶体 2000 + 节拍精度 2000，结算页逐项列出。
-- 设置：音乐/音效音量、静音、辉光、画质、减弱动态、路线提示、**延迟校准**（跟着 12 声节拍点击，取中位数；也可手动微调音频/输入/画面三项补偿）。
+- 设置：音乐/音效音量、静音、辉光、画质、减弱动态、路线提示、判定显示、**延迟校准**（跟着 12 声节拍点击，取中位数；也可手动微调音频/输入/画面三项补偿）。
+- 如果一局里的点击整体偏早或偏晚 30 ms 以上，结算页会直接告诉你，并提供“一键修正延迟”。
+  If your taps run steadily early or late, the result screen says so and offers a one-tap compensation.
 - 键盘：`Space` 转向（菜单里 `Enter`/`Space` 开始），`Esc`/`P` 暂停。
 
 ## 运行 Run locally
@@ -67,7 +74,7 @@ Settings → Pages → Source to "GitHub Actions" once. Asset URLs are relative,
 npm test
 ```
 
-87 项单元测试（Vitest）：谱面校验、路线几何、节拍/速度换算、扫掠碰撞与模拟、输入去重、计分、
+97 项单元测试（Vitest）：谱面校验、路线几何、节拍/速度换算、扫掠碰撞与模拟、共鸣牵引、输入去重、计分、
 能量、存档迁移与损坏恢复、状态机、相机稳定性，以及每个关卡的"完美回放在 30/60/120 帧与卡顿下通关、
 每个转角漏点/早点/晚点必然失败、练习检查点可通关、障碍公平性"。
 
@@ -76,10 +83,18 @@ npm run test:e2e
 ```
 
 真实浏览器端到端测试（Playwright + Chromium，需先 `npm run build`）：竖屏 390×844、横屏、桌面三种视口，
-自动演奏通关三关、真实按键、失败与重试、暂停/切后台、练习、延迟校准、存档、子路径部署、反复重试与切关的资源泄漏检查。
-结果写入 `docs/qa/e2e-report.json`，截图在 `docs/qa/screens/`；`python3 tools/qa/report.py` 据此生成 [`docs/qa-report.md`](docs/qa-report.md)。
+自动演奏通关三关、真实按键、判定与延迟修正、失败与重试、暂停/切后台、练习、延迟校准、存档、子路径部署、反复重试与切关的资源泄漏检查。
+结果写入 `docs/qa/e2e-report.json`，截图在 `docs/qa/screens/`；`npm run qa:report` 据此生成 [`docs/qa-report.md`](docs/qa-report.md)。
 
-注意：以上都在无显卡的容器里用 Chromium 软件渲染完成，**尚未在真实手机上测试**，音乐也只做了仪表测量、没有人工试听——详见 QA 报告末尾的“Not verified”。
+```bash
+npm run playtest
+```
+
+“模型玩家”试玩：带有人类节拍抖动（标准差 15/25/35/50 ms）的模拟玩家驱动真实的玩法内核，每格 300 局，
+统计通关率、死亡段落与原因，写入 `docs/qa/playtest-sim.json`。第 2 轮迭代的难度与“共鸣牵引”规则就是据此调的。
+它是模型，不是真人。
+
+注意：以上都在无显卡的容器里用 Chromium 软件渲染完成，**尚未在真实手机上测试，也没有真人试玩**，音乐也只做了仪表测量、没有人工试听——详见 QA 报告末尾的“Not verified”。
 
 开发者模式（仅用于测试，正常游玩没有自动演奏）：在地址后加 `?dev` 显示调试面板（歌曲时间、小节/拍、
 下一转角、输入偏差、音频漂移等）；`?dev&auto=1` 自动完美回放；`?dev&click=1` 叠加节拍器。
@@ -115,7 +130,7 @@ docs/          开发提示词、关卡设计表、进度与决策、QA 报告
 
 ## 文档 Docs
 
-- [`docs/progress.md`](docs/progress.md) — 里程碑、技术决策、已知限制
+- [`docs/progress.md`](docs/progress.md) — 里程碑、技术决策、第 2 轮迭代记录、已知限制
 - [`docs/qa-report.md`](docs/qa-report.md) — 实测证据（未测量的项目明确标注）
 - [`docs/levels/`](docs/levels) — 每关的节拍/乐句表、路线总览、资产清单、难度依据
 - [`docs/assets.md`](docs/assets.md) — 资产与原创性清单

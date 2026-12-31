@@ -439,9 +439,9 @@ export const build: WorldFactory = (ctx) => {
     for (let u = profile.uMin - 6; u < uEnd + 70; u += 11) {
       for (const side of [-1, 1]) {
         if (sr() < 0.18) continue;
-        const lat = side * (33 + sr() * 30);
+        const lat = side * (25 + sr() * 22);
         const [x, z] = f.at(u + sr() * 6, lat);
-        if (profile.distToPath(x, z) < 26 || nearIsland(x, z, 18)) continue;
+        if (profile.distToPath(x, z) < 19 || nearIsland(x, z, 15)) continue;
         const cu = uOf(x, z);
         const b = statics.at(cu);
         const w = 5 + sr() * 6;

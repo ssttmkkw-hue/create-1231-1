@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-31T03:57:06.898Z",
+ "startedAt": "2026-12-31T06:16:30.718Z",
  "base": "http://127.0.0.1:4173/",
  "environment": {
   "browser": "Chromium 159.0.8154.112 (headless, Playwright)",
@@ -121,7 +121,7 @@
   {
    "name": "clear/conservatory: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.94 ms"
+   "detail": "max 13.14 ms"
   },
   {
    "name": "clear/estuary: perfect replay clears",
@@ -156,7 +156,7 @@
   {
    "name": "clear/estuary: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.02 ms"
+   "detail": "max 12.4 ms"
   },
   {
    "name": "clear/archive: perfect replay clears",
@@ -191,7 +191,7 @@
   {
    "name": "clear/archive: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.67 ms"
+   "detail": "max 13.2 ms"
   },
   {
    "name": "layout/landscape/conservatory: playing at 12 s with HUD inside the viewport",
@@ -271,7 +271,7 @@
   {
    "name": "fail: missing a turn fails the run with an explanation",
    "pass": true,
-   "detail": "晨露温室光带中断13.9%进度离开了路面 · 第 7 个转角没有点到（应在落下前 148 ms）新纪录最佳 13% · 分数 1389 · 晶体 4/22再来一次练习这一段回到地图"
+   "detail": "晨露温室光带中断14.0%进度离开了路面 · 第 7 个转角没有点到（应在落下前 160 ms）新纪录最佳 14% · 分数 1390 · 晶体 4/22再来一次练习这一段回到地图"
   },
   {
    "name": "fail: progress is partial",
@@ -281,12 +281,12 @@
   {
    "name": "save: failed run stores best progress",
    "pass": true,
-   "detail": "{\"bestProgress\":0.1399742342772247,\"bestScore\":1389,\"bestPickups\":4,\"cleared\":false,\"attempts\":1,\"practiceBestProgress\":0,\"practiceRuns\":0}"
+   "detail": "{\"bestProgress\":0.14014360671231346,\"bestScore\":1390,\"bestPickups\":4,\"cleared\":false,\"attempts\":1,\"practiceBestProgress\":0,\"practiceRuns\":0}"
   },
   {
    "name": "retry: back in the run in under one second",
    "pass": true,
-   "detail": "80 ms from click to the first frame of the new run (reset code 0.9 ms)"
+   "detail": "82 ms from click to the first frame of the new run (reset code 0.6 ms)"
   },
   {
    "name": "retry: costs one more charge",
@@ -309,19 +309,54 @@
    "detail": "energy=8"
   },
   {
+   "name": "feedback: eight taps 60 ms late all turn the ribbon and it survives",
+   "pass": true,
+   "detail": "turns=8 alive=true"
+  },
+  {
+   "name": "feedback: each turn shows its timing grade, and that it was late",
+   "pass": true,
+   "detail": "{\"cls\":\"judge good late show\",\"text\":\"良好偏晚\"}"
+  },
+  {
+   "name": "feedback: the run reports a late tendency close to the injected 60 ms",
+   "pass": true,
+   "detail": "median 61.4 ms"
+  },
+  {
+   "name": "feedback: the fail panel offers to compensate",
+   "pass": true,
+   "detail": "晨露温室光带中断17.4%进度离开了路面 · 第 9 个转角没有点到（应在落下前 180 ms）新纪录这一局的点击整体偏晚约 61 ms一键修正延迟最佳 17% · 分数 1652 · 晶体 5/22再来一次练习这一段回到地图"
+  },
+  {
+   "name": "feedback: one tap stores the compensation as the input offset",
+   "pass": true,
+   "detail": "inputOffsetMs=61"
+  },
+  {
+   "name": "feedback: after compensating, the same taps are judged within 25 ms of the beat",
+   "pass": true,
+   "detail": "median -0.3 ms"
+  },
+  {
+   "name": "feedback: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "name": "pause: song position is frozen while paused",
    "pass": true,
-   "detail": "5.544 -> 5.544"
+   "detail": "5.675 -> 5.675"
   },
   {
    "name": "pause: resumes in sync and keeps clearing turns",
    "pass": true,
-   "detail": "turns 2 -> 4, drift -11.6 ms"
+   "detail": "turns 2 -> 4, drift -6.4 ms"
   },
   {
    "name": "background: hiding the tab pauses and never advances the run",
    "pass": true,
-   "detail": "9.618 -> 9.618"
+   "detail": "9.746 -> 9.746"
   },
   {
    "name": "background: returning does not auto-resume",
@@ -351,7 +386,7 @@
   {
    "name": "practice: starts from the chosen phrase",
    "pass": true,
-   "detail": "song=22.12"
+   "detail": "song=22.15"
   },
   {
    "name": "practice: free of charge",
@@ -376,17 +411,17 @@
   {
    "name": "calibration: taps sent 80 ms late measure as about 80 ms",
    "pass": true,
-   "detail": "中位偏移 83 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 51 ms"
+   "detail": "中位偏移 81 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 49 ms"
   },
   {
    "name": "calibration: applying stores the measured offset minus the reported output latency",
    "pass": true,
-   "detail": "stored 51 ms"
+   "detail": "stored 49 ms"
   },
   {
    "name": "calibration: the offset is saved",
    "pass": true,
-   "detail": "saved 51 ms"
+   "detail": "saved 49 ms"
   },
   {
    "name": "calibration: no console errors",
@@ -421,17 +456,17 @@
   {
    "name": "endurance: 8 retries do not leak GPU resources",
    "pass": true,
-   "detail": "geometries 61 -> 61, textures 7 -> 7"
+   "detail": "geometries 65 -> 66, textures 7 -> 7"
   },
   {
    "name": "endurance: every retry under one second",
    "pass": true,
-   "detail": "max 86 ms"
+   "detail": "max 87 ms"
   },
   {
    "name": "endurance: switching levels releases the previous world",
    "pass": true,
-   "detail": "estuary:30g/8t archive:44g/7t conservatory:55g/7t estuary:30g/8t archive:44g/7t conservatory:55g/7t estuary:30g/8t archive:44g/7t conservatory:55g/7t"
+   "detail": "estuary:48g/9t archive:47g/8t conservatory:57g/7t estuary:48g/9t archive:47g/8t conservatory:57g/7t estuary:48g/9t archive:47g/8t conservatory:57g/7t"
   },
   {
    "name": "endurance: retained JS heap is flat between the 2nd and 3rd visit of each level",
@@ -447,184 +482,189 @@
  "measurements": {
   "clears": {
    "conservatory": {
-    "loadMs": 2027,
+    "loadMs": 2272,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.54,
-     "max": 13.94,
-     "samples": 246
+     "median": 4.29,
+     "max": 13.14,
+     "samples": 241
     },
     "decodeOffsetMs": 0.003,
-    "avgFrameMsSoftwareGpu": 73.3,
-    "maxFrameMs": 100.1,
+    "avgFrameMsSoftwareGpu": 90.7,
+    "maxFrameMs": 183.3,
     "triangles": 79760,
     "drawCalls": 43,
-    "jsHeapMB": 46.6
+    "jsHeapMB": 49.5
    },
    "estuary": {
-    "loadMs": 1653,
+    "loadMs": 1538,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 3.93,
-     "max": 13.02,
-     "samples": 266
+     "median": 4.59,
+     "max": 12.4,
+     "samples": 252
     },
     "decodeOffsetMs": 0.003,
-    "avgFrameMsSoftwareGpu": 65,
-    "maxFrameMs": 133.4,
-    "triangles": 42052,
-    "drawCalls": 41,
-    "jsHeapMB": 49.6
+    "avgFrameMsSoftwareGpu": 75.7,
+    "maxFrameMs": 116.7,
+    "triangles": 53302,
+    "drawCalls": 50,
+    "jsHeapMB": 49.8
    },
    "archive": {
-    "loadMs": 1414,
+    "loadMs": 1401,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.04,
-     "max": 13.67,
-     "samples": 297
+     "median": 3.92,
+     "max": 13.2,
+     "samples": 300
     },
     "decodeOffsetMs": 0.003,
-    "avgFrameMsSoftwareGpu": 49.5,
-    "maxFrameMs": 233.3,
-    "triangles": 40358,
+    "avgFrameMsSoftwareGpu": 50.4,
+    "maxFrameMs": 166.7,
+    "triangles": 42302,
     "drawCalls": 70,
-    "jsHeapMB": 46.3
+    "jsHeapMB": 50.1
    }
   },
   "retryMs": {
-   "clickToFirstFrameOfNewRun": 80.1,
-   "resetCodeOnly": 0.9
+   "clickToFirstFrameOfNewRun": 82.2,
+   "resetCodeOnly": 0.6
+  },
+  "tapTendency": {
+   "injectedLateMs": 60,
+   "measuredMedianMs": 61.4,
+   "afterCompensationMs": -0.3
   },
   "calibration": {
    "tapsSentLateByMs": 80,
-   "measuredMedianMs": 83,
+   "measuredMedianMs": 81,
    "browserReportedOutputLatencyMs": 32,
-   "resultText": "中位偏移 83 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 51 ms"
+   "resultText": "中位偏移 81 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 49 ms"
   },
   "retries": {
    "samples": [
     {
-     "geometries": 61,
+     "geometries": 65,
      "textures": 7,
-     "heapMB": 52.2
+     "heapMB": 52.5
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 50.5
+     "heapMB": 50.1
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 55.5
+     "heapMB": 54.8
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 43.7
+     "heapMB": 44
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 45.1
+     "heapMB": 44.4
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 45.8
+     "heapMB": 44.7
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 45.9
+     "heapMB": 44.4
     },
     {
-     "geometries": 61,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 45.8
+     "heapMB": 44.8
     }
    ],
    "clickToFirstFrameMs": [
-    82,
-    83,
-    77,
-    86,
     85,
-    78,
-    81,
-    82
+    85,
+    87,
+    85,
+    85,
+    83,
+    85,
+    87
    ]
   },
   "levelSwitches": [
    {
     "id": "estuary",
-    "geometries": 30,
-    "textures": 8,
-    "heapMB": 76.7,
-    "loadMs": 1516
+    "geometries": 48,
+    "textures": 9,
+    "heapMB": 77.5,
+    "loadMs": 1572
    },
    {
     "id": "archive",
-    "geometries": 44,
-    "textures": 7,
-    "heapMB": 101,
-    "loadMs": 1247
-   },
-   {
-    "id": "conservatory",
-    "geometries": 55,
-    "textures": 7,
-    "heapMB": 105.9,
-    "loadMs": 1771
-   },
-   {
-    "id": "estuary",
-    "geometries": 30,
+    "geometries": 47,
     "textures": 8,
-    "heapMB": 109.1,
-    "loadMs": 1234
-   },
-   {
-    "id": "archive",
-    "geometries": 44,
-    "textures": 7,
     "heapMB": 101.1,
-    "loadMs": 1012
+    "loadMs": 1295
    },
    {
     "id": "conservatory",
-    "geometries": 55,
+    "geometries": 57,
     "textures": 7,
-    "heapMB": 106.1,
-    "loadMs": 1654
+    "heapMB": 106,
+    "loadMs": 1896
    },
    {
     "id": "estuary",
-    "geometries": 30,
-    "textures": 8,
-    "heapMB": 109.3,
-    "loadMs": 1182
+    "geometries": 48,
+    "textures": 9,
+    "heapMB": 110,
+    "loadMs": 1286
    },
    {
     "id": "archive",
-    "geometries": 44,
-    "textures": 7,
-    "heapMB": 101.4,
-    "loadMs": 983
+    "geometries": 47,
+    "textures": 8,
+    "heapMB": 101.3,
+    "loadMs": 1042
    },
    {
     "id": "conservatory",
-    "geometries": 55,
+    "geometries": 57,
     "textures": 7,
     "heapMB": 106.3,
-    "loadMs": 1671
+    "loadMs": 1699
+   },
+   {
+    "id": "estuary",
+    "geometries": 48,
+    "textures": 9,
+    "heapMB": 110.1,
+    "loadMs": 1303
+   },
+   {
+    "id": "archive",
+    "geometries": 47,
+    "textures": 8,
+    "heapMB": 101.6,
+    "loadMs": 1050
+   },
+   {
+    "id": "conservatory",
+    "geometries": 57,
+    "textures": 7,
+    "heapMB": 106.5,
+    "loadMs": 1811
    }
   ]
  },
- "finishedAt": "2026-12-31T04:06:15.063Z",
+ "finishedAt": "2026-12-31T06:26:22.119Z",
  "summary": {
-  "total": 87,
+  "total": 94,
   "failed": 0
  }
 }

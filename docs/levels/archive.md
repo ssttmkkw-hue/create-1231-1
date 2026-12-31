@@ -13,6 +13,7 @@ ahead of the ribbon; the journey ends at an observatory whose dome opens on the 
 | Speed | 7.26 units/s (3.3 units per beat) |
 | Timing window | ±120 ms → ±108 → ±96 → ±92 ms in the final ascent |
 | Obstacles | none (tempo and density carry the difficulty) |
+| Mix (round 2) | fader ride: verse −1.5 dB, break −3.5 dB, drop +3 dB (measured −17.6 / −19.0 / −12.0 LUFS) |
 | Sources | `tools/music/archive.py`, `music/scores/archive.score.json`, `public/levels/archive/chart.json` |
 
 ## Beat / phrase sheet
@@ -42,12 +43,40 @@ Form: Intro (4) · A (8) · B (8) · C (8) · Build (4) · D (12) · Coda (4).
 
 ## Asset list (all procedural, built in `src/worlds/archive.ts`)
 
-- Dark glass path with a luminous rim that outlines the exact walkable corridor
-- Two star planes and two aurora sheets below the path (custom shader: three bands, slow folds, beat pulse near the ribbon)
+- Near-black indigo glass path with an inlaid lattice of light (and the odd pane carrying a small constellation) that breathes with the kick, and a luminous rim that outlines the exact walkable corridor
+- Two star planes and two aurora sheets below the path (custom shader: three bands, slow folds, fine rays inside the curtains, beat pulse near the ribbon)
 - Instanced hexagonal terraces with glowing rims, shelf towers with lit spines, columns with glowing capitals, drifting crystal shards — all assemble bar by bar
 - Star gates (rings) at every phrase boundary that flare as the ribbon passes
 - Hero: observatory platform with an inlaid star chart, ten hinged dome leaves, telescope on a fork mount, orrery, beam of light
 - Lighting: moonlight plus the glow from below, driven by the `aurora`, `pulse` and `drop` cue tracks
+
+## Resonance pull (round 2)
+
+Modelled play-tests showed that timing errors accumulate as a sideways random walk, so a player
+who taps by ear almost never finished a level. Since round 2 every tap that answers a charted
+corner *from that corner's pad* has half of its error removed: an early tap turns half-way toward
+the note, a late tap slides half-way back toward the line the music draws (`DEFAULT_PULL = 0.5` in
+`src/core/sim.ts`). A tap outside the window is never rescued, and un-charted taps get no help.
+The windows in the table are still the hard limits of each corner.
+
+## Camera shots (round 2)
+
+The camera changes framing with the sections of the music, easing over a couple of bars (never on a
+tap). Offsets are relative to the base view (53° portrait / 44° landscape; wide screens use 55 % of the tilt).
+
+| From beat | Tilt | Distance | Yaw | Why |
+|---|---|---|---|---|
+| −8 | −6° | 1.00 | 0° | star gate |
+| 14 | −9° | 1.00 | −5° | theme |
+| 30 | −11° | 1.03 | +5° | answer |
+| 46 | −8° | 1.00 | −6° | arpeggio gallery |
+| 62 | −12° | 1.04 | +6° | climb |
+| 78 | −3° | 1.10 | 0° | weightless break: straight down into the light |
+| 110 | −8° | 1.04 | −4° | build |
+| 126 | −15° | 1.10 | +8° | the drop swings out wide |
+| 142 | −12° | 1.08 | −8° | second half of the theme |
+| 158 | −16° | 1.12 | +6° | final ascent, the observatory comes into view |
+| 174 | −10° | 1.05 | 0° | settle toward the dome |
 
 ## Difficulty rationale
 

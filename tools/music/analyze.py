@@ -18,6 +18,70 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 BANDS = [(20, 120), (120, 500), (500, 2000), (2000, 6000), (6000, 16000)]
 
 
+OCTAVES = [63, 125, 250, 500, 1000, 2000, 4000, 8000, 12500]
+
+
+def _band_db(x, sr, lo, hi):
+    f, p = signal.welch(x, sr, nperseg=8192)
+    m = (f >= lo) & (f < hi)
+    return 10 * np.log10(np.trapezoid(p[m], f[m]) + 1e-20)
+
+
+def analyze_arc(path, chart_path):
+    """Tone, width, dynamic arc and cue audibility: the numbers a listening pass would check by ear."""
+    import pyloudnorm as pyln
+    sr, x = wavfile.read(path)
+    x = x.astype(float) / 32768
+    mono = x.mean(axis=1)
+    side = (x[:, 0] - x[:, 1]) / 2
+    with open(chart_path) as fh:
+        chart = json.load(fh)
+    spb = 60 / chart['tempoMap'][0]['bpm']
+    b0 = chart['beatZeroSec']
+    meter = pyln.Meter(sr)
+    ref = _band_db(mono, sr, 707, 1414)
+    octaves = {f'{c:g}Hz': round(_band_db(mono, sr, c / 1.414, c * 1.414) - ref, 1) for c in OCTAVES}
+    width = {f'{c:g}Hz': round(_band_db(side, sr, c / 1.414, c * 1.414) - _band_db(mono, sr, c / 1.414, c * 1.414), 1)
+             for c in (125, 500, 2000, 8000)}
+    phrases = {}
+    ph = chart['phrases']
+    for i, p in enumerate(ph):
+        t0 = b0 + p['beat'] * spb
+        t1 = b0 + (ph[i + 1]['beat'] if i + 1 < len(ph) else chart['finishBeat']) * spb
+        seg = x[int(t0 * sr):int(t1 * sr)]
+        if len(seg) > sr * 0.5:
+            phrases[p['id']] = round(float(meter.integrated_loudness(seg)), 1)
+    # Onset strength (spectral flux, 1.5-9 kHz) at the turn times against every other 16th-note slot:
+    # the turn cue has to stand out of the arrangement to be playable by ear.
+    f, t, S = signal.stft(mono, sr, nperseg=1024, noverlap=1024 - 128)
+    band = (f >= 1500) & (f < 9000)
+    flux = np.maximum(0, np.diff(np.log1p(60 * np.abs(S[band])), axis=1)).sum(axis=0)
+    ft = t[1:]
+
+    def strength(ts):
+        i = int(np.searchsorted(ft, ts))
+        return float(flux[max(0, i - 3):min(len(flux), i + 5)].max())
+
+    turns = [b0 + tn['beat'] * spb for tn in chart['turns']]
+    grid = [b0 + k * spb / 4 for k in range(int(chart['finishBeat'] * 4))]
+    others = [g for g in grid if min(abs(g - tt) for tt in turns) > 0.06]
+    st = np.array([strength(tt) for tt in turns])
+    so = np.array([strength(g) for g in others])
+    return {
+        'octaveBandsDbRel1k': octaves,
+        'sideToMidDb': width,
+        'phraseLufs': phrases,
+        'cueOnsetStrength': {
+            'turnsMedian': round(float(np.median(st)), 2),
+            'turns10thPct': round(float(np.percentile(st, 10)), 2),
+            'otherSixteenthsMedian': round(float(np.median(so)), 2),
+            'otherSixteenths90thPct': round(float(np.percentile(so, 90)), 2),
+            'otherSlotsAsStrongAsMedianTurn': int(np.sum(so > np.median(st))),
+            'otherSlots': int(len(so)),
+        },
+    }
+
+
 def analyze(path):
     import pyloudnorm as pyln
     sr, x = wavfile.read(path)
@@ -50,6 +114,9 @@ def main():
         path = os.path.join(ROOT, 'build', 'audio', f'{lvl}.wav')
         if os.path.exists(path):
             out[lvl] = analyze(path)
+            chart = os.path.join(ROOT, 'public', 'levels', lvl, 'chart.json')
+            if os.path.exists(chart):
+                out[lvl].update(analyze_arc(path, chart))
             print(lvl, json.dumps(out[lvl]))
     os.makedirs(os.path.join(ROOT, 'docs', 'music'), exist_ok=True)
     with open(os.path.join(ROOT, 'docs', 'music', 'measurements.json'), 'w') as f:

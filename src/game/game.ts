@@ -911,7 +911,7 @@ export class Game {
       stats: this.stage ? { ...this.stage.stats } : null,
       metrics: { ...this.metrics },
       summary: this.lastSummary
-        ? { cleared: this.lastSummary.cleared, total: this.lastSummary.score.total, progress: this.lastSummary.progress, cause: this.lastSummary.cause }
+        ? { cleared: this.lastSummary.cleared, total: this.lastSummary.score.total, progress: this.lastSummary.progress, cause: this.lastSummary.cause, tendencyMs: this.lastSummary.tendencyMs, bestStreak: this.lastSummary.bestStreak }
         : null,
       memory: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
       geometries: this.stage?.renderer.info.memory.geometries ?? 0,
