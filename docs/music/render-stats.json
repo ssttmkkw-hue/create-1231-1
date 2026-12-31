@@ -43,5 +43,50 @@
   "cueAlignMeanMs": 0.662,
   "m4aSha256": "c0bfa63c835a184aac853bea1ceaab40cbc5c533ec2cad9b752e841678e6cbb3",
   "mp3Sha256": "df595a7ac8fcb65dda15ccdaa3e90d3c540cb446fe2e1c69c6f481e6200e83c7"
+ },
+ "starlight": {
+  "lufs": -15.000000000000004,
+  "truePeakDb": -1.6992223371812718,
+  "samplePeakDb": -1.7048162039819394,
+  "m4aSyncShiftMs": 0.0,
+  "m4aBytes": 1492892,
+  "mp3SyncShiftMs": 0.0,
+  "mp3Bytes": 1400473,
+  "durationSec": 81.454,
+  "syncOnsetSec": 0.30002,
+  "cueAlignMaxAbsMs": 1.338,
+  "cueAlignMeanMs": 0.764,
+  "m4aSha256": "1b86e05d8d616340341543819d8eb5d0815bc799675d98d51e8a36475ebabe4c",
+  "mp3Sha256": "746a4ed9fb6f559acf33213af0c417438c3b78b144ae72bc7ea8b14f961cc1fd"
+ },
+ "jasmine": {
+  "lufs": -15.000000023523292,
+  "truePeakDb": -1.398702666792937,
+  "samplePeakDb": -1.6999999999999995,
+  "m4aSyncShiftMs": 0.0,
+  "m4aBytes": 1657384,
+  "mp3SyncShiftMs": 0.0,
+  "mp3Bytes": 1735320,
+  "durationSec": 90.345,
+  "syncOnsetSec": 0.30002,
+  "cueAlignMaxAbsMs": 1.066,
+  "cueAlignMeanMs": 0.762,
+  "m4aSha256": "832cc1e4b2664d027095b63b2302550e167b413305a2dedf3a92f6fe7b3648df",
+  "mp3Sha256": "715019b13661c42d83e87c153c1a25be0d5cf7902c2f30417b3af5ed3504a66c"
+ },
+ "sleighbell": {
+  "lufs": -15.000000030521232,
+  "truePeakDb": -1.4941950275220026,
+  "samplePeakDb": -1.6999999999999982,
+  "m4aSyncShiftMs": 0.0,
+  "m4aBytes": 1634114,
+  "mp3SyncShiftMs": 0.0,
+  "mp3Bytes": 1570831,
+  "durationSec": 87.205,
+  "syncOnsetSec": 0.30002,
+  "cueAlignMaxAbsMs": 1.202,
+  "cueAlignMeanMs": 0.592,
+  "m4aSha256": "a9b248a02bfd0c0b5f77102e9796c9fb8f8b5e703170910b51a5be7b8d4de39a",
+  "mp3Sha256": "d30a0a03616f75f16777990b379226bbeb55a656da79da10a365e535e51a87f7"
  }
 }

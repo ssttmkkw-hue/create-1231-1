@@ -143,3 +143,16 @@ Tried and dropped: a painted horizon wrapped around the camera. The flattest sho
   7–10 fps software rasteriser, never watched at speed.
 - Three worlds only; no cloud saves, accounts or level editor (by design: no backend).
 - The main JavaScript bundle is about 670 kB (180 kB gzipped), almost all of it three.js.
+
+## 第 3 轮记录（中文）
+
+### 3.0 熟悉关卡（公有领域旋律）
+
+- 新增三关：纸月星河（《小星星》，1761 年刊印的曲调）、茉莉水巷（《茉莉花》，清代民歌）、雪谷铃程（《铃儿响叮当》，1857 年）。
+  编曲、和声、谱面都在本仓库里写成并由脚本合成，出处写在 `docs/assets.md`。选关、练习、计分、存档沿用现有流程。
+- 新增共享的“大气”着色模块（`src/render/atmosphere.ts`）、灯具/飘雪等小部件（`src/worlds/props.ts`）和可跳到任意时间截图的 `tools/qa/capture.mjs`。
+- 修了一个旧 bug：路面侧面的三角形绕反了，朝镜头的侧面一直没画出来，路因此像一张纸。已加回归测试。
+- 桌面宽度下卡片超过一屏时，第一张会被挤出左边够不着，已修并加了检查。
+- 测试：单元 145/145；浏览器（标题、六关自动通关、横屏和桌面布局）81/85。没过的 4 项都是“音频时钟偏差 < 20 ms”，
+  当时机器负载约 27（同机还有别的任务）；六关都通关且满分。茉莉那一关记录到一次 89.7 秒的时钟跳变，后面单独复测。
+- 遗留：没有人听过这三首编曲；旋律凭通行版本记写，没有对照原始刊本。

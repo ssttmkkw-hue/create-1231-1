@@ -23,6 +23,8 @@ export function buildPathSlab(route: Route, tA: number, tB: number, style: PathS
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
+  // sides darken towards the foot, so the slab reads as a solid standing in air
+  const col: number[] = [];
   const idxTop: number[] = [];
   const idxSide: number[] = [];
 
@@ -32,6 +34,7 @@ export function buildPathSlab(route: Route, tA: number, tB: number, style: PathS
   for (const [x, z] of inner) {
     pos.push(x, yTop, z);
     nor.push(0, 1, 0);
+    col.push(1, 1, 1);
     uv.push(x * style.uvScale, z * style.uvScale);
   }
   for (const [a, c, d] of tris) {
@@ -57,10 +60,13 @@ export function buildPathSlab(route: Route, tA: number, tB: number, style: PathS
     for (const v of p) {
       pos.push(v[0], v[1], v[2]);
       nor.push(...normal);
+      const g = 1 - 0.72 * Math.min(1, Math.max(0, (yTop - b - v[1]) / Math.max(1e-6, style.thickness - b)));
+      col.push(g, g, g);
       uv.push(v[0] * style.uvScale, v[2] * style.uvScale);
     }
-    if (flip > 0) idxSide.push(base, base + 2, base + 1, base, base + 3, base + 2);
-    else idxSide.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    // counter-clockwise seen from outside, so the faces towards the camera are the ones drawn
+    if (flip > 0) idxSide.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    else idxSide.push(base, base + 2, base + 1, base, base + 3, base + 2);
   };
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -95,6 +101,8 @@ export function buildPathSlab(route: Route, tA: number, tB: number, style: PathS
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  style.side.vertexColors = true;
   geo.setIndex([...idxTop, ...idxSide]);
   geo.addGroup(0, idxTop.length, 0);
   geo.addGroup(idxTop.length, idxSide.length, 1);
@@ -118,4 +126,43 @@ export function safeCutTime(route: Route, beat: number): number {
     }
   }
   return (best.t0 + best.t1) / 2;
+}
+
+/**
+ * Contact shade: a soft dark band on the surface below the path, following its outline. It grounds
+ * the path where the shadow map is off or too coarse, and is one draw call.
+ */
+export function buildPathSkirt(route: Route, tA: number, tB: number, y: number, opts: { inner?: number; outer?: number; opacity?: number; color?: THREE.ColorRepresentation } = {}): THREE.Mesh {
+  const rings = [opts.inner ?? -0.35, 0.1, (opts.outer ?? 1.5) * 0.45, opts.outer ?? 1.5].map((g) => route.outlineBetween(tA, tB, g));
+  const alpha = [1, 0.85, 0.32, 0];
+  const n = rings[0].length;
+  const c = new THREE.Color(opts.color ?? 0x000000);
+  const pos: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  rings.forEach((ring, r) => {
+    for (const [x, z] of ring) {
+      pos.push(x, y, z);
+      col.push(c.r, c.g, c.b, alpha[r]);
+    }
+  });
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const a = r * n + i;
+      const b = r * n + j;
+      idx.push(a, b, b + n, a, b + n, a + n);
+    }
+  }
+  // the band under the slab itself
+  const contour = rings[0].map(([x, z]) => new THREE.Vector2(x, z));
+  for (const t of THREE.ShapeUtils.triangulateShape(contour, [])) idx.push(t[0], t[1], t[2]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  geo.setIndex(idx);
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: opts.opacity ?? 0.5, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 1;
+  return mesh;
 }
