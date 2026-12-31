@@ -1,0 +1,135 @@
+{
+ "startedAt": "2026-12-31T09:37:06.314Z",
+ "base": "http://127.0.0.1:4173/",
+ "environment": {
+  "browser": "Chromium 161.0.8219.4 (headless, Playwright)",
+  "gpu": "SwiftShader software rasteriser — frame times are NOT representative of real devices",
+  "renderTier": "low (forced with ?dev&q=low for the automated runs)",
+  "node": "v24.24.0"
+ },
+ "checks": [
+  {
+   "name": "title/portrait: all 6 worlds listed",
+   "pass": true,
+   "detail": "cards=6"
+  },
+  {
+   "name": "title/portrait: Chinese by default",
+   "pass": true,
+   "detail": "zh-CN \"音律旅迹\""
+  },
+  {
+   "name": "title/portrait: no audio before interaction",
+   "pass": true,
+   "detail": "none"
+  },
+  {
+   "name": "title/portrait: first and last card can be reached",
+   "pass": true,
+   "detail": "{\"first\":18,\"last\":371.5625,\"w\":390}"
+  },
+  {
+   "name": "title/portrait: no horizontal page overflow",
+   "pass": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "name": "title: language toggle switches to English",
+   "pass": true,
+   "detail": "en \"Resonant Atlas\""
+  },
+  {
+   "name": "title/portrait: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "title/landscape: all 6 worlds listed",
+   "pass": true,
+   "detail": "cards=6"
+  },
+  {
+   "name": "title/landscape: Chinese by default",
+   "pass": true,
+   "detail": "zh-CN \"音律旅迹\""
+  },
+  {
+   "name": "title/landscape: no audio before interaction",
+   "pass": true,
+   "detail": "none"
+  },
+  {
+   "name": "title/landscape: first and last card can be reached",
+   "pass": true,
+   "detail": "{\"first\":18,\"last\":826,\"w\":844}"
+  },
+  {
+   "name": "title/landscape: no horizontal page overflow",
+   "pass": true,
+   "detail": "844 vs 844"
+  },
+  {
+   "name": "title/landscape: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "title/desktop: all 6 worlds listed",
+   "pass": true,
+   "detail": "cards=6"
+  },
+  {
+   "name": "title/desktop: Chinese by default",
+   "pass": true,
+   "detail": "zh-CN \"音律旅迹\""
+  },
+  {
+   "name": "title/desktop: no audio before interaction",
+   "pass": true,
+   "detail": "none"
+  },
+  {
+   "name": "title/desktop: first and last card can be reached",
+   "pass": true,
+   "detail": "{\"first\":18,\"last\":1262,\"w\":1280}"
+  },
+  {
+   "name": "title/desktop: no horizontal page overflow",
+   "pass": true,
+   "detail": "1280 vs 1280"
+  },
+  {
+   "name": "title/desktop: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "clears: completed without an exception",
+   "pass": false,
+   "detail": "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#resume')\n    - locator resolved to <button data-ui=\"\" id=\"resume\" type=\"button\" class=\"btn primary\">继续</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is not stable\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n"
+  },
+  {
+   "name": "layout/landscape/conservatory: playing at 12 s with HUD inside the viewport",
+   "pass": true,
+   "detail": "state=playing"
+  },
+  {
+   "name": "layout/landscape/conservatory: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "layouts: completed without an exception",
+   "pass": false,
+   "detail": "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-play=estuary]')\n    - locator resolved to <button data-ui=\"\" type=\"button\" class=\"btn primary\" data-play=\"estuary\">开始旅程</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - performing click action\n"
+  }
+ ],
+ "measurements": {
+  "clears": {}
+ },
+ "finishedAt": "2026-12-31T09:41:35.408Z",
+ "summary": {
+  "total": 23,
+  "failed": 2
+ }
+}

@@ -1,0 +1,725 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "starlight",
+ "name": {
+  "zh": "纸月星河",
+  "en": "Paper Moon Sky"
+ },
+ "meta": {
+  "key": "C major",
+  "melody": "Ah! vous dirai-je, maman (printed 1761), public domain",
+  "composer": "Traditional melody; arranged and procedurally rendered by the Resonant Atlas project",
+  "instruments": [
+   "music box",
+   "felt piano",
+   "celesta",
+   "string ensemble",
+   "pizzicato bass"
+  ],
+  "difficulty": 1,
+  "headRadius": 0.2,
+  "finishPadBeats": 3
+ },
+ "audio": {
+  "files": [
+   "track.m4a",
+   "track.mp3"
+  ],
+  "durationSec": 81.454,
+  "sampleRate": 44100,
+  "syncOnsetSec": 0.30002,
+  "lufs": -15.0,
+  "truePeakDb": -1.7
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 104
+  }
+ ],
+ "beatZeroSec": 2.607692,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 124,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 6.24
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 6.0,
+   "note": "C6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 8,
+   "note": "C5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 10.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 12.0,
+   "note": "A5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 13.0,
+   "note": "A5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 14.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 16.0,
+   "note": "F5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 18.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 20.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 21.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 22.0,
+   "note": "C5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 24.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 26.0,
+   "note": "F5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 28.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 29.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 30.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 32.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 34.0,
+   "note": "F5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 36.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 37.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 38.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 40.0,
+   "note": "C5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 41.0,
+   "note": "C5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 42.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 43.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 44.0,
+   "note": "A5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 45.0,
+   "note": "A5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 46.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 48.0,
+   "note": "F5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 49.0,
+   "note": "F5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 50.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 51.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 52.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 53.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 54.0,
+   "note": "C5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 56,
+   "note": "A4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 58.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 60.0,
+   "note": "F5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 62.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 64.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 66.0,
+   "note": "C5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 68.0,
+   "note": "B4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 70.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 72,
+   "note": "C6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 74.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 75.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 76.0,
+   "note": "A6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 77.0,
+   "note": "A6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 78.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 80.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 82.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 83.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 84.0,
+   "note": "D6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 85.0,
+   "note": "D6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 86.0,
+   "note": "C6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 88.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 89.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 90.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 91.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 92.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 94.0,
+   "note": "D6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 96.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 97.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 98.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 99.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 100.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 101.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 102.0,
+   "note": "D6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 104.0,
+   "note": "C6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 105.0,
+   "note": "C6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 106.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 107.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 108.0,
+   "note": "A6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 109.0,
+   "note": "A6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 110.0,
+   "note": "G6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 112.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 113.0,
+   "note": "F6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 114.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 115.0,
+   "note": "E6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 116.0,
+   "note": "D6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 117.0,
+   "note": "D6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 118.0,
+   "note": "C6",
+   "voice": "music_box"
+  },
+  {
+   "beat": 120,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 122.0,
+   "note": "E5",
+   "voice": "music_box"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 165
+  },
+  {
+   "beat": 40,
+   "ms": 155
+  },
+  {
+   "beat": 56,
+   "ms": 165
+  },
+  {
+   "beat": 72,
+   "ms": 150
+  },
+  {
+   "beat": 120,
+   "ms": 165
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "拧紧发条",
+    "en": "Winding up"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 8,
+   "id": "A1",
+   "name": {
+    "zh": "一闪一闪",
+    "en": "Twinkle, twinkle"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 24,
+   "id": "B1",
+   "name": {
+    "zh": "挂在天空",
+    "en": "Up above the world"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 40,
+   "id": "A2",
+   "name": {
+    "zh": "好像眼睛",
+    "en": "Like a diamond"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 56,
+   "id": "DREAM",
+   "name": {
+    "zh": "云下之梦",
+    "en": "Dream under the clouds"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 72,
+   "id": "A3",
+   "name": {
+    "zh": "满天星斗",
+    "en": "All the stars"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 88,
+   "id": "B2",
+   "name": {
+    "zh": "纸灯齐明",
+    "en": "Every lantern lit"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 104,
+   "id": "A4",
+   "name": {
+    "zh": "最后一圈",
+    "en": "Last turn"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 120,
+   "id": "CODA",
+   "name": {
+    "zh": "月亮晚安",
+    "en": "Good night, moon"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 11.0
+  },
+  {
+   "beat": 15.0
+  },
+  {
+   "beat": 21.5
+  },
+  {
+   "beat": 28.5
+  },
+  {
+   "beat": 33.0
+  },
+  {
+   "beat": 39.0
+  },
+  {
+   "beat": 43.5
+  },
+  {
+   "beat": 48.5
+  },
+  {
+   "beat": 51.5
+  },
+  {
+   "beat": 57.0
+  },
+  {
+   "beat": 65.0
+  },
+  {
+   "beat": 71.0
+  },
+  {
+   "beat": 76.5
+  },
+  {
+   "beat": 82.5
+  },
+  {
+   "beat": 85.5
+  },
+  {
+   "beat": 90.5
+  },
+  {
+   "beat": 96.5
+  },
+  {
+   "beat": 100.5
+  },
+  {
+   "beat": 104.5
+  },
+  {
+   "beat": 108.5
+  },
+  {
+   "beat": 113.5
+  },
+  {
+   "beat": 116.5
+  },
+  {
+   "beat": 123.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "light",
+   "value": 0.0
+  },
+  {
+   "beat": 0,
+   "type": "lanterns",
+   "zone": 0
+  },
+  {
+   "beat": 24,
+   "type": "lanterns",
+   "zone": 1
+  },
+  {
+   "beat": 24,
+   "type": "light",
+   "value": 0.3
+  },
+  {
+   "beat": 40,
+   "type": "light",
+   "value": 0.5
+  },
+  {
+   "beat": 56,
+   "type": "light",
+   "value": 0.2
+  },
+  {
+   "beat": 70,
+   "type": "light",
+   "value": 0.4
+  },
+  {
+   "beat": 72,
+   "type": "lanterns",
+   "zone": 2
+  },
+  {
+   "beat": 74,
+   "type": "light",
+   "value": 0.9
+  },
+  {
+   "beat": 120,
+   "type": "light",
+   "value": 1.0
+  },
+  {
+   "beat": 120,
+   "type": "moon",
+   "value": 1
+  },
+  {
+   "beat": 124,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}

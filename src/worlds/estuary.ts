@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { AXIS_X } from '../core/types';
 import { MeshBuilder, bevelBox, growMaterial, lathe, matrix, rng, tube } from '../render/geo';
-import { buildPathSlab, safeCutTime, type PathStyle } from '../render/path';
+import { atmosphere } from '../render/atmosphere';
+import { buildPathSkirt, buildPathSlab, safeCutTime, type PathStyle } from '../render/path';
 import { glowTexture, noiseTexture, plankTexture } from '../render/textures';
 import { ChunkedBuilder, ChunkedInstances, Frame, YAW, enhanceWater, gearGeometry, groundStrip, smooth, waterNormalTexture } from './kit';
+import { Blobs, Drift, billboardGlow } from './props';
 import type { WorldFactory } from './types';
 
 /**
@@ -80,6 +82,8 @@ export const build: WorldFactory = (ctx) => {
     group.add(buildPathSlab(route, a, b, style));
   }
 
+  const blobs = new Blobs(0x02141a, 0.6);
+  disposables.push(blobs);
   const statics = new ChunkedBuilder(26);
   const uOf = (x: number, z: number) => (x + z) * Math.SQRT1_2;
 
@@ -125,6 +129,8 @@ export const build: WorldFactory = (ctx) => {
     const water = new THREE.Mesh(g, waterMat);
     water.receiveShadow = true;
     waterGroup.add(water);
+    // the quay's shade lies on the water, so it sinks and rises with the tide
+    waterGroup.add(buildPathSkirt(route, -Infinity, Infinity, 0.012, { opacity: 0.5, outer: 1.9, color: 0x02141a }));
     const mud = noiseTexture(['#c9c0a8', '#b8ad94', '#d4ccb6', '#a89f88', '#bfb69e'], 21, 320);
     disposables.push(mud);
     const cA = new THREE.Color(0x3d5a5c);
@@ -232,14 +238,10 @@ export const build: WorldFactory = (ctx) => {
     { duration: 0.5, minScale: 0 },
   );
   const pools = new ChunkedInstances(poolGeo, poolMat, 26);
-  const haloGeo = new THREE.SphereGeometry(0.3, 10, 8);
-  const haloMat = growMaterial(
-    new THREE.MeshBasicMaterial({ color: 0xffb860, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-    uniforms,
-    { duration: 0.5, minScale: 0 },
-  );
+  const haloGeo = new THREE.PlaneGeometry(2.3, 2.3);
+  const haloMat = billboardGlow(glow, uniforms, 0.4);
   const halos = new ChunkedInstances(haloGeo, haloMat, 26);
-  const addLamp = (x: number, y: number, z: number, u: number, poolY: number | null, poolSize = 3.2) => {
+  const addLamp = (x: number, y: number, z: number, u: number, poolY: number | null, poolSize = 2.4) => {
     const t = lampTime(u);
     statics.at(u).add(new THREE.SphereGeometry(0.085, 8, 6), 0x4a3a2a, { p: [x, y, z] });
     bulbs.add(u, matrix({ p: [x, y, z] }, m4), 0xffffff, t);
@@ -273,6 +275,7 @@ export const build: WorldFactory = (ctx) => {
 
   // ------------------------------------------------------------ pontoons
   const pontoon = (x: number, z: number, R: number, u: number, top: number) => {
+    blobs.add(x, 0.014, z, R * 3.4);
     const b = statics.at(u);
     b.add(
       lathe([[R * 0.86, -3.2], [R, -1.4], [R, top - 0.2], [R + 0.1, top - 0.14], [R + 0.1, top - 0.02], [R - 0.12, top], [0.001, top]], 26),
@@ -706,6 +709,7 @@ export const build: WorldFactory = (ctx) => {
   metals.build(group, metalMat);
   bulbs.build(group, false, false);
   halos.build(group, false, false);
+  blobs.build(waterGroup);
   pools.build(group, false, false);
 
   // ------------------------------------------------------------ light & sky (dusk deepens as the works power up)
@@ -720,26 +724,51 @@ export const build: WorldFactory = (ctx) => {
   const waterDusk = c(0x195866);
   const glintDay = new THREE.Color(0.13, 0.16, 0.14);
   const glintDusk = new THREE.Color(0.19, 0.095, 0.055);
-  stage.sunDir.set(-0.5, 0.72, 0.3).normalize();
+  // the sun is going down ahead of the quay, a little to the right: a lane of light on the water
+  stage.setSunAngles(34, 27);
+  stage.setBackdrop({ style: 'skyline', near: 0x3c4a5c, back: 0xc08a78, cap: 0xffb45a, height: 0.13, freq: 1, clouds: 0.75, cloudColor: 0xffc49a, disc: { az: 8, el: 3.6, radius: 2.7, color: 0xffe0a8 } });
+  atmosphere.glow.set(0xff9048);
+  atmosphere.rim.set(0xffc890);
+  const midDay = new THREE.Color(0x9fb0a8);
+  const midDusk = new THREE.Color(0x4a4a72);
+  const farNear = [new THREE.Color(0x5c6a74), new THREE.Color(0x1c2440)];
+  const farBack = [new THREE.Color(0xe0b490), new THREE.Color(0x8a5262)];
+  const gulls = new Drift({ count: 90, box: [44, 8, 44], y0: -0.9, velocity: [0.3, 0.12, -0.2], size: 0.16, color: 0xffc880, opacity: 0.8, sway: 0.6, additive: true, twinkle: 0.9 }, 8);
+  disposables.push(gulls);
+  group.add(gulls.points);
   const applyLight = (P: number) => {
     const k = THREE.MathUtils.clamp((P - 0.25) / 0.75, 0, 1);
     stage.skyColors.top.copy(skyTop[0]).lerp(skyTop[1], k);
     stage.skyColors.horizon.copy(skyHor[0]).lerp(skyHor[1], k);
     stage.skyColors.bottom.copy(skyBot[0]).lerp(skyBot[1], k);
     stage.sun.color.copy(sunCol[0]).lerp(sunCol[1], k);
-    stage.sun.intensity = 3.0 - 1.9 * k;
+    stage.sun.intensity = 3.4 - 1.7 * k;
     stage.hemi.color.copy(hemiSky[0]).lerp(hemiSky[1], k);
     stage.hemi.groundColor.copy(hemiGround[0]).lerp(hemiGround[1], k);
-    stage.hemi.intensity = 1.15 - 0.55 * k;
+    stage.hemi.intensity = 0.95 - 0.35 * k;
     waterMat.color.copy(waterDay).lerp(waterDusk, k);
     waterFx.glint.copy(glintDay).lerp(glintDusk, k);
     stage.skyUniforms.uSunSize.value = 0.8;
     const fog = stage.scene.fog as THREE.Fog;
-    fog.near = 58 - 10 * k;
-    fog.far = 190 - 40 * k;
+    fog.near = 30 - 6 * k;
+    fog.far = 140 - 18 * k;
+    atmosphere.glowAmount = 0.5 + 0.12 * k;
+    atmosphere.rimAmount = 0.55;
+    atmosphere.mid.copy(midDay).lerp(midDusk, k);
+    atmosphere.midAmount = 0.55;
+    atmosphere.ground = 0.3;
+    atmosphere.baseY = WATER_Y;
+    atmosphere.falloff = 0.3;
+    atmosphere.patches = 0.2;
+    atmosphere.patchSize = 14;
+    (stage.skyUniforms.uFarNear.value as THREE.Color).copy(farNear[0]).lerp(farNear[1], k);
+    (stage.skyUniforms.uFarBack.value as THREE.Color).copy(farBack[0]).lerp(farBack[1], k);
+    (stage.skyUniforms.uCloudCol.value as THREE.Color).copy(skyHor[0]).lerp(skyHor[1], k);
+    stage.skyUniforms.uLit.value = k * 1.2;
+    stage.skyUniforms.uStars.value = smooth(0.7, 1, k) * 0.6;
     stage.renderer.toneMappingExposure = 1.0 + 0.08 * k;
     poolMat.opacity = 0.18 + 0.42 * k;
-    haloMat.opacity = 0.1 + 0.2 * k;
+    haloMat.opacity = 0.28 + 0.4 * k;
   };
   applyLight(0.5);
   stage.bakeEnvironment();
@@ -764,20 +793,21 @@ export const build: WorldFactory = (ctx) => {
     cameraScale: 1,
     // The horizon comes into view as dusk falls; the tide flats are seen from above, where the bed is the picture.
     camera: [
-      { beat: -8, pitch: -8, dist: 1.0, yaw: -4 },
-      { beat: 14, pitch: -12, dist: 1.02, yaw: 5 },
-      { beat: 30, pitch: -15, dist: 1.06, yaw: 8 },
-      { beat: 46, pitch: -9, dist: 1.0, yaw: -5 },
-      { beat: 62, pitch: -12, dist: 1.04, yaw: -8 },
-      { beat: 78, pitch: -6, dist: 1.08, yaw: 0 },
-      { beat: 94, pitch: -14, dist: 1.05, yaw: 6 },
-      { beat: 110, pitch: -17, dist: 1.1, yaw: 9 },
-      { beat: 126, pitch: -13, dist: 1.06, yaw: -6 },
-      { beat: 142, pitch: -10, dist: 1.04, yaw: 0 },
+      { beat: -8, pitch: -3, dist: 1.0, yaw: -4 },
+      { beat: 14, pitch: -5, dist: 1.02, yaw: 5 },
+      { beat: 30, pitch: -6, dist: 1.06, yaw: 8 },
+      { beat: 46, pitch: -4, dist: 1.0, yaw: -5 },
+      { beat: 62, pitch: -5, dist: 1.04, yaw: -8 },
+      { beat: 78, pitch: -2, dist: 1.08, yaw: 0 },
+      { beat: 94, pitch: -5, dist: 1.05, yaw: 6 },
+      { beat: 110, pitch: -7, dist: 1.1, yaw: 9 },
+      { beat: 126, pitch: -5, dist: 1.06, yaw: -6 },
+      { beat: 142, pitch: -4, dist: 1.04, yaw: 0 },
     ],
     hero: { x: island.x, z: island.z, radius: PLAZA_R + 2.2, height: 9 },
     update(fr) {
       const t = fr.songTime;
+      gulls.update(fr.headX + 6, fr.headZ + 6, fr.time);
       applyLight(f.cue('power', t, 0.25));
       const step = tick(t);
 

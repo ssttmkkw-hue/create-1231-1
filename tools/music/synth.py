@@ -335,6 +335,109 @@ def sine_bell(f, dur, vel):
     return fade_edges(out * (0.3 + 0.7 * vel), 0.0003, 0.1)
 
 
+# ----------------------------------------- voices added for the traditional-tune worlds
+def music_box(f, dur, vel):
+    """Steel comb tine: a clean fundamental, a stretched second mode and a short pin click."""
+    tau = float(np.clip(1.5 * (523.0 / f) ** 0.6, 0.35, 2.6))
+    n = int(min(max(dur, 0.3) + 0.9, tau * 3.2) * SR)
+    t = _t(n)
+    out = np.exp(-t / tau) * np.sin(TAU * f * t)
+    for k, a, d in ((2.0, 0.16, 0.45), (3.01, 0.10, 0.25), (5.4, 0.16 * (0.4 + vel), 0.09), (8.9, 0.05, 0.04)):
+        if f * k < 13000:
+            out += a * np.exp(-t / (tau * d)) * np.sin(TAU * f * k * t)
+    out *= 1 - np.exp(-t / 0.0008)
+    out += bp(noise(n), 2500, 7000) * np.exp(-t / 0.0022) * 0.16 * vel
+    r = t > dur + 0.45
+    out[r] *= np.exp(-(t[r] - dur - 0.45) / 0.25)
+    return fade_edges(out * (0.3 + 0.7 * vel), 0.0002, 0.05)
+
+
+def zither(f, dur, vel):
+    """Plucked silk-and-steel string: a bright pluck over a soft body, with a small settling bend."""
+    t60 = float(np.clip(3.4 * (220.0 / f) ** 0.45, 0.9, 5.0))
+    x = pluck(f, max(dur, 0.5) + 0.35, vel, t60=t60, bright=0.42 + 0.4 * vel)
+    n = len(x)
+    t = _t(n)
+    # the string starts a few cents sharp from the pull of the plectrum and settles
+    pos = np.cumsum(cents(1) ** (9.0 * vel * np.exp(-t / 0.05)))
+    x = np.interp(np.clip(pos - pos[0], 0, n - 1), np.arange(n), x)
+    body = np.exp(-t / 0.5) * np.sin(TAU * f * t) * 0.22 * (1 - np.exp(-t / 0.004))
+    return fade_edges(bell(x, 900, 2.0, 0.8) * 0.9 + body * (0.3 + 0.7 * vel), 0.0003, 0.04)
+
+
+def bamboo_flute(f, dur, vel):
+    """Transverse bamboo flute: near-sine column, breath noise around the note, slow vibrato."""
+    rel = 0.14
+    n = int((dur + rel) * SR)
+    t = _t(n)
+    # a short scoop into the note, then vibrato that grows with length
+    fm = f * cents(1) ** (-28.0 * np.exp(-t / 0.028)) * vibrato(n, 5.1, 13.0, delay=0.28, ramp=0.5)
+    ph = TAU * np.cumsum(fm) / SR
+    out = np.sin(ph) + (0.22 + 0.2 * vel) * np.sin(2 * ph + 0.4) + 0.13 * vel * np.sin(3 * ph) + 0.05 * np.sin(4 * ph)
+    breath = bp(noise(n), f * 0.8, min(f * 3.2, 11000), 1)
+    out += breath * (0.05 + 0.32 * np.exp(-t / 0.035)) * (0.5 + 0.5 * vel)
+    trem = 1 - 0.07 * np.clip((t - 0.28) / 0.5, 0, 1) * (0.5 + 0.5 * np.sin(TAU * 5.1 * t))
+    out *= env_asr(n, dur, 0.035, rel) * trem
+    return out * (0.3 + 0.7 * vel) * 0.5
+
+
+def soft_brass(f, dur, vel):
+    """Warm section horn: a filtered saw whose brightness swells with the note."""
+    rel = 0.16
+    n = int((dur + rel) * SR)
+    t = _t(n)
+    tab = make_table(saw_amps(f, 1.1, 0.35))
+    dark = make_table([1, 0.5, 0.25, 0.1])
+    out = np.zeros(n)
+    low = np.zeros(n)
+    for i, det in enumerate((-5.0, 4.0)):
+        vib = vibrato(n, 4.9 + 0.3 * i, 5.0, delay=0.3, phase=i)
+        out += osc(tab, f * cents(det) * vib, n, 0.29 * i)
+        low += osc(dark, f * cents(det) * vib, n, 0.29 * i)
+    e = (0.25 + 0.6 * vel) * (1 - np.exp(-t / 0.05)) * (0.6 + 0.4 * np.exp(-t / 0.3))
+    out = e * lp(out, 1500 + 2200 * vel) + (1 - e) * low
+    out *= env_asr(n, dur, 0.03, rel)
+    return hp(out, 90) * (0.3 + 0.7 * vel) * 0.3
+
+
+def sleigh_bells(level=1.0, length=0.16):
+    """A strap of small bells shaken once: many detuned high partials in quick succession."""
+    n = int((length * 3 + 0.05) * SR)
+    t = _t(n)
+    out = np.zeros(n)
+    r = np.random.default_rng(2025)
+    for _ in range(26):
+        d = float(r.uniform(0, 0.035))
+        fr = float(r.uniform(3600, 9800))
+        m = t >= d
+        out[m] += r.uniform(0.4, 1.0) * np.exp(-(t[m] - d) / (length * r.uniform(0.5, 1.1))) * np.sin(TAU * fr * (t[m] - d))
+    out += hp(noise(n), 6500) * np.exp(-t / 0.018) * 0.8
+    return fade_edges(out * level * 0.085, 0.0006, 0.03)
+
+
+def wood_block(f=880.0, level=1.0):
+    n = int(0.16 * SR)
+    t = _t(n)
+    out = np.exp(-t / 0.028) * np.sin(TAU * f * t) + 0.45 * np.exp(-t / 0.014) * np.sin(TAU * f * 1.74 * t)
+    out += bp(noise(n), 1200, 4500) * np.exp(-t / 0.003) * 0.35
+    return fade_edges(out * level * 0.6, 0.0004, 0.02)
+
+
+def wind_chime(level=1.0, seed=4, notes=(1396.9, 1568.0, 1760.0, 2093.0, 2349.3), spread=1.6):
+    """A handful of small tubes catching the wind (tuned to the notes given)."""
+    n = int((spread + 1.8) * SR)
+    t = _t(n)
+    r = np.random.default_rng(seed)
+    out = np.zeros(n)
+    for _ in range(11):
+        d = float(r.uniform(0, spread))
+        f = float(notes[int(r.integers(len(notes)))])
+        m = t >= d
+        tt = t[m] - d
+        out[m] += r.uniform(0.3, 1.0) * (np.exp(-tt / 0.6) * np.sin(TAU * f * tt) + 0.3 * np.exp(-tt / 0.18) * np.sin(TAU * f * 2.76 * tt))
+    return fade_edges(out * level * 0.16, 0.001, 0.2)
+
+
 # -------------------------------------------------------------- percussion
 def count_tick(pitch=1100.0, level=1.0):
     n = int(0.12 * SR)

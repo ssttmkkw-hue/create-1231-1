@@ -342,8 +342,26 @@ export function enhanceWater(
         float wB = wNoise(wp * 1.6 - vec2(uWaterTime * 0.14, -uWaterTime * 0.16));
         float wLine = smoothstep(0.55, 1.0, 1.0 - abs(wA - wB) * 5.0);
         wLine *= wLine;
-        float wPatch = smoothstep(0.38, 0.78, wNoise(wp * 0.33 + uWaterTime * 0.04));
-        totalEmissiveRadiance += uGlint * wLine * wPatch;`,
+        float wPatch = smoothstep(0.42, 0.8, wNoise(wp * 0.33 + uWaterTime * 0.04));
+        vec3 wV = vWaterPos - cameraPosition;
+        float wDist = length(wV);
+        wV /= wDist;
+        // the light network belongs to the shallows underfoot: it thins out with distance
+        totalEmissiveRadiance += uGlint * wLine * wPatch * (1.0 - smoothstep(18.0, 46.0, wDist));
+        #ifdef USE_FOG
+        {
+          // at a low angle water shows the sky, brightest towards the sun, broken up by ripples
+          float ripple = (wA - 0.5) * 0.16 + (wB - 0.5) * 0.12;
+          float wF = pow(1.0 - clamp(-wV.y + ripple, 0.0, 1.0), 3.2);
+          vec3 sky = airColor(normalize(vec3(wV.x, 0.12, wV.z)));
+          totalEmissiveRadiance += sky * wF * 0.75;
+          diffuseColor.rgb *= 1.0 - 0.75 * wF;
+          vec2 sh = normalize(uAtmos[0].xz + vec2(1e-5));
+          float lane = pow(max(dot(normalize(wV.xz), sh), 0.0), 26.0);
+          float spark = wNoise(vWaterPos.xz * vec2(3.1, 2.7) + uWaterTime * vec2(0.5, 0.35)) * wNoise(vWaterPos.xz * 5.3 - uWaterTime * 0.6);
+          totalEmissiveRadiance += uAtmos[2].rgb * uAtmos[0].w * lane * (smoothstep(0.34, 0.5, spark) * 2.4 + 0.22);
+        }
+        #endif`,
       );
   };
   mat.customProgramCacheKey = () => `water-${scale}`;
