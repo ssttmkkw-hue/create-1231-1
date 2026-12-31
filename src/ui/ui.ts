@@ -587,6 +587,8 @@ export class Ui implements UiHooks {
       const t0 = ctx.currentTime + 0.8;
       clickTimes = Array.from({ length: CLICKS }, (_, i) => t0 + i * INTERVAL);
       clickTimes.forEach((t, i) => g.sfx.click(t, i % 4 === 0));
+      dots.dataset.t0 = t0.toFixed(4); // audio-clock time of the first click (read by the browser tests)
+      dots.dataset.interval = String(INTERVAL);
       result.textContent = this.t('calIntro');
       const frame = () => {
         sync.update(performance.now() / 1000, ctx.currentTime);

@@ -1,2 +1,120 @@
-# create-1231-1
-create-1231-1
+# 音律旅迹 · Resonant Atlas
+
+一款原创的单指 3D 节奏冒险网页游戏：一条发光的光带沿着音乐前进，每一次轻点让它转一个直角，
+把三个微缩世界重新"唱"醒。竖屏手机优先，桌面浏览器同样可玩。
+
+An original one-touch 3D rhythm adventure for the mobile web. A luminous ribbon travels with the
+music; each tap turns it ninety degrees. Three miniature worlds, three original tracks.
+
+| 世界 World | 曲目 Track | 时长 | 转角 | 难度 |
+|---|---|---|---|---|
+| 晨露温室 Dewglass Conservatory | D major · 96 BPM · felt piano, celesta, strings, brushes | 73 s | 65 | ●○○ |
+| 潮汐工坊 Clockwork Estuary | E dorian · 116 BPM · marimba, plucked strings, analog bass, mechanical percussion | 77 s | 86 | ●●○ |
+| 极光档案馆 Aurora Archive | D minor · 132 BPM · cello-like lead, arpeggios, strings, electronic kit | 84 s | 114 | ●●● |
+
+所有音乐、谱面、3D 模型、贴图与界面均为本项目原创并由脚本程序化生成；不含任何第三方素材，
+也不复刻任何现有游戏的关卡、旋律、角色或界面。运行时没有后端、登录、广告或外部 AI 服务。
+
+Everything (music, charts, 3D models, textures, UI) is original to this project and generated
+procedurally from source in this repository. No backend, login, ads or runtime AI services.
+
+## 玩法 How to play
+
+- **轻点屏幕 / 空格键 / 鼠标点击**：光带在 +X 与 +Z 之间转向。转角都落在旋律的音头上，听到清脆的提示音时点。
+  Tap, click or press Space to turn. Every corner sits on a note of the melody.
+- 离开路面或撞上障碍即失败；正式模式从头再来，**练习模式**可从任意乐句的检查点开始、免费、带路线提示，但不计入通关。
+  Leaving the path or hitting an obstacle ends the run. Practice mode has phrase checkpoints, is free and never counts as a clear.
+- **能量**：共 10 格，每次正式出发消耗 1 格，每 3 分钟恢复 1 格；练习不耗能量，设置里可开启"自由游玩"。
+  Energy: 10 charges, one per real start, one restored every 3 minutes; practice is free, and a free-play setting removes the cost.
+- 得分 = 完成度 6000 + 晶体 2000 + 节拍精度 2000，结算页逐项列出。
+- 设置：音乐/音效音量、静音、辉光、画质、减弱动态、路线提示、**延迟校准**（跟着 12 声节拍点击，取中位数；也可手动微调音频/输入/画面三项补偿）。
+- 键盘：`Space` 转向（菜单里 `Enter`/`Space` 开始），`Esc`/`P` 暂停。
+
+## 运行 Run locally
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+打开终端里显示的本地地址即可。生产构建与本地预览：
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview
+```
+
+构建产物在 `dist/`，是纯静态文件（相对路径），可直接放到任何静态托管上。
+
+## 部署到 GitHub Pages / Deploy
+
+仓库自带工作流 `.github/workflows/pages.yml`：推送到 `main` 后自动测试、构建并发布 `dist/`。
+只需在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**（一次性设置）。
+`vite.config.ts` 使用 `base: './'`，所以项目页（`https://<user>.github.io/<repo>/`）无需额外配置。
+
+The included workflow tests, builds and publishes `dist/` on every push to `main`; set
+Settings → Pages → Source to "GitHub Actions" once. Asset URLs are relative, so project pages work as is.
+
+## 测试 Tests
+
+```bash
+npm test
+```
+
+75 项单元测试（Vitest）：谱面校验、路线几何、节拍/速度换算、扫掠碰撞与模拟、输入去重、计分、
+能量、存档迁移与损坏恢复、状态机，以及每个关卡的"完美回放在 30/60/120 帧与卡顿下通关、
+每个转角漏点/早点/晚点必然失败、练习检查点可通关、障碍公平性"。
+
+```bash
+npm run test:e2e
+```
+
+真实浏览器端到端测试（Playwright + Chromium，需先 `npm run build`）：竖屏 390×844、横屏、桌面三种视口，
+自动演奏通关三关、真实按键、失败与重试、暂停/切后台、练习、存档、反复重试与切关的资源泄漏检查。
+结果写入 `docs/qa/e2e-report.json`，截图在 `docs/qa/screens/`。实测结论见 [`docs/qa-report.md`](docs/qa-report.md)。
+
+开发者模式（仅用于测试，正常游玩没有自动演奏）：在地址后加 `?dev` 显示调试面板（歌曲时间、小节/拍、
+下一转角、输入偏差、音频漂移等）；`?dev&auto=1` 自动完美回放；`?dev&click=1` 叠加节拍器。
+
+## 重新生成音乐 Rebuild the music
+
+曲谱与编曲写在 `tools/music/*.py`（文本记谱 + 自制合成器），离线渲染为真实的立体声文件，并同时导出谱面：
+
+```bash
+pip install numpy scipy pyloudnorm
+```
+
+```bash
+npm run music
+```
+
+需要 `ffmpeg`。渲染是确定性的（两次构建得到完全相同的文件）。输出：`public/levels/<id>/track.m4a`、
+`track.mp3`（回退格式）、`chart.json`，乐谱导出在 `music/scores/`，响度等测量在 `docs/music/measurements.json`。
+
+## 目录 Layout
+
+```
+src/core/      与渲染无关的玩法内核：谱面类型、节拍、路线几何、定步长模拟、计分、存档、状态机
+src/audio/     Web Audio 传输（单一音频时钟、暂停续播、延迟补偿）与调内音效
+src/render/    Three.js 舞台、相机、路面、光带、贴图与几何工具
+src/worlds/    三个世界的场景（全部是歌曲时间的纯函数）
+src/game/      游戏主循环、角色与拾取物
+src/ui/        中英双语界面
+tools/music/   合成器、记谱 DSL、三首曲目的源文件、测量脚本
+tests/         单元测试、端到端测试、路线图生成
+docs/          开发提示词、关卡设计表、进度与决策、QA 报告
+```
+
+## 文档 Docs
+
+- [`docs/progress.md`](docs/progress.md) — 里程碑、技术决策、已知限制
+- [`docs/qa-report.md`](docs/qa-report.md) — 实测证据（未测量的项目明确标注）
+- [`docs/levels/`](docs/levels) — 每关的节拍/乐句表、路线总览、资产清单、难度依据
+- [`docs/assets.md`](docs/assets.md) — 资产与原创性清单
+- [`docs/development-prompt.md`](docs/development-prompt.md) — 原始开发提示词

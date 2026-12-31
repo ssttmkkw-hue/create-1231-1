@@ -1,0 +1,502 @@
+// End-to-end checks in a real browser (headless Chromium via Playwright).
+//
+//   npm run build && npm run test:e2e
+//
+// Writes docs/qa/e2e-report.json and screenshots to docs/qa/screens/.
+// The run uses the explicit developer mode (?dev) for autoplay and a fixed render tier;
+// normal play has no autoplay. Frame timings measured here come from a software GPU and
+// say nothing about phones: they are recorded as measured, with that caveat in the report.
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const BASE = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
+const OUT = join(ROOT, 'docs', 'qa');
+const SHOTS = join(OUT, 'screens');
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+const LEVELS = ['conservatory', 'estuary', 'archive'];
+const VIEWPORTS = {
+  portrait: { width: 390, height: 844 },
+  landscape: { width: 844, height: 390 },
+  desktop: { width: 1280, height: 800 },
+};
+mkdirSync(SHOTS, { recursive: true });
+
+const report = { startedAt: new Date().toISOString(), base: BASE, environment: {}, checks: [], measurements: {} };
+const check = (name, pass, detail = '') => {
+  report.checks.push({ name, pass: !!pass, detail: String(detail) });
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function ensureServer() {
+  const up = async () => {
+    try {
+      return (await fetch(BASE)).ok;
+    } catch {
+      return false;
+    }
+  };
+  if (await up()) return null;
+  const child = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
+  for (let i = 0; i < 60; i++) {
+    if (await up()) return child;
+    await sleep(250);
+  }
+  child.kill();
+  throw new Error('preview server did not start; run "npm run build" first');
+}
+
+let browser;
+async function open(viewport, query = '', storage = null) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 900 });
+  if (storage !== null) await context.addInitScript((v) => localStorage.setItem('resonant-atlas.save', v), storage);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  await page.goto(BASE + (query ? '?' + query : ''));
+  await page.waitForFunction(() => window.__atlas && document.querySelector('[data-play]'));
+  return { page, context, errors };
+}
+const snap = (page) => page.evaluate(() => window.__atlas.snapshot());
+const shot = (page, name) => page.screenshot({ path: join(SHOTS, name + '.jpg'), type: 'jpeg', quality: 78 });
+async function waitState(page, states, timeout = 30000) {
+  const t0 = Date.now();
+  for (;;) {
+    const s = await snap(page);
+    if (states.includes(s.state)) return s;
+    if (Date.now() - t0 > timeout) throw new Error(`timeout waiting for ${states} (state ${s.state}, song ${s.song.toFixed(2)})`);
+    await sleep(60);
+  }
+}
+async function waitSong(page, t, timeout = 180000) {
+  const t0 = Date.now();
+  for (;;) {
+    const s = await snap(page);
+    if (s.song >= t || ['failed', 'cleared', 'error', 'paused'].includes(s.state)) return s;
+    if (Date.now() - t0 > timeout) throw new Error(`timeout waiting for song ${t}`);
+    await sleep(50);
+  }
+}
+async function loadLevel(page, id, practice = false) {
+  await page.click(`[data-${practice ? 'practice' : 'play'}=${id}]`);
+  await page.waitForSelector('#begin', { timeout: 60000 });
+  return waitState(page, ['ready']);
+}
+/**
+ * Press Space when the song reaches `songSec`. The page reports the song position together with a
+ * wall-clock stamp, so the remaining time is waited out in Node and the key event is not tied to
+ * the (slow, software-rendered) frame cadence of the page.
+ */
+async function pressAt(page, songSec) {
+  for (;;) {
+    const s = await page.evaluate(() => {
+      const x = window.__atlas.snapshot();
+      return { state: x.state, songNow: x.songNow, epochMs: x.epochMs };
+    });
+    if (!['countdown', 'playing'].includes(s.state)) throw new Error(`pressAt: run is ${s.state}`);
+    const remaining = (songSec - s.songNow) * 1000 - (Date.now() - s.epochMs);
+    if (remaining > 400) {
+      await sleep(Math.min(remaining - 300, 500));
+      continue;
+    }
+    if (remaining > 0) await sleep(remaining);
+    await page.keyboard.down('Space');
+    await page.keyboard.up('Space');
+    return;
+  }
+}
+/** Time from the click on a button to the first frame drawn in the new run, measured in the page. */
+function armRetryTimer(page, selector) {
+  return page.evaluate(
+    (sel) =>
+      new Promise((resolve) => {
+        const btn = document.querySelector(sel);
+        let t0 = 0;
+        btn.addEventListener('click', () => { t0 = performance.now(); }, { capture: true, once: true });
+        const poll = () => {
+          const st = window.__atlas.snapshot().state;
+          if (t0 && (st === 'countdown' || st === 'playing')) requestAnimationFrame(() => resolve(performance.now() - t0));
+          else requestAnimationFrame(poll);
+        };
+        requestAnimationFrame(poll);
+      }),
+    selector,
+  );
+}
+async function chartOf(page, id) {
+  return page.evaluate(async (lv) => (await fetch(`levels/${lv}/chart.json`)).json(), id);
+}
+
+const tests = {
+  // ------------------------------------------------------------------ title and menus
+  async title() {
+    for (const [name, vp] of Object.entries(VIEWPORTS)) {
+      const { page, context, errors } = await open(vp);
+      await sleep(700);
+      const info = await page.evaluate(() => ({
+        cards: document.querySelectorAll('[data-play]').length,
+        lang: document.documentElement.lang,
+        h1: document.querySelector('h1')?.textContent,
+        audio: window.__atlas.snapshot().audioState,
+        scrollW: document.documentElement.scrollWidth,
+        innerW: window.innerWidth,
+      }));
+      check(`title/${name}: three playable worlds listed`, info.cards === 3, `cards=${info.cards}`);
+      check(`title/${name}: Chinese by default`, info.lang === 'zh-CN' && /音律旅迹/.test(info.h1 ?? ''), `${info.lang} "${info.h1}"`);
+      check(`title/${name}: no audio before interaction`, info.audio === 'none' || info.audio === 'suspended', info.audio);
+      check(`title/${name}: no horizontal page overflow`, info.scrollW <= info.innerW + 1, `${info.scrollW} vs ${info.innerW}`);
+      await shot(page, `title-${name}`);
+      if (name === 'portrait') {
+        await page.click('text=EN');
+        await sleep(200);
+        const en = await page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector('h1')?.textContent }));
+        check('title: language toggle switches to English', en.lang === 'en' && /Resonant Atlas/.test(en.h1 ?? ''), `${en.lang} "${en.h1}"`);
+        await shot(page, 'title-portrait-en');
+        await page.click('[aria-label=Settings]');
+        await page.waitForSelector('#settings');
+        await sleep(450);
+        await shot(page, 'settings-portrait-en');
+      }
+      check(`title/${name}: no console errors`, errors.length === 0, errors.slice(0, 2).join(' | '));
+      await context.close();
+    }
+  },
+
+  // ------------------------------------------------------------------ perfect replay clears every finished level
+  async clears() {
+    report.measurements.clears = {};
+    for (const id of LEVELS) {
+      const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0');
+      const ready = await loadLevel(page, id);
+      await shot(page, `${id}-ready-portrait`);
+      const energy0 = ready.energy;
+      await page.click('#begin');
+      const drift = [];
+      const frame = [];
+      let s;
+      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70] }[id];
+      let nextShot = 0;
+      for (;;) {
+        s = await snap(page);
+        if (['cleared', 'failed', 'error'].includes(s.state)) break;
+        if (s.state === 'paused') {
+          // a stall pause on the software GPU: resume and note it
+          await page.click('#resume');
+        }
+        if (s.state === 'playing') {
+          if (s.driftMs !== null) drift.push(Math.abs(s.driftMs));
+          if (s.stats) frame.push(s.stats.frameMs);
+          if (nextShot < shotsAt.length && s.song >= shotsAt[nextShot]) await shot(page, `${id}-play-portrait-${nextShot++}`);
+        }
+        await sleep(250);
+      }
+      await page.waitForSelector('#clear-panel', { timeout: 15000 }).catch(() => {});
+      await sleep(4500);
+      const end = await snap(page);
+      await shot(page, `${id}-clear-portrait`);
+      check(`clear/${id}: perfect replay clears`, end.state === 'cleared' && end.cleared, `state=${end.state} turns=${end.turns}`);
+      check(`clear/${id}: every crystal collected`, end.pickups === end.pickupsTotal, `${end.pickups}/${end.pickupsTotal}`);
+      check(`clear/${id}: score is 10000`, end.summary?.total === 10000, `total=${end.summary?.total}`);
+      check(`clear/${id}: developer autoplay runs never spend energy`, energy0 === end.energy, `${energy0} -> ${end.energy}`);
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save') ?? 'null'));
+      check(`clear/${id}: assisted run is not recorded as a clear or a score`, !saved?.levels?.[id]?.cleared && !(saved?.levels?.[id]?.bestScore > 0), JSON.stringify(saved?.levels?.[id] ?? null));
+      check(`clear/${id}: no console errors`, errors.length === 0, errors.slice(0, 2).join(' | '));
+      drift.sort((a, b) => a - b);
+      report.measurements.clears[id] = {
+        loadMs: Math.round(end.metrics.lastLoadMs),
+        stallPauses: end.metrics.stalls,
+        audioClockDriftMs: { median: +(drift[Math.floor(drift.length / 2)] ?? 0).toFixed(2), max: +(drift[drift.length - 1] ?? 0).toFixed(2), samples: drift.length },
+        decodeOffsetMs: +end.decodeOffsetMs.toFixed(3),
+        avgFrameMsSoftwareGpu: +(frame.reduce((a, b) => a + b, 0) / Math.max(1, frame.length)).toFixed(1),
+        maxFrameMs: +end.metrics.maxFrameMs.toFixed(1),
+        triangles: end.stats?.triangles,
+        drawCalls: end.stats?.calls,
+        jsHeapMB: end.memory ? +(end.memory / 1048576).toFixed(1) : null,
+      };
+      check(`clear/${id}: transport stays within 20 ms of the audio clock`, (drift[drift.length - 1] ?? 0) < 20, `max ${report.measurements.clears[id].audioClockDriftMs.max} ms`);
+      await context.close();
+    }
+  },
+
+  // ------------------------------------------------------------------ landscape and desktop framing
+  async layouts() {
+    for (const name of ['landscape', 'desktop']) {
+      for (const id of LEVELS) {
+        // the stall guard is off here: at 1280x800 the software rasteriser exceeds 250 ms per frame
+        const { page, context, errors } = await open(VIEWPORTS[name], 'dev&auto=1&q=low&overlay=0&nostall');
+        await loadLevel(page, id);
+        await page.click('#begin');
+        const s = await waitSong(page, 12);
+        await shot(page, `${id}-play-${name}`);
+        const hud = await page.evaluate(() => {
+          const p = document.querySelector('.hud-pause')?.getBoundingClientRect();
+          return p ? { right: p.right, top: p.top, w: window.innerWidth } : null;
+        });
+        check(`layout/${name}/${id}: playing at 12 s with HUD inside the viewport`, s.state === 'playing' && s.alive && hud && hud.right <= hud.w && hud.top >= 0, `state=${s.state}`);
+        check(`layout/${name}/${id}: no console errors`, errors.length === 0, errors.slice(0, 2).join(' | '));
+        await context.close();
+      }
+    }
+  },
+
+  // ------------------------------------------------------------------ real input, failure, retry
+  async input() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    const chart = await chartOf(page, 'conservatory');
+    const spb = 60 / chart.tempoMap[0].bpm;
+    const turnTimes = chart.turns.map((t) => chart.beatZeroSec + t.beat * spb);
+    await loadLevel(page, 'conservatory');
+    const before = await snap(page);
+    // a double click on the start button must start exactly one run
+    await page.dblclick('#begin');
+    await waitState(page, ['countdown', 'playing']);
+    const started = await snap(page);
+    check('energy: double click on start spends one charge', before.energy - started.energy === 1, `${before.energy} -> ${started.energy}`);
+    check('input: clicking UI does not turn the ribbon', started.turns === 0, `turns=${started.turns}`);
+    // six real key presses on the authored turn times
+    for (let i = 0; i < 6; i++) await pressAt(page, turnTimes[i]);
+    await sleep(250);
+    const mid = await snap(page);
+    check('input: six Space presses on the beat make six turns', mid.turns === 6 && mid.alive, `turns=${mid.turns} alive=${mid.alive}`);
+    await shot(page, 'conservatory-manual-portrait');
+    // then stop pressing: the 7th corner is missed
+    const failed = await waitState(page, ['failed'], 20000);
+    await page.waitForSelector('#fail-panel', { timeout: 5000 });
+    const text = await page.textContent('#fail-panel');
+    check('fail: missing a turn fails the run with an explanation', failed.summary?.cleared === false && /第 7|#7|7/.test(text ?? ''), (text ?? '').replace(/\s+/g, ' ').slice(0, 120));
+    check('fail: progress is partial', failed.summary.progress > 0.05 && failed.summary.progress < 0.5, `progress=${failed.summary.progress.toFixed(3)}`);
+    await shot(page, 'conservatory-fail-portrait');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save')));
+    check('save: failed run stores best progress', (saved.levels?.conservatory?.bestProgress ?? 0) > 0.05, JSON.stringify(saved.levels?.conservatory));
+    // instant retry
+    const timer = armRetryTimer(page, '#retry');
+    await page.click('#retry');
+    const retryMs = await timer;
+    const again = await waitState(page, ['countdown', 'playing'], 5000);
+    report.measurements.retryMs = { clickToFirstFrameOfNewRun: +retryMs.toFixed(1), resetCodeOnly: +again.metrics.lastRetryMs.toFixed(1) };
+    check('retry: back in the run in under one second', retryMs < 1000, `${retryMs.toFixed(0)} ms from click to the first frame of the new run (reset code ${again.metrics.lastRetryMs.toFixed(1)} ms)`);
+    check('retry: costs one more charge', started.energy - again.energy === 1, `${started.energy} -> ${again.energy}`);
+    // an early tap on a straight: off the path
+    await pressAt(page, turnTimes[0] - 0.8);
+    const early = await waitState(page, ['failed'], 8000);
+    check('fail: an early turn leaves the path', early.summary?.cleared === false, `cause=${early.summary?.cause}`);
+    check('input: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    // the save survives a reload
+    await page.reload();
+    await page.waitForFunction(() => window.__atlas && document.querySelector('[data-play]'));
+    const after = await snap(page);
+    check('save: energy and records survive a refresh', after.energy === again.energy, `energy=${after.energy}`);
+    await context.close();
+  },
+
+  // ------------------------------------------------------------------ pause, resume, backgrounding
+  async pause() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0');
+    await loadLevel(page, 'estuary');
+    await page.click('#begin');
+    await waitSong(page, 5);
+    await page.click('.hud-pause');
+    const p0 = await waitState(page, ['paused']);
+    await sleep(1200);
+    const p1 = await snap(page);
+    check('pause: song position is frozen while paused', Math.abs(p1.song - p0.song) < 0.02 && p1.turns === p0.turns, `${p0.song.toFixed(3)} -> ${p1.song.toFixed(3)}`);
+    await shot(page, 'estuary-pause-portrait');
+    await page.click('#resume');
+    await waitState(page, ['countdown', 'playing']);
+    const r = await waitSong(page, p0.song + 4);
+    check('pause: resumes in sync and keeps clearing turns', r.state === 'playing' && r.alive && r.turns > p0.turns, `turns ${p0.turns} -> ${r.turns}, drift ${r.driftMs?.toFixed(1)} ms`);
+    // tab goes to the background
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const h0 = await waitState(page, ['paused'], 3000);
+    await sleep(1500);
+    const h1 = await snap(page);
+    check('background: hiding the tab pauses and never advances the run', Math.abs(h1.song - h0.song) < 0.02 && h1.alive, `${h0.song.toFixed(3)} -> ${h1.song.toFixed(3)}`);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await sleep(300);
+    const h2 = await snap(page);
+    check('background: returning does not auto-resume', h2.state === 'paused', h2.state);
+    await page.click('#resume');
+    const r2 = await waitSong(page, h0.song + 4);
+    check('background: resume after backgrounding continues cleanly', r2.state === 'playing' && r2.alive, `state=${r2.state}`);
+    check('pause: energy unchanged by pause/resume', r2.energy === p0.energy, `${p0.energy} -> ${r2.energy}`);
+    check('pause: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+
+  // ------------------------------------------------------------------ practice mode
+  async practice() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    await loadLevel(page, 'archive', true);
+    const e0 = (await snap(page)).energy;
+    const buttons = await page.$$('.phrases button');
+    check('practice: phrase checkpoints are offered', buttons.length >= 6, `${buttons.length} phrases`);
+    await buttons[3].click();
+    await sleep(200);
+    await shot(page, 'archive-practice-ready-portrait');
+    await page.click('#begin');
+    await waitState(page, ['countdown', 'playing']);
+    const s = await waitSong(page, 20);
+    check('practice: starts from the chosen phrase', s.song > 20, `song=${s.song.toFixed(2)}`);
+    check('practice: free of charge', s.energy === e0, `${e0} -> ${s.energy}`);
+    // no input: fail, then automatic respawn at the checkpoint without a result screen
+    await waitState(page, ['failed'], 15000);
+    const back = await waitState(page, ['countdown', 'playing'], 6000);
+    check('practice: respawns at the checkpoint after a fall', back.practice && back.energy === e0, `state=${back.state}`);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save') ?? 'null'));
+    check('practice: results are kept apart from normal records', !saved?.levels?.archive?.cleared && !(saved?.levels?.archive?.bestScore > 0), JSON.stringify(saved?.levels?.archive ?? null));
+    check('practice: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+
+  // ------------------------------------------------------------------ latency calibration
+  async calibration() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait);
+    await page.click('[aria-label=设置]');
+    await page.waitForSelector('#settings');
+    await page.click('#settings >> text=开始校准');
+    await page.waitForSelector('#calibration');
+    await sleep(400);
+    await page.click('#calibration >> .btn:has-text("开始校准")');
+    await page.waitForFunction(() => document.querySelector('.caldots')?.dataset.t0);
+    // tap a fixed 80 ms after every click, scheduled against the audio clock
+    const LATE = 80;
+    const ref = await page.evaluate(() => {
+      const d = document.querySelector('.caldots').dataset;
+      return { t0: Number(d.t0), interval: Number(d.interval), ctx: window.__atlas.engine.ctx.currentTime, epochMs: performance.timeOrigin + performance.now() };
+    });
+    for (let i = 0; i < 12; i++) {
+      const due = ref.epochMs + (ref.t0 + i * ref.interval - ref.ctx) * 1000 + LATE;
+      const wait = due - Date.now();
+      if (wait > 0) await sleep(wait);
+      await page.keyboard.down('Space');
+      await page.keyboard.up('Space');
+    }
+    await page.waitForFunction(() => !document.querySelector('#calibration .btn.primary')?.disabled, null, { timeout: 5000 }).catch(() => {});
+    const text = (await page.textContent('#calibration p')) ?? '';
+    const median = Number(/(-?\d+(?:\.\d+)?) ms/.exec(text)?.[1]);
+    const reported = (await snap(page)).reportedLatencyMs;
+    report.measurements.calibration = { tapsSentLateByMs: LATE, measuredMedianMs: median, browserReportedOutputLatencyMs: +reported.toFixed(1), resultText: text };
+    check('calibration: taps sent 80 ms late measure as about 80 ms', Math.abs(median - LATE) <= 25, text);
+    await shot(page, 'calibration-portrait');
+    await page.click('#calibration .btn.primary');
+    await sleep(200);
+    const stored = await page.evaluate(() => window.__atlas.save.settings.audioOffsetMs);
+    check('calibration: applying stores the measured offset minus the reported output latency', Math.abs(stored - Math.round(median - reported)) <= 1, `stored ${stored} ms`);
+    const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save')).settings.audioOffsetMs);
+    check('calibration: the offset is saved', persisted === stored, `saved ${persisted} ms`);
+    check('calibration: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+
+  // ------------------------------------------------------------------ saves
+  async saves() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, '', '{"version":3,"energy":{"cha');
+    const s = await snap(page);
+    check('save: a corrupted save is recovered instead of crashing', s.state === 'title' && s.energy === 10, `state=${s.state} energy=${s.energy}`);
+    check('save: recovery raises no errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+    // version 1 format: { v: 1, best: { level: { progress 0-100, score } }, lang }
+    const old = JSON.stringify({ v: 1, best: { conservatory: { progress: 42, score: 3100 } }, lang: 'en' });
+    const b = await open(VIEWPORTS.portrait, '', old);
+    await sleep(300);
+    const info = await b.page.evaluate(() => ({ lang: document.documentElement.lang, best: window.__atlas.save.levels.conservatory, version: window.__atlas.save.version }));
+    check('save: a version 1 save migrates with its record and language', info.version === 3 && info.lang === 'en' && Math.abs((info.best?.bestProgress ?? 0) - 0.42) < 1e-6 && info.best?.bestScore === 3100, JSON.stringify(info));
+    await shot(b.page, 'title-portrait-migrated-save');
+    await b.context.close();
+  },
+
+  // ------------------------------------------------------------------ repeated retries and level switches
+  async endurance() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0');
+    await page.evaluate(() => {
+      const g = window.__atlas;
+      g.save.settings.freePlay = true;
+      g.persist();
+    });
+    await loadLevel(page, 'conservatory');
+    await page.click('#begin');
+    const samples = [];
+    const retryTimes = [];
+    for (let i = 0; i < 8; i++) {
+      await waitState(page, ['failed'], 20000);
+      await page.waitForSelector('#retry', { timeout: 5000 });
+      const s = await snap(page);
+      samples.push({ geometries: s.geometries, textures: s.textures, heapMB: s.memory ? +(s.memory / 1048576).toFixed(1) : null });
+      const timer = armRetryTimer(page, '#retry');
+      await page.click('#retry');
+      retryTimes.push(Math.round(await timer));
+    }
+    const g0 = samples[0];
+    const g1 = samples[samples.length - 1];
+    report.measurements.retries = { samples, clickToFirstFrameMs: retryTimes };
+    check('endurance: 8 retries do not leak GPU resources', g1.geometries <= g0.geometries + 2 && g1.textures <= g0.textures + 2, `geometries ${g0.geometries} -> ${g1.geometries}, textures ${g0.textures} -> ${g1.textures}`);
+    check('endurance: every retry under one second', Math.max(...retryTimes) < 1000, `max ${Math.max(...retryTimes)} ms`);
+    // level switches dispose the previous world
+    const counts = [];
+    for (const id of ['estuary', 'archive', 'conservatory', 'estuary', 'archive', 'conservatory', 'estuary', 'archive', 'conservatory']) {
+      await page.evaluate(() => window.__atlas.exitToTitle());
+      await page.waitForSelector(`[data-play=${id}]`);
+      await loadLevel(page, id);
+      // collect garbage first so the heap figure shows what is actually retained
+      await page.evaluate(() => window.gc?.());
+      await sleep(200);
+      const s = await snap(page);
+      counts.push({ id, geometries: s.geometries, textures: s.textures, heapMB: s.memory ? +(s.memory / 1048576).toFixed(1) : null, loadMs: Math.round(s.metrics.lastLoadMs) });
+    }
+    report.measurements.levelSwitches = counts;
+    const first = (id) => counts.find((c) => c.id === id);
+    const last = (id) => [...counts].reverse().find((c) => c.id === id);
+    const stable = LEVELS.every((id) => last(id).geometries <= first(id).geometries + 2 && last(id).textures <= first(id).textures + 2);
+    check('endurance: switching levels releases the previous world', stable, counts.map((c) => `${c.id}:${c.geometries}g/${c.textures}t`).join(' '));
+    const cycle2 = counts.slice(3, 6);
+    const cycle3 = counts.slice(6, 9);
+    const heapGrowth = Math.max(...cycle3.map((c, i) => (c.heapMB ?? 0) - (cycle2[i].heapMB ?? 0)));
+    check('endurance: retained JS heap is flat between the 2nd and 3rd visit of each level', heapGrowth < 5, `largest growth ${heapGrowth.toFixed(1)} MB (after forced GC)`);
+    check('endurance: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+};
+
+const server = await ensureServer();
+browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+report.environment = {
+  browser: 'Chromium ' + browser.version() + ' (headless, Playwright)',
+  gpu: 'SwiftShader software rasteriser — frame times are NOT representative of real devices',
+  renderTier: 'low (forced with ?dev&q=low for the automated runs)',
+  node: process.version,
+};
+try {
+  for (const [name, fn] of Object.entries(tests)) {
+    if (ONLY && !ONLY.includes(name)) continue;
+    console.log(`\n# ${name}`);
+    try {
+      await fn();
+    } catch (err) {
+      check(`${name}: completed without an exception`, false, err.message);
+    }
+  }
+} finally {
+  await browser.close();
+  server?.kill();
+}
+report.finishedAt = new Date().toISOString();
+report.summary = { total: report.checks.length, failed: report.checks.filter((c) => !c.pass).length };
+writeFileSync(join(OUT, ONLY ? `e2e-report.${ONLY.join('-')}.json` : 'e2e-report.json'), JSON.stringify(report, null, 1));
+console.log(`\n${report.summary.total - report.summary.failed}/${report.summary.total} checks passed`);
+process.exit(report.summary.failed ? 1 : 0);

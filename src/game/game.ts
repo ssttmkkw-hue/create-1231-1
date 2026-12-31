@@ -145,14 +145,16 @@ export class Game {
     this.save = data;
     this.saveRecovered = recovered;
     const q = new URLSearchParams(location.search);
+    // Every test switch needs the explicit ?dev flag: normal play can never autoplay.
+    const dev = q.has('dev');
     this.dev = {
-      enabled: q.has('dev'),
-      autoplay: q.get('auto') === '1',
-      autoplayErrorMs: Number(q.get('err') ?? 0) || 0,
-      clickTrack: q.get('click') === '1',
-      overlay: q.has('dev'),
-      quality: (['low', 'medium', 'high'].includes(q.get('q') ?? '') ? q.get('q') : null) as 'low' | 'medium' | 'high' | null,
-      noStall: q.has('nostall'),
+      enabled: dev,
+      autoplay: dev && q.get('auto') === '1',
+      autoplayErrorMs: dev ? Number(q.get('err') ?? 0) || 0 : 0,
+      clickTrack: dev && q.get('click') === '1',
+      overlay: dev && q.get('overlay') !== '0',
+      quality: (dev && ['low', 'medium', 'high'].includes(q.get('q') ?? '') ? q.get('q') : null) as 'low' | 'medium' | 'high' | null,
+      noStall: dev && q.has('nostall'),
     };
     this.sm.onChange((next, prev) => this.ui.onState(next, prev));
     this.engine.onInterrupted = () => this.pause('audio');
@@ -839,6 +841,9 @@ export class Game {
       level: lv?.def.id ?? null,
       practice: this.practice,
       song: this.viewSong,
+      /** Song time right now from the audio clock (viewSong is the last rendered frame's). */
+      songNow: lv && lv.transport.playing ? lv.transport.songTimeAtPerf(performance.now()) : this.viewSong,
+      epochMs: performance.timeOrigin + performance.now(),
       alive: lv?.sim.alive ?? null,
       cleared: lv?.sim.cleared ?? null,
       pickups: lv?.sim.collected.size ?? 0,

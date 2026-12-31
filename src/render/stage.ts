@@ -24,6 +24,7 @@ export class Stage {
   readonly sky: THREE.Mesh;
   readonly skyColors: SkyColors = { top: new THREE.Color(0x6fa8d8), horizon: new THREE.Color(0xf4d9b8), bottom: new THREE.Color(0x35506a) };
   readonly sunDir = new THREE.Vector3(-0.45, 0.8, -0.35).normalize();
+  private envTarget: THREE.WebGLRenderTarget | null = null;
   private composer: EffectComposer | null = null;
   private bloomPass: UnrealBloomPass | null = null;
   private renderPass: RenderPass | null = null;
@@ -117,8 +118,10 @@ export class Stage {
     m.uniforms.uSunSize = { value: 1.0 };
     const dome = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), m);
     envScene.add(dome);
-    const old = this.scene.environment;
-    this.scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    // The environment lives in a render target: disposing only its texture would leak it.
+    const old = this.envTarget;
+    this.envTarget = pmrem.fromScene(envScene, 0.04);
+    this.scene.environment = this.envTarget.texture;
     this.scene.environmentIntensity = 0.55;
     old?.dispose();
     m.dispose();
@@ -272,7 +275,7 @@ export class Stage {
 
   dispose(): void {
     this.composer?.dispose();
-    this.scene.environment?.dispose();
+    this.envTarget?.dispose();
     this.renderer.dispose();
   }
 }

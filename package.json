@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Resonant Atlas / \u97f3\u5f8b\u65c5\u8ff9 \u2014 an original one-touch 3D rhythm adventure for mobile web",
+  "description": "Resonant Atlas / 音律旅迹 — an original one-touch 3D rhythm adventure for mobile web",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -15,7 +15,6 @@
     "validate": "vitest run tests/unit/levels.test.ts",
     "docs:routes": "vitest run tests/tools"
   },
-  "license": "MIT",
   "dependencies": {
     "three": "^0.171.0"
   },
