@@ -1,22 +1,28 @@
 # 音律旅迹 · Resonant Atlas
 
 一款原创的单指 3D 节奏冒险网页游戏：一条发光的光带沿着音乐前进，每一次轻点让它转一个直角，
-把三个微缩世界重新"唱"醒。竖屏手机优先，桌面浏览器同样可玩。
+把六个微缩世界重新"唱"醒。竖屏手机优先，桌面浏览器同样可玩。
 
 An original one-touch 3D rhythm adventure for the mobile web. A luminous ribbon travels with the
-music; each tap turns it ninety degrees. Three miniature worlds, three original tracks.
+music; each tap turns it ninety degrees. Six miniature worlds: three original tracks and three
+well-known public-domain tunes in new arrangements.
 
 | 世界 World | 曲目 Track | 时长 | 转角 | 难度 |
 |---|---|---|---|---|
 | 晨露温室 Dewglass Conservatory | D major · 96 BPM · felt piano, celesta, strings, brushes | 73 s | 65 | ●○○ |
 | 潮汐工坊 Clockwork Estuary | E dorian · 116 BPM · marimba, plucked strings, analog bass, mechanical percussion | 77 s | 86 | ●●○ |
 | 极光档案馆 Aurora Archive | D minor · 132 BPM · cello-like lead, arpeggios, strings, electronic kit | 84 s | 114 | ●●● |
+| 纸月星河 Paper Moon Sky | 《小星星》 · C major · 104 BPM · music box, felt piano, strings | 72 s | 85 | ●○○ |
+| 茉莉水巷 Jasmine Waterway | 《茉莉花》 · F pentatonic · 88 BPM · zither, bamboo flute, strings | 79 s | 80 | ●●○ |
+| 雪谷铃程 Sleighbell Valley | 《铃儿响叮当》 · G major · 126 BPM · glockenspiel, horns, sleigh bells | 78 s | 120 | ●●○ |
 
-所有音乐、谱面、3D 模型、贴图与界面均为本项目原创并由脚本程序化生成；不含任何第三方素材，
+前三关的音乐为原创；后三关用公有领域的旋律（1761 年、清代民歌、1857 年），由本项目重新编曲，出处见 [`docs/assets.md`](docs/assets.md)。
+谱面、编曲、3D 模型、贴图与界面均为本项目所作并由脚本程序化生成；不含任何第三方录音或素材，
 也不复刻任何现有游戏的关卡、旋律、角色或界面。运行时没有后端、登录、广告或外部 AI 服务。
 
-Everything (music, charts, 3D models, textures, UI) is original to this project and generated
-procedurally from source in this repository. No backend, login, ads or runtime AI services.
+Worlds 1–3 have original music; worlds 4–6 use public-domain melodies in arrangements written for this
+project (sources in `docs/assets.md`). Charts, arrangements, models, textures and UI are generated
+procedurally from source in this repository; no third-party recordings or assets. No backend, login, ads or runtime AI services.
 
 ## 玩法 How to play
 
@@ -83,7 +89,7 @@ npm run test:e2e
 ```
 
 真实浏览器端到端测试（Playwright + Chromium，需先 `npm run build`）：竖屏 390×844、横屏、桌面三种视口，
-自动演奏通关三关、真实按键、判定与延迟修正、失败与重试、暂停/切后台、练习、延迟校准、存档、子路径部署、反复重试与切关的资源泄漏检查。
+自动演奏通关六关、真实按键、判定与延迟修正、失败与重试、暂停/切后台、练习、延迟校准、存档、子路径部署、反复重试与切关的资源泄漏检查。
 结果写入 `docs/qa/e2e-report.json`，截图在 `docs/qa/screens/`；`npm run qa:report` 据此生成 [`docs/qa-report.md`](docs/qa-report.md)。
 
 ```bash
@@ -111,7 +117,7 @@ pip install numpy scipy pyloudnorm
 npm run music
 ```
 
-需要 `ffmpeg`。渲染是确定性的（两次构建得到完全相同的文件）。输出：`public/levels/<id>/track.m4a`、
+只重建某几首：`python3 tools/music/build_all.py starlight jasmine`。需要 `ffmpeg`。渲染是确定性的（两次构建得到完全相同的文件）。输出：`public/levels/<id>/track.m4a`、
 `track.mp3`（回退格式）、`chart.json`，乐谱导出在 `music/scores/`，响度等测量在 `docs/music/measurements.json`。
 
 ## 目录 Layout
@@ -120,10 +126,10 @@ npm run music
 src/core/      与渲染无关的玩法内核：谱面类型、节拍、路线几何、定步长模拟、计分、存档、状态机
 src/audio/     Web Audio 传输（单一音频时钟、暂停续播、延迟补偿）与调内音效
 src/render/    Three.js 舞台、相机、路面、光带、贴图与几何工具
-src/worlds/    三个世界的场景（全部是歌曲时间的纯函数）
+src/worlds/    六个世界的场景（全部是歌曲时间的纯函数）
 src/game/      游戏主循环、角色与拾取物
 src/ui/        中英双语界面
-tools/music/   合成器、记谱 DSL、三首曲目的源文件、测量脚本
+tools/music/   合成器、记谱 DSL、六首曲目的源文件、测量脚本
 tests/         单元测试、端到端测试、路线图生成
 docs/          开发提示词、关卡设计表、进度与决策、QA 报告
 ```
