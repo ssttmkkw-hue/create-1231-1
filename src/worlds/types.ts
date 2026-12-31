@@ -1,0 +1,45 @@
+import type * as THREE from 'three';
+import type { Chart } from '../core/types';
+import type { Route } from '../core/route';
+import type { RouteProfile } from '../core/profile';
+import type { SharedUniforms } from '../render/geo';
+import type { QualityLevel, Stage } from '../render/stage';
+
+export interface WorldBuildContext {
+  stage: Stage;
+  chart: Chart;
+  route: Route;
+  profile: RouteProfile;
+  quality: QualityLevel;
+  uniforms: SharedUniforms;
+}
+
+export interface WorldFrame {
+  /** Song time (s). Scenery is a pure function of it, so retries and checkpoints just work. */
+  songTime: number;
+  beat: number;
+  /** Wall-clock seconds for ambient motion (never used for gameplay). */
+  time: number;
+  dt: number;
+  headX: number;
+  headZ: number;
+  headU: number;
+  cameraPos: THREE.Vector3;
+  reducedMotion: boolean;
+  cleared: boolean;
+}
+
+export interface World {
+  group: THREE.Group;
+  ribbonColors: [number, number];
+  headColor: number;
+  pickupColor: number;
+  markerColor: number;
+  cameraScale: number;
+  /** Hero vista the outro camera settles on (world position, footprint radius, height). */
+  hero?: { x: number; z: number; radius: number; height: number };
+  update(frame: WorldFrame): void;
+  dispose(): void;
+}
+
+export type WorldFactory = (ctx: WorldBuildContext) => World;

@@ -1,0 +1,229 @@
+import * as THREE from 'three';
+import { fromUV, type RouteProfile } from '../core/profile';
+import type { Route } from '../core/route';
+import type { Chart } from '../core/types';
+import { InstanceSet, rng } from '../render/geo';
+
+export const S = Math.SQRT1_2;
+/** Rotation about Y that maps local +X to the sideways axis (+v) and local +Z to the journey axis (+u). */
+export const YAW = Math.PI / 4;
+
+/** Helpers shared by all worlds for placing things along the journey. */
+export class Frame {
+  constructor(
+    readonly route: Route,
+    readonly profile: RouteProfile,
+    readonly chart: Chart,
+  ) {}
+
+  time(beat: number): number {
+    return this.route.tempo.beatToSec(beat);
+  }
+
+  /** Journey distance (u) reached at a beat. */
+  u(beat: number): number {
+    return this.profile.uAtTime(this.time(beat));
+  }
+
+  /** Song time at which the head reaches journey distance u. */
+  timeAtU(u: number): number {
+    return this.route.speed.timeAtDistance((u - this.profile.uMin) * Math.SQRT2);
+  }
+
+  /** World position at journey distance u, `lateral` units to the side of the smoothed spine. */
+  at(u: number, lateral = 0): [number, number] {
+    return fromUV(u, this.profile.centerAt(u) + lateral);
+  }
+
+  /** Piecewise-linear value of a cue track (e.g. 'light') at a song time. */
+  cue(type: string, songTime: number, fallback = 0): number {
+    let prevT = -Infinity;
+    let prevV = fallback;
+    for (const c of this.chart.cues) {
+      if (c.type !== type || c.value === undefined) continue;
+      const t = this.time(c.beat);
+      if (t > songTime) {
+        if (prevT === -Infinity) return c.value;
+        const f = (songTime - prevT) / (t - prevT);
+        return prevV + (c.value - prevV) * f;
+      }
+      prevT = t;
+      prevV = c.value;
+    }
+    return prevV;
+  }
+
+  /** Song time of the first cue of a type (Infinity if none). */
+  cueTime(type: string, zone?: number): number {
+    for (const c of this.chart.cues) {
+      if (c.type === type && (zone === undefined || c.zone === zone)) return this.time(c.beat);
+    }
+    return Infinity;
+  }
+
+  /** Largest sideways distance of the path from the spine within +/-reach of u. */
+  localSpan(u: number, reach = 3): number {
+    let m = 0;
+    for (let d = -reach; d <= reach; d += 0.5) {
+      m = Math.max(m, Math.abs(this.profile.routeV(u + d) - this.profile.centerAt(u)));
+    }
+    return m;
+  }
+}
+
+export interface ScatterPoint {
+  x: number;
+  z: number;
+  u: number;
+  lateral: number;
+  /** Distance to the walkable corridor. */
+  d: number;
+  rand: () => number;
+}
+
+/** Jittered-grid scatter over a band around the spine. */
+export function scatter(
+  f: Frame,
+  opts: { u0: number; u1: number; lateral: number; step: number; seed: number; jitter?: number },
+  cb: (p: ScatterPoint) => void,
+): void {
+  const rand = rng(opts.seed);
+  const j = opts.jitter ?? 0.9;
+  for (let u = opts.u0; u < opts.u1; u += opts.step) {
+    for (let lat = -opts.lateral; lat <= opts.lateral; lat += opts.step) {
+      const uu = u + (rand() - 0.5) * opts.step * j;
+      const ll = lat + (rand() - 0.5) * opts.step * j;
+      const [x, z] = f.at(uu, ll);
+      cb({ x, z, u: uu, lateral: ll, d: f.profile.distToPath(x, z), rand });
+    }
+  }
+}
+
+/** Instance sets split into chunks along the journey so whole chunks can be frustum-culled. */
+export class ChunkedInstances {
+  private sets = new Map<number, InstanceSet>();
+
+  constructor(
+    private geometry: THREE.BufferGeometry,
+    private material: THREE.Material,
+    private chunk = 48,
+    private grow = true,
+  ) {}
+
+  add(u: number, m: THREE.Matrix4, color?: THREE.ColorRepresentation, growAt = -1e6): void {
+    const key = Math.floor(u / this.chunk);
+    let set = this.sets.get(key);
+    if (!set) {
+      set = new InstanceSet(this.geometry.clone(), this.material, this.grow);
+      this.sets.set(key, set);
+    }
+    set.add(m, color, growAt);
+  }
+
+  build(parent: THREE.Object3D, castShadow = true, receiveShadow = true): number {
+    let n = 0;
+    for (const set of this.sets.values()) {
+      const mesh = set.build(castShadow, receiveShadow);
+      mesh.frustumCulled = true;
+      parent.add(mesh);
+      n += set.count;
+    }
+    this.geometry.dispose();
+    return n;
+  }
+}
+
+/** Tileable ripple normal map for water, generated from summed sine waves. */
+export function waterNormalTexture(size = 256): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  const waves: [number, number, number, number][] = [
+    [1, 2, 0.5, 0.0],
+    [3, -1, 0.3, 1.3],
+    [-2, 4, 0.22, 2.1],
+    [5, 3, 0.14, 0.7],
+    [-6, -5, 0.1, 4.2],
+    [9, -7, 0.06, 3.3],
+  ];
+  const h = (x: number, y: number) => {
+    let s = 0;
+    for (const [kx, ky, a, ph] of waves) s += a * Math.sin((kx * x + ky * y) * Math.PI * 2 + ph);
+    return s;
+  };
+  const e = 1 / size;
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const x = i / size;
+      const y = j / size;
+      const dx = (h(x + e, y) - h(x - e, y)) / (2 * e) * 0.012;
+      const dy = (h(x, y + e) - h(x, y - e)) / (2 * e) * 0.012;
+      const n = new THREE.Vector3(-dx, -dy, 1).normalize();
+      const o = (j * size + i) * 4;
+      data[o] = Math.round((n.x * 0.5 + 0.5) * 255);
+      data[o + 1] = Math.round((n.y * 0.5 + 0.5) * 255);
+      data[o + 2] = Math.round((n.z * 0.5 + 0.5) * 255);
+      data[o + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** A long ground strip in the (u, lateral) frame with per-vertex height and colour callbacks. */
+export function groundStrip(
+  f: Frame,
+  u0: number,
+  u1: number,
+  halfWidth: number,
+  step: number,
+  height: (u: number, lat: number) => number,
+  color: (u: number, lat: number, out: THREE.Color) => void,
+): THREE.BufferGeometry {
+  const nu = Math.ceil((u1 - u0) / step);
+  const nl = Math.ceil((halfWidth * 2) / step);
+  const pos = new Float32Array((nu + 1) * (nl + 1) * 3);
+  const col = new Float32Array((nu + 1) * (nl + 1) * 3);
+  const uv = new Float32Array((nu + 1) * (nl + 1) * 2);
+  const c = new THREE.Color();
+  let k = 0;
+  for (let i = 0; i <= nu; i++) {
+    const u = u0 + (i / nu) * (u1 - u0);
+    for (let j = 0; j <= nl; j++) {
+      const lat = -halfWidth + (j / nl) * halfWidth * 2;
+      const [x, z] = f.at(u, lat);
+      pos[k * 3] = x;
+      pos[k * 3 + 1] = height(u, lat);
+      pos[k * 3 + 2] = z;
+      color(u, lat, c);
+      col[k * 3] = c.r;
+      col[k * 3 + 1] = c.g;
+      col[k * 3 + 2] = c.b;
+      uv[k * 2] = x * 0.08;
+      uv[k * 2 + 1] = z * 0.08;
+      k++;
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < nu; i++) {
+    for (let j = 0; j < nl; j++) {
+      const a = i * (nl + 1) + j;
+      const b = a + nl + 1;
+      idx.push(a, b + 1, a + 1, a, b, b + 1); // counter-clockwise seen from above
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+export const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+export const lerpColor = (a: THREE.Color, b: THREE.Color, t: number, out: THREE.Color): THREE.Color => out.copy(a).lerp(b, t);

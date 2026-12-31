@@ -83,7 +83,7 @@ export interface Route {
   turnTimes: number[];
   pointAtTime(t: number): RoutePoint;
   /** Polygon (counter-clockwise seen from +Y... a simple closed loop) of the walkable slab between two song times. */
-  outlineBetween(tA: number, tB: number): [number, number][];
+  outlineBetween(tA: number, tB: number, grow?: number): [number, number][];
   toleranceMsAtBeat(beat: number): number;
 }
 
@@ -221,7 +221,7 @@ export function buildRoute(chart: Chart): Route {
    * +X or +Z, so the union of the rectangles is a staircase polygon with two monotone chains:
    * the "high-Z / low-X" side and the "low-Z / high-X" side.
    */
-  const outlineBetween = (tA: number, tB: number): [number, number][] => {
+  const outlineBetween = (tA: number, tB: number, grow = 0): [number, number][] => {
     const a = pointAtTime(tA);
     const b = pointAtTime(tB);
     const fullStart = tA <= startTime;
@@ -232,32 +232,34 @@ export function buildRoute(chart: Chart): Route {
     const lower: [number, number][] = [];
     // start cap
     {
-      const along = fullStart ? -START_PAD : 0;
+      const along = fullStart ? -START_PAD - grow : 0;
+      const w = sa.halfWidth + grow;
       if (sa.axis === AXIS_X) {
-        upper.push([a.x + along, a.z + sa.halfWidth]);
-        lower.push([a.x + along, a.z - sa.halfWidth]);
+        upper.push([a.x + along, a.z + w]);
+        lower.push([a.x + along, a.z - w]);
       } else {
-        upper.push([a.x - sa.halfWidth, a.z + along]);
-        lower.push([a.x + sa.halfWidth, a.z + along]);
+        upper.push([a.x - w, a.z + along]);
+        lower.push([a.x + w, a.z + along]);
       }
     }
     for (let i = a.segIndex; i < b.segIndex; i++) {
       const s = segments[i];
       const n = segments[i + 1];
-      const wX = s.axis === AXIS_X ? s.halfWidth : n.halfWidth;
-      const wZ = s.axis === AXIS_Z ? s.halfWidth : n.halfWidth;
+      const wX = (s.axis === AXIS_X ? s.halfWidth : n.halfWidth) + grow;
+      const wZ = (s.axis === AXIS_Z ? s.halfWidth : n.halfWidth) + grow;
       upper.push([n.x0 - wZ, n.z0 + wX]);
       lower.push([n.x0 + wZ, n.z0 - wX]);
     }
     // end cap
     {
-      const along = fullEnd ? sb.halfWidth : 0;
+      const along = fullEnd ? sb.halfWidth + grow : 0;
+      const w = sb.halfWidth + grow;
       if (sb.axis === AXIS_X) {
-        upper.push([b.x + along, b.z + sb.halfWidth]);
-        lower.push([b.x + along, b.z - sb.halfWidth]);
+        upper.push([b.x + along, b.z + w]);
+        lower.push([b.x + along, b.z - w]);
       } else {
-        upper.push([b.x - sb.halfWidth, b.z + along]);
-        lower.push([b.x + sb.halfWidth, b.z + along]);
+        upper.push([b.x - w, b.z + along]);
+        lower.push([b.x + w, b.z + along]);
       }
     }
     return [...lower, ...upper.reverse()];
