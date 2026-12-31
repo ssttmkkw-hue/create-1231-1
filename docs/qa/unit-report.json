@@ -1,0 +1,38 @@
+{
+ "startedAt": "2026-12-31T06:42:05+00:00",
+ "total": 101,
+ "passed": 101,
+ "failed": 0,
+ "files": [
+  {
+   "file": "tests/unit/camera.test.ts",
+   "tests": 16,
+   "passed": 16
+  },
+  {
+   "file": "tests/unit/levels.test.ts",
+   "tests": 25,
+   "passed": 25
+  },
+  {
+   "file": "tests/unit/misc.test.ts",
+   "tests": 19,
+   "passed": 19
+  },
+  {
+   "file": "tests/unit/route.test.ts",
+   "tests": 12,
+   "passed": 12
+  },
+  {
+   "file": "tests/unit/sim.test.ts",
+   "tests": 21,
+   "passed": 21
+  },
+  {
+   "file": "tests/unit/tempo.test.ts",
+   "tests": 8,
+   "passed": 8
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
- "startedAt": "2026-12-31T06:16:30.718Z",
+ "startedAt": "2026-12-31T06:31:11.873Z",
  "base": "http://127.0.0.1:4173/",
  "environment": {
   "browser": "Chromium 159.0.8154.112 (headless, Playwright)",
@@ -121,7 +121,7 @@
   {
    "name": "clear/conservatory: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.14 ms"
+   "detail": "max 14.04 ms"
   },
   {
    "name": "clear/estuary: perfect replay clears",
@@ -156,7 +156,7 @@
   {
    "name": "clear/estuary: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 12.4 ms"
+   "detail": "max 12.78 ms"
   },
   {
    "name": "clear/archive: perfect replay clears",
@@ -191,7 +191,7 @@
   {
    "name": "clear/archive: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.2 ms"
+   "detail": "max 14.24 ms"
   },
   {
    "name": "layout/landscape/conservatory: playing at 12 s with HUD inside the viewport",
@@ -281,12 +281,12 @@
   {
    "name": "save: failed run stores best progress",
    "pass": true,
-   "detail": "{\"bestProgress\":0.14014360671231346,\"bestScore\":1390,\"bestPickups\":4,\"cleared\":false,\"attempts\":1,\"practiceBestProgress\":0,\"practiceRuns\":0}"
+   "detail": "{\"bestProgress\":0.14014132976102223,\"bestScore\":1390,\"bestPickups\":4,\"cleared\":false,\"attempts\":1,\"practiceBestProgress\":0,\"practiceRuns\":0}"
   },
   {
    "name": "retry: back in the run in under one second",
    "pass": true,
-   "detail": "82 ms from click to the first frame of the new run (reset code 0.6 ms)"
+   "detail": "79 ms from click to the first frame of the new run (reset code 0.6 ms)"
   },
   {
    "name": "retry: costs one more charge",
@@ -321,7 +321,7 @@
   {
    "name": "feedback: the run reports a late tendency close to the injected 60 ms",
    "pass": true,
-   "detail": "median 61.4 ms"
+   "detail": "median 60.9 ms"
   },
   {
    "name": "feedback: the fail panel offers to compensate",
@@ -336,7 +336,7 @@
   {
    "name": "feedback: after compensating, the same taps are judged within 25 ms of the beat",
    "pass": true,
-   "detail": "median -0.3 ms"
+   "detail": "median 0.0 ms"
   },
   {
    "name": "feedback: no console errors",
@@ -346,17 +346,17 @@
   {
    "name": "pause: song position is frozen while paused",
    "pass": true,
-   "detail": "5.675 -> 5.675"
+   "detail": "5.565 -> 5.565"
   },
   {
    "name": "pause: resumes in sync and keeps clearing turns",
    "pass": true,
-   "detail": "turns 2 -> 4, drift -6.4 ms"
+   "detail": "turns 2 -> 4, drift -2.8 ms"
   },
   {
    "name": "background: hiding the tab pauses and never advances the run",
    "pass": true,
-   "detail": "9.746 -> 9.746"
+   "detail": "9.667 -> 9.667"
   },
   {
    "name": "background: returning does not auto-resume",
@@ -386,7 +386,7 @@
   {
    "name": "practice: starts from the chosen phrase",
    "pass": true,
-   "detail": "song=22.15"
+   "detail": "song=22.12"
   },
   {
    "name": "practice: free of charge",
@@ -411,17 +411,17 @@
   {
    "name": "calibration: taps sent 80 ms late measure as about 80 ms",
    "pass": true,
-   "detail": "中位偏移 81 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 49 ms"
+   "detail": "中位偏移 79 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 47 ms"
   },
   {
    "name": "calibration: applying stores the measured offset minus the reported output latency",
    "pass": true,
-   "detail": "stored 49 ms"
+   "detail": "stored 47 ms"
   },
   {
    "name": "calibration: the offset is saved",
    "pass": true,
-   "detail": "saved 49 ms"
+   "detail": "saved 47 ms"
   },
   {
    "name": "calibration: no console errors",
@@ -456,17 +456,17 @@
   {
    "name": "endurance: 8 retries do not leak GPU resources",
    "pass": true,
-   "detail": "geometries 65 -> 66, textures 7 -> 7"
+   "detail": "geometries 66 -> 66, textures 7 -> 7"
   },
   {
    "name": "endurance: every retry under one second",
    "pass": true,
-   "detail": "max 87 ms"
+   "detail": "max 79 ms"
   },
   {
    "name": "endurance: switching levels releases the previous world",
    "pass": true,
-   "detail": "estuary:48g/9t archive:47g/8t conservatory:57g/7t estuary:48g/9t archive:47g/8t conservatory:57g/7t estuary:48g/9t archive:47g/8t conservatory:57g/7t"
+   "detail": "estuary:46g/9t archive:47g/8t conservatory:57g/7t estuary:46g/9t archive:47g/8t conservatory:57g/7t estuary:46g/9t archive:47g/8t conservatory:57g/7t"
   },
   {
    "name": "endurance: retained JS heap is flat between the 2nd and 3rd visit of each level",
@@ -482,187 +482,187 @@
  "measurements": {
   "clears": {
    "conservatory": {
-    "loadMs": 2272,
+    "loadMs": 2168,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.29,
-     "max": 13.14,
-     "samples": 241
+     "median": 3.83,
+     "max": 14.04,
+     "samples": 240
     },
     "decodeOffsetMs": 0.003,
-    "avgFrameMsSoftwareGpu": 90.7,
-    "maxFrameMs": 183.3,
+    "avgFrameMsSoftwareGpu": 86.1,
+    "maxFrameMs": 133.3,
     "triangles": 79760,
     "drawCalls": 43,
-    "jsHeapMB": 49.5
+    "jsHeapMB": 51.8
    },
    "estuary": {
-    "loadMs": 1538,
+    "loadMs": 1643,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.59,
-     "max": 12.4,
-     "samples": 252
+     "median": 4.13,
+     "max": 12.78,
+     "samples": 258
     },
     "decodeOffsetMs": 0.003,
-    "avgFrameMsSoftwareGpu": 75.7,
-    "maxFrameMs": 116.7,
-    "triangles": 53302,
+    "avgFrameMsSoftwareGpu": 72.7,
+    "maxFrameMs": 100.1,
+    "triangles": 53250,
     "drawCalls": 50,
-    "jsHeapMB": 49.8
+    "jsHeapMB": 49.9
    },
    "archive": {
-    "loadMs": 1401,
+    "loadMs": 1478,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 3.92,
-     "max": 13.2,
-     "samples": 300
+     "median": 4.47,
+     "max": 14.24,
+     "samples": 296
     },
     "decodeOffsetMs": 0.003,
-    "avgFrameMsSoftwareGpu": 50.4,
+    "avgFrameMsSoftwareGpu": 51.4,
     "maxFrameMs": 166.7,
     "triangles": 42302,
     "drawCalls": 70,
-    "jsHeapMB": 50.1
+    "jsHeapMB": 45.6
    }
   },
   "retryMs": {
-   "clickToFirstFrameOfNewRun": 82.2,
+   "clickToFirstFrameOfNewRun": 79,
    "resetCodeOnly": 0.6
   },
   "tapTendency": {
    "injectedLateMs": 60,
-   "measuredMedianMs": 61.4,
-   "afterCompensationMs": -0.3
+   "measuredMedianMs": 60.9,
+   "afterCompensationMs": 0
   },
   "calibration": {
    "tapsSentLateByMs": 80,
-   "measuredMedianMs": 81,
+   "measuredMedianMs": 79,
    "browserReportedOutputLatencyMs": 32,
-   "resultText": "中位偏移 81 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 49 ms"
+   "resultText": "中位偏移 79 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 47 ms"
   },
   "retries": {
    "samples": [
     {
-     "geometries": 65,
+     "geometries": 66,
      "textures": 7,
-     "heapMB": 52.5
+     "heapMB": 54.2
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 50.1
+     "heapMB": 53.7
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 54.8
+     "heapMB": 52.3
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 44
+     "heapMB": 44.2
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 44.4
+     "heapMB": 44.3
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 44.7
+     "heapMB": 44.6
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 44.4
+     "heapMB": 44.9
     },
     {
      "geometries": 66,
      "textures": 7,
-     "heapMB": 44.8
+     "heapMB": 45.2
     }
    ],
    "clickToFirstFrameMs": [
-    85,
-    85,
-    87,
-    85,
-    85,
-    83,
-    85,
-    87
+    78,
+    74,
+    77,
+    74,
+    73,
+    79,
+    76,
+    75
    ]
   },
   "levelSwitches": [
    {
     "id": "estuary",
-    "geometries": 48,
+    "geometries": 46,
     "textures": 9,
     "heapMB": 77.5,
-    "loadMs": 1572
+    "loadMs": 1352
    },
    {
     "id": "archive",
     "geometries": 47,
     "textures": 8,
-    "heapMB": 101.1,
-    "loadMs": 1295
+    "heapMB": 101.2,
+    "loadMs": 1098
    },
    {
     "id": "conservatory",
     "geometries": 57,
     "textures": 7,
     "heapMB": 106,
-    "loadMs": 1896
+    "loadMs": 1600
    },
    {
     "id": "estuary",
-    "geometries": 48,
+    "geometries": 46,
     "textures": 9,
-    "heapMB": 110,
-    "loadMs": 1286
+    "heapMB": 109.9,
+    "loadMs": 1192
    },
    {
     "id": "archive",
     "geometries": 47,
     "textures": 8,
-    "heapMB": 101.3,
-    "loadMs": 1042
+    "heapMB": 101.4,
+    "loadMs": 961
    },
    {
     "id": "conservatory",
     "geometries": 57,
     "textures": 7,
     "heapMB": 106.3,
-    "loadMs": 1699
+    "loadMs": 1599
    },
    {
     "id": "estuary",
-    "geometries": 48,
+    "geometries": 46,
     "textures": 9,
     "heapMB": 110.1,
-    "loadMs": 1303
+    "loadMs": 1212
    },
    {
     "id": "archive",
     "geometries": 47,
     "textures": 8,
     "heapMB": 101.6,
-    "loadMs": 1050
+    "loadMs": 955
    },
    {
     "id": "conservatory",
     "geometries": 57,
     "textures": 7,
-    "heapMB": 106.5,
-    "loadMs": 1811
+    "heapMB": 106.6,
+    "loadMs": 1604
    }
   ]
  },
- "finishedAt": "2026-12-31T06:26:22.119Z",
+ "finishedAt": "2026-12-31T06:40:57.648Z",
  "summary": {
   "total": 94,
   "failed": 0

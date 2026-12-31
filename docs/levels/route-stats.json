@@ -69,8 +69,8 @@
   "durationSec": 72.5,
   "lengthUnits": 435,
   "minSegmentSec": 0.3125,
-  "minToleranceMs": 125,
-  "maxToleranceMs": 150,
+  "minToleranceMs": 140,
+  "maxToleranceMs": 160,
   "medianIntervalSec": 1.25,
   "pickups": 22,
   "obstacles": 0,
@@ -113,8 +113,8 @@
    0.1
   ],
   "cornerToleranceMs": {
-   "min": 125,
-   "max": 150
+   "min": 140,
+   "max": 160
   }
  },
  "estuary": {
@@ -122,8 +122,8 @@
   "durationSec": 76.55172413793103,
   "lengthUnits": 518.0000255172414,
   "minSegmentSec": 0.5172413793103345,
-  "minToleranceMs": 110,
-  "maxToleranceMs": 135,
+  "minToleranceMs": 115,
+  "maxToleranceMs": 140,
   "medianIntervalSec": 0.775862068965516,
   "pickups": 28,
   "obstacles": 8,
@@ -172,8 +172,8 @@
    12.7
   ],
   "cornerToleranceMs": {
-   "min": 110,
-   "max": 135
+   "min": 115,
+   "max": 140
   }
  }
 }
