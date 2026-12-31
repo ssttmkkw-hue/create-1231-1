@@ -140,6 +140,8 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
 .count { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 96px; font-weight: 300; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45); font-variant-numeric: tabular-nums; }
 .count.tick { animation: tick 0.5s ease-out; }
 @keyframes tick { from { transform: scale(1.35); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+.tend { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 12px; padding: 8px 10px 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+.tend .btn.small { flex: 0 0 auto; height: 44px; padding: 0 14px; font-size: 12.5px; }
 .judge { position: absolute; left: 0; right: 0; top: calc(64px + var(--sat)); text-align: center; font-size: 15px; letter-spacing: 0.14em; color: #fff; opacity: 0; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); pointer-events: none; display: flex; gap: 8px; justify-content: center; align-items: baseline; }
 .judge b { font-weight: 700; }
 .judge span { font-size: 12px; opacity: 0.9; letter-spacing: 0.08em; }

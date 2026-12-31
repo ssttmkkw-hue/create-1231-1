@@ -3,7 +3,7 @@ import { AXIS_X } from '../core/types';
 import { MeshBuilder, bevelBox, blade, growMaterial, lathe, matrix, tube } from '../render/geo';
 import { buildPathSlab, safeCutTime, type PathStyle } from '../render/path';
 import { mosaicTexture, noiseTexture, glowTexture } from '../render/textures';
-import { ChunkedInstances, Frame, YAW, groundStrip, scatter, smooth, waterNormalTexture } from './kit';
+import { ChunkedInstances, Frame, YAW, enhanceWater, groundStrip, scatter, smooth, waterNormalTexture } from './kit';
 import type { WorldFactory } from './types';
 
 /**
@@ -130,6 +130,9 @@ export const build: WorldFactory = (ctx) => {
     opacity: 0.9,
     envMapIntensity: 1.0,
   });
+  const waterFx = enhanceWater(waterMat, uniforms.uTime, { glint: new THREE.Color(0.2, 0.3, 0.26), deep: new THREE.Color(0.62, 0.78, 0.86) });
+  const glintDim = new THREE.Color(0.04, 0.09, 0.12);
+  const glintLit = new THREE.Color(0.17, 0.25, 0.21);
   const waterMeshes: THREE.Mesh[] = [];
   const addWater = (u0: number, u1: number) => {
     const g = groundStrip(f, u0, u1, 74, 8, () => -0.78, (_u, _l, out) => out.set(0xffffff));
@@ -672,12 +675,24 @@ export const build: WorldFactory = (ctx) => {
     pickupColor: 0xff7aa8,
     markerColor: 0xffffff,
     cameraScale: 1,
+    // Close and steep while the player learns; flatter and wider as the house wakes, widest when the roof opens.
+    camera: [
+      { beat: -8, pitch: -5, dist: 0.97, yaw: 0 },
+      { beat: 14, pitch: -10, dist: 1.0, yaw: 5 },
+      { beat: 30, pitch: -13, dist: 1.04, yaw: -5 },
+      { beat: 46, pitch: -9, dist: 1.0, yaw: 4 },
+      { beat: 62, pitch: -4, dist: 1.06, yaw: 0 },
+      { beat: 78, pitch: -15, dist: 1.1, yaw: -7 },
+      { beat: 94, pitch: -18, dist: 1.14, yaw: 7 },
+      { beat: 106, pitch: -11, dist: 1.05, yaw: 0 },
+    ],
     hero: { x: island.x, z: island.z, radius: ISLAND_R + 1.2, height: 12.5 },
     update(fr) {
       const t = fr.songTime;
       applyLight(Math.min(1, Math.max(0, f.cue('light', t))));
       // water drifts; the surface never affects collision
       waterNormal.offset.set(fr.time * 0.012, fr.time * 0.008);
+      waterFx.glint.copy(glintDim).lerp(glintLit, Math.min(1, Math.max(0, f.cue('light', t))));
       // roof wings swing open bay by bay, starting on the cue
       for (const w of wings) {
         const k = smooth(0, 3.2, t - tRoof - w.delay);

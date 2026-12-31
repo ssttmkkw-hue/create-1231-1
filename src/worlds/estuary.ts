@@ -3,7 +3,7 @@ import { AXIS_X } from '../core/types';
 import { MeshBuilder, bevelBox, growMaterial, lathe, matrix, rng, tube } from '../render/geo';
 import { buildPathSlab, safeCutTime, type PathStyle } from '../render/path';
 import { glowTexture, noiseTexture, plankTexture } from '../render/textures';
-import { ChunkedBuilder, ChunkedInstances, Frame, YAW, gearGeometry, groundStrip, smooth, waterNormalTexture } from './kit';
+import { ChunkedBuilder, ChunkedInstances, Frame, YAW, enhanceWater, gearGeometry, groundStrip, smooth, waterNormalTexture } from './kit';
 import type { WorldFactory } from './types';
 
 /**
@@ -119,8 +119,9 @@ export const build: WorldFactory = (ctx) => {
     opacity: 0.9,
     envMapIntensity: 1.3,
   });
+  const waterFx = enhanceWater(waterMat, uniforms.uTime, { glint: new THREE.Color(0.7, 0.75, 0.6), deep: new THREE.Color(0.6, 0.74, 0.84), scale: 0.8 });
   {
-    const g = groundStrip(f, profile.uMin - 50, uEnd + 90, 80, 10, () => 0, (_u, _l, out) => out.set(0xffffff));
+    const g = groundStrip(f, profile.uMin - 50, uEnd + 150, 110, 10, () => 0, (_u, _l, out) => out.set(0xffffff));
     const water = new THREE.Mesh(g, waterMat);
     water.receiveShadow = true;
     waterGroup.add(water);
@@ -131,8 +132,8 @@ export const build: WorldFactory = (ctx) => {
     const bedGeo = groundStrip(
       f,
       profile.uMin - 50,
-      uEnd + 90,
-      80,
+      uEnd + 150,
+      110,
       4,
       (u, lat) => -2.75 + Math.sin(u * 0.23 + lat * 0.31) * 0.14 + (inBridge(u) ? 0.45 * Math.sin((u - uBridge0) * 0.5) * Math.cos(lat * 0.35) : 0),
       (u, lat, out) => out.copy(cA).lerp(cB, 0.5 + 0.5 * Math.sin(u * 0.13 + Math.sin(lat * 0.17) * 2)),
@@ -427,6 +428,70 @@ export const build: WorldFactory = (ctx) => {
     }
   }
 
+  // far shore: warehouses, a clock tower now and then, cranes. Big simple shapes that the haze
+  // turns into a skyline; their windows light up with the quay lamps as dusk falls.
+  {
+    const winGeo = new THREE.PlaneGeometry(1, 1);
+    const winMat = growMaterial(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.7), toneMapped: false, side: THREE.DoubleSide }), uniforms, { duration: 0.6, minScale: 0 });
+    const windows = new ChunkedInstances(winGeo, winMat, 26);
+    const sr = rng(4417);
+    const wallCols = [C.brick, 0x8c6a58, 0x6e5a52, 0x7d7468, C.brickDark];
+    for (let u = profile.uMin - 6; u < uEnd + 70; u += 11) {
+      for (const side of [-1, 1]) {
+        if (sr() < 0.18) continue;
+        const lat = side * (33 + sr() * 30);
+        const [x, z] = f.at(u + sr() * 6, lat);
+        if (profile.distToPath(x, z) < 26 || nearIsland(x, z, 18)) continue;
+        const cu = uOf(x, z);
+        const b = statics.at(cu);
+        const w = 5 + sr() * 6;
+        const d = 4 + sr() * 4;
+        const h = 3.5 + sr() * 5.5;
+        const rot = YAW + (sr() < 0.5 ? 0 : Math.PI / 2);
+        const col = wallCols[Math.floor(sr() * wallCols.length)];
+        // quay block it stands on, wall, pitched roof
+        b.add(new THREE.BoxGeometry(w + 1.6, 3.4, d + 1.6), C.slate, { p: [x, -1.9, z], r: [0, rot, 0] }, 0x1c2a2c);
+        b.add(new THREE.BoxGeometry(w, h, d), col, { p: [x, h / 2 - 0.2, z], r: [0, rot, 0] }, 0x3a2a26);
+        b.add(new THREE.CylinderGeometry(d * 0.74, d * 0.74, w * 1.02, 3, 1, false, Math.PI / 2), 0x3d4650, { p: [x, h - 0.2 + d * 0.18, z], r: [0, rot, Math.PI / 2], s: [0.5, 1, 1] }, 0x2a3038);
+        const lit = lampTime(cu) + 0.4 + sr() * 2.5;
+        const cosR = Math.cos(rot);
+        const sinR = Math.sin(rot);
+        // one row of tall windows on the two long walls
+        const n = Math.max(2, Math.floor(w / 1.5));
+        for (const face of [-1, 1]) {
+          for (let i = 0; i < n; i++) {
+            if (sr() < 0.3) continue;
+            const lx = (i + 0.5 - n / 2) * (w / n);
+            const lz = face * (d / 2 + 0.03);
+            windows.add(cu, matrix({ p: [x + lx * cosR + lz * sinR, h * 0.55, z - lx * sinR + lz * cosR], r: [0, rot, 0], s: [0.5, Math.min(1.6, h * 0.34), 1] }, m4), 0xffffff, lit + sr() * 1.5);
+          }
+        }
+        const extra = sr();
+        if (extra < 0.22) {
+          // clock tower
+          const th = h + 5 + sr() * 5;
+          const tx = x + (w / 2 - 1.1) * cosR;
+          const tz = z - (w / 2 - 1.1) * sinR;
+          b.add(new THREE.BoxGeometry(2.2, th, 2.2), col, { p: [tx, th / 2 - 0.2, tz], r: [0, rot, 0] }, 0x3a2a26);
+          b.add(new THREE.ConeGeometry(1.9, 2.6, 4), C.verdigris, { p: [tx, th + 1.1, tz], r: [0, rot + Math.PI / 4, 0] }, 0x2f5a52);
+          for (const face of [0, 1, 2, 3]) {
+            const a = rot + (face * Math.PI) / 2;
+            windows.add(cu, matrix({ p: [tx + Math.sin(a) * 1.13, th - 1.5, tz + Math.cos(a) * 1.13], r: [0, a, 0], s: [1.25, 1.25, 1] }, m4), 0xffffff, lit);
+          }
+        } else if (extra < 0.42) {
+          // dockside crane: mast, jib, counterweight
+          const mh = h + 4 + sr() * 4;
+          const jib = 5 + sr() * 3;
+          const a = sr() * Math.PI * 2;
+          metals.at(cu).add(new THREE.BoxGeometry(0.5, mh, 0.5), C.ironLight, { p: [x, mh / 2 + h * 0.3, z], r: [0, rot, 0] }, C.iron);
+          metals.at(cu).add(new THREE.BoxGeometry(jib, 0.35, 0.35), C.copper, { p: [x + Math.cos(a) * jib * 0.3, mh + h * 0.3, z + Math.sin(a) * jib * 0.3], r: [0, -a, 0.12] }, C.copperDark);
+          metals.at(cu).add(new THREE.BoxGeometry(1.1, 0.9, 0.9), C.iron, { p: [x - Math.cos(a) * jib * 0.22, mh + h * 0.3 - 0.2, z - Math.sin(a) * jib * 0.22], r: [0, -a, 0] });
+        }
+      }
+    }
+    windows.build(group, false, false);
+  }
+
   // ------------------------------------------------------------ tide flats: rocks, stranded wheels, tide posts
   {
     const rock = new THREE.DodecahedronGeometry(0.6, 0);
@@ -653,6 +718,8 @@ export const build: WorldFactory = (ctx) => {
   const hemiGround = [c(0x4a4038), c(0x1a2028)];
   const waterDay = c(0x2f97a2);
   const waterDusk = c(0x195866);
+  const glintDay = new THREE.Color(0.13, 0.16, 0.14);
+  const glintDusk = new THREE.Color(0.19, 0.095, 0.055);
   stage.sunDir.set(-0.5, 0.72, 0.3).normalize();
   const applyLight = (P: number) => {
     const k = THREE.MathUtils.clamp((P - 0.25) / 0.75, 0, 1);
@@ -665,6 +732,7 @@ export const build: WorldFactory = (ctx) => {
     stage.hemi.groundColor.copy(hemiGround[0]).lerp(hemiGround[1], k);
     stage.hemi.intensity = 1.15 - 0.55 * k;
     waterMat.color.copy(waterDay).lerp(waterDusk, k);
+    waterFx.glint.copy(glintDay).lerp(glintDusk, k);
     stage.skyUniforms.uSunSize.value = 0.8;
     const fog = stage.scene.fog as THREE.Fog;
     fog.near = 58 - 10 * k;
@@ -694,6 +762,19 @@ export const build: WorldFactory = (ctx) => {
     pickupColor: 0xffc24a,
     markerColor: 0xfff2d0,
     cameraScale: 1,
+    // The horizon comes into view as dusk falls; the tide flats are seen from above, where the bed is the picture.
+    camera: [
+      { beat: -8, pitch: -8, dist: 1.0, yaw: -4 },
+      { beat: 14, pitch: -12, dist: 1.02, yaw: 5 },
+      { beat: 30, pitch: -15, dist: 1.06, yaw: 8 },
+      { beat: 46, pitch: -9, dist: 1.0, yaw: -5 },
+      { beat: 62, pitch: -12, dist: 1.04, yaw: -8 },
+      { beat: 78, pitch: -6, dist: 1.08, yaw: 0 },
+      { beat: 94, pitch: -14, dist: 1.05, yaw: 6 },
+      { beat: 110, pitch: -17, dist: 1.1, yaw: 9 },
+      { beat: 126, pitch: -13, dist: 1.06, yaw: -6 },
+      { beat: 142, pitch: -10, dist: 1.04, yaw: 0 },
+    ],
     hero: { x: island.x, z: island.z, radius: PLAZA_R + 2.2, height: 9 },
     update(fr) {
       const t = fr.songTime;

@@ -362,6 +362,22 @@ export class Ui implements UiHooks {
     else this.showFail(r);
   }
 
+  /** A consistent early/late habit usually means device latency: offer a one-tap correction. */
+  private tendencyRow(r: RunSummary): HTMLElement | null {
+    const m = r.tendencyMs;
+    if (m === null || Math.abs(m) < 30) return null;
+    const ms = Math.round(Math.abs(m));
+    const row = el('div', { class: 'tend' }, el('span', {}, this.t(m > 0 ? 'tendLate' : 'tendEarly', { ms })));
+    const btn = this.button(this.t('tendFix'), () => {
+      const s = this.game.save.settings;
+      s.inputOffsetMs = Math.max(-200, Math.min(200, Math.round(s.inputOffsetMs + m)));
+      this.game.persist();
+      row.replaceChildren(el('span', {}, this.t('tendFixed', { ms })));
+    }, 'btn small', { id: 'tend-fix' });
+    row.append(btn);
+    return row;
+  }
+
   private showFail(r: RunSummary): void {
     const g = this.game;
     let detail = r.cause === 'obstacle' ? this.t('failObstacle') : this.t('failEdge');
@@ -382,6 +398,7 @@ export class Ui implements UiHooks {
         el('div', { class: 'bigpct' }, `${r.score.progressPct.toFixed(1)}%`, el('small', {}, this.t('progress'))),
         el('p', {}, detail),
         r.records.newBestProgress ? el('div', { class: 'badges' }, el('span', { class: 'badge' }, this.t('newRecord'))) : null,
+        this.tendencyRow(r),
         !r.practice && best ? el('p', {}, `${this.t('best')} ${Math.floor(best.bestProgress * 100)}% · ${this.t('score')} ${r.score.total} · ${this.t('crystals')} ${r.pickups}/${r.pickupsTotal}`) : null,
         el('div', { class: 'stack' },
           this.button(this.t('retry'), () => { if (g.begin(0)) this.setModal(null); }, 'btn primary', { id: 'retry' }),
@@ -409,6 +426,7 @@ export class Ui implements UiHooks {
           el('span', {}, this.t('scoreCrystals'), el('small', {}, `${r.pickups}/${r.pickupsTotal}`)), el('b', {}, String(r.score.pickups)),
           el('span', {}, this.t('scoreTiming'), el('small', {}, `${this.t('timingDetail', { p: c.perfect, g: c.good, o: c.ok })}${r.bestStreak >= 5 ? ' · ' + this.t('bestStreak', { n: r.bestStreak }) : ''}`)), el('b', {}, String(r.score.timing)),
           el('span', { class: 'total' }, this.t('scoreTotal')), el('b', { class: 'total' }, String(r.score.total))),
+        this.tendencyRow(r),
         el('div', { class: 'stack' },
           next ? this.button(`${this.t('nextWorld')} · ${next.name[this.lang]}`, () => { g.exitToTitle(); void g.selectLevel(next.id, false); }, 'btn primary') : null,
           el('div', { class: 'row' },

@@ -5,7 +5,7 @@ import { buildProfile, toUV, type RouteProfile } from '../core/profile';
 import { buildRoute, isSupported, type Route } from '../core/route';
 import { Sim, type FailAnalysis, type FailCause, type SimEvent } from '../core/sim';
 import { StateMachine, type GameState } from '../core/state';
-import { computeScore, gradeTiming, type ScoreBreakdown, type TimingGrade } from '../core/scoring';
+import { computeScore, gradeTiming, tapTendencyMs, type ScoreBreakdown, type TimingGrade } from '../core/scoring';
 import { applyResult, loadSave, storeSave, type SaveData } from '../core/save';
 import { msToNextCharge, settleEnergy, spendEnergy } from '../core/energy';
 import { validateChart } from '../core/validate';
@@ -40,6 +40,8 @@ export interface RunSummary {
   phraseIndex: number;
   /** Longest run of consecutive perfect/good turns. */
   bestStreak: number;
+  /** Median signed tap error of the run (ms, + = late); null with too few taps to say. */
+  tendencyMs: number | null;
   records: { newBestProgress: boolean; newBestScore: boolean; firstClear: boolean };
 }
 
@@ -103,6 +105,7 @@ export interface DevOptions {
 }
 
 const STALL_MS = 250;
+
 
 export class Game {
   readonly sm = new StateMachine();
@@ -666,6 +669,7 @@ export class Game {
       pickupsTotal: lv.route.pickups.length,
       phraseIndex: this.checkpointFor(lv, lv.sim.time),
       bestStreak: this.bestStreak,
+      tendencyMs: this.assisted ? null : tapTendencyMs(lv.sim.judgements),
       records,
     };
   }

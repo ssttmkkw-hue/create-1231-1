@@ -292,3 +292,60 @@ export function gearGeometry(teeth: number, module = 0.2, thickness = 0.18, spok
   g.rotateX(-Math.PI / 2); // extrusion axis -> +Y
   return g;
 }
+
+/**
+ * Stylised water on top of a standard material: slow two-tone depth mottling and a drifting
+ * network of light lines (the caustic glints of a shallow, sunlit surface). Everything is a
+ * function of world position and ambient time, so it costs no geometry and no textures.
+ */
+export function enhanceWater(
+  mat: THREE.MeshStandardMaterial,
+  time: { value: number },
+  opts: { glint: THREE.Color; deep: THREE.Color; scale?: number },
+): { glint: THREE.Color; deep: THREE.Color } {
+  const u = { glint: opts.glint.clone(), deep: opts.deep.clone() };
+  const scale = (opts.scale ?? 1).toFixed(3);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uWaterTime = time;
+    shader.uniforms.uGlint = { value: u.glint };
+    shader.uniforms.uDeep = { value: u.deep };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWaterPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWaterPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vWaterPos;
+        uniform float uWaterTime;
+        uniform vec3 uGlint;
+        uniform vec3 uDeep;
+        float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float wNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        vec2 wp = vWaterPos.xz * ${scale};
+        float wBig = wNoise(wp * 0.07 + uWaterTime * 0.015) * 0.6 + wNoise(wp * 0.21 - uWaterTime * 0.02) * 0.4;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uDeep, smoothstep(0.3, 0.72, wBig));`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        float wA = wNoise(wp * 1.1 + vec2(uWaterTime * 0.17, uWaterTime * 0.11));
+        float wB = wNoise(wp * 1.6 - vec2(uWaterTime * 0.14, -uWaterTime * 0.16));
+        float wLine = smoothstep(0.55, 1.0, 1.0 - abs(wA - wB) * 5.0);
+        wLine *= wLine;
+        float wPatch = smoothstep(0.38, 0.78, wNoise(wp * 0.33 + uWaterTime * 0.04));
+        totalEmissiveRadiance += uGlint * wLine * wPatch;`,
+      );
+  };
+  mat.customProgramCacheKey = () => `water-${scale}`;
+  return u;
+}

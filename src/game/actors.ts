@@ -283,7 +283,7 @@ export class Ripples {
     r.age = 0;
     r.life = 0.32 + strength * 0.26;
     r.from = 0.5;
-    r.to = 1.3 + strength * 1.9;
+    r.to = 1.1 + strength * 1.2;
     r.mesh.visible = true;
   }
 

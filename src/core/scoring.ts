@@ -52,3 +52,15 @@ export function computeScore(input: ScoreInput): ScoreBreakdown {
   const timing = input.judgements.length > 0 ? Math.round((SCORE_TIMING_MAX * w) / input.judgements.length) : 0;
   return { progress, pickups, timing, total: progress + pickups + timing, counts, progressPct: Math.floor(p * 1000) / 10 };
 }
+
+/**
+ * Median signed error of the judged taps (ms, + = late), or null when there are too few to say.
+ * A steady offset usually means audio or touch latency rather than the player, so the result
+ * screen offers to compensate for it.
+ */
+export function tapTendencyMs(judgements: (number | null)[]): number | null {
+  const d = judgements.filter((j): j is number => j !== null).sort((a, b) => a - b);
+  if (d.length < 6) return null;
+  const mid = d.length >> 1;
+  return (d.length % 2 ? d[mid] : (d[mid - 1] + d[mid]) / 2) * 1000;
+}

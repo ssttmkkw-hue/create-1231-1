@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AXIS_X } from '../core/types';
 import { MeshBuilder, growMaterial, lathe, matrix, rng, tube } from '../render/geo';
 import { buildPathSlab, type PathStyle } from '../render/path';
-import { glowTexture, mosaicTexture } from '../render/textures';
+import { glowTexture } from '../render/textures';
 import { ChunkedInstances, Frame, YAW, groundStrip, scatter, smooth } from './kit';
 import type { WorldFactory } from './types';
 
@@ -41,15 +41,83 @@ export const build: WorldFactory = (ctx) => {
   const inBreak = (u: number) => u > uBreak0 && u < uBreak1;
 
   // ------------------------------------------------------------ path: dark glass with a luminous rim
-  const glassTex = mosaicTexture({ base: ['#131a44', '#161f52', '#101638', '#1a2460'], accent: ['#2c4a9a', '#3a3a8a', '#1f5a8a'], grout: '#3a56c8', tiles: 4, accentRate: 0.22, seed: 31 });
-  disposables.push(glassTex);
+  // Two layers: near-black indigo glass panes, and a lattice of light inlaid between them (with the
+  // odd pane carrying a small constellation) that breathes with the kick.
+  const [glassTex, latticeTex] = (() => {
+    const size = 256;
+    const cell = size / 4;
+    const mk = () => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = size;
+      return cv;
+    };
+    const a = mk();
+    const b = mk();
+    const ga = a.getContext('2d')!;
+    const gb = b.getContext('2d')!;
+    const r = rng(31);
+    gb.fillStyle = '#000';
+    gb.fillRect(0, 0, size, size);
+    const panes = ['#0b1030', '#0d1338', '#090d28', '#10173f', '#0c1234'];
+    for (let j = 0; j < 4; j++) {
+      for (let i = 0; i < 4; i++) {
+        const x = i * cell;
+        const y = j * cell;
+        const grad = ga.createLinearGradient(x, y, x + cell, y + cell);
+        const c0 = panes[Math.floor(r() * panes.length)];
+        grad.addColorStop(0, c0);
+        grad.addColorStop(1, r() < 0.5 ? '#141c4c' : '#0a0e2c');
+        ga.fillStyle = grad;
+        ga.fillRect(x, y, cell, cell);
+        if (r() < 0.3) {
+          // a few stars joined by a hair-line
+          const pts: [number, number][] = [];
+          const n = 2 + Math.floor(r() * 3);
+          for (let k = 0; k < n; k++) pts.push([x + 10 + r() * (cell - 20), y + 10 + r() * (cell - 20)]);
+          gb.strokeStyle = 'rgba(150,200,255,0.5)';
+          gb.lineWidth = 1;
+          gb.beginPath();
+          pts.forEach(([px, py], k) => (k ? gb.lineTo(px, py) : gb.moveTo(px, py)));
+          gb.stroke();
+          for (const [px, py] of pts) {
+            gb.fillStyle = 'rgba(220,240,255,0.95)';
+            gb.beginPath();
+            gb.arc(px, py, 1.6 + r() * 1.2, 0, Math.PI * 2);
+            gb.fill();
+          }
+        }
+      }
+    }
+    // lattice: a soft wide glow under a crisp line, wrapping across the texture edges
+    for (const [w, alpha] of [[7, 0.16], [2, 0.9]] as [number, number][]) {
+      gb.strokeStyle = `rgba(110,190,255,${alpha})`;
+      gb.lineWidth = w;
+      for (let k = 0; k <= 4; k++) {
+        gb.beginPath();
+        gb.moveTo(k * cell, 0);
+        gb.lineTo(k * cell, size);
+        gb.moveTo(0, k * cell);
+        gb.lineTo(size, k * cell);
+        gb.stroke();
+      }
+    }
+    const ta = new THREE.CanvasTexture(a);
+    const tb = new THREE.CanvasTexture(b);
+    for (const t of [ta, tb]) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+    }
+    return [ta, tb];
+  })();
+  disposables.push(glassTex, latticeTex);
   const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.95, 1.9), toneMapped: false });
   const style: PathStyle = {
-    top: new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.28, metalness: 0.55, envMapIntensity: 1.5, emissive: 0x1a2a78, emissiveIntensity: 0.55 }),
+    top: new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.2, metalness: 0.6, envMapIntensity: 1.1, emissive: 0xffffff, emissiveMap: latticeTex, emissiveIntensity: 0.9 }),
     side: rimMat,
     thickness: 0.22,
     bevel: 0.05,
-    uvScale: 0.5,
+    uvScale: 0.36,
   };
   const pathMesh = buildPathSlab(route, -Infinity, Infinity, style);
   pathMesh.castShadow = false;
@@ -131,7 +199,10 @@ export const build: WorldFactory = (ctx) => {
         float c2 = -14.0 + 8.0 * sin(u * 0.038 - t * 0.09 + 1.7) + 3.0 * sin(u * 0.17 + t * 0.05);
         float c3 = 17.0 + 7.0 * sin(u * 0.052 + t * 0.06 + 4.0);
         // slow curtains: broad folds along the journey, finer shimmer across it
-        float fold = 0.6 + 0.4 * sin(u * 0.21 + sin(lat * 0.23 + t * 0.2) * 1.3 + t * 0.15);
+        float fold = 0.55 + 0.45 * sin(u * 0.21 + sin(lat * 0.23 + t * 0.2) * 1.3 + t * 0.15);
+        // fine rays inside the curtains, as in a real aurora seen edge-on
+        float rays = 0.72 + 0.28 * sin(u * 1.7 + lat * 0.35 + sin(u * 0.31 - t * 0.4) * 2.0);
+        fold *= rays;
         float shimmer = 0.82 + 0.18 * sin(lat * 1.3 + u * 0.4 - t * 0.7);
         vec3 col = vec3(0.0);
         col += vec3(0.10, 0.85, 0.50) * band(lat, c1, 4.6) * fold * shimmer;
@@ -168,12 +239,13 @@ export const build: WorldFactory = (ctx) => {
   const CH = 24;
   const hexGeo = (() => {
     const b = new MeshBuilder();
-    b.add(new THREE.CylinderGeometry(1, 0.82, 0.5, 6), 0x2a3478, { p: [0, -0.25, 0] }, 0x0b0f2c);
-    b.add(new THREE.CylinderGeometry(0.9, 0.9, 0.02, 6), 0x3a4aa8, { p: [0, 0.011, 0] });
-    b.add(new THREE.CylinderGeometry(0.5, 0.2, 1.3, 6), 0x141a44, { p: [0, -1.15, 0] }, 0x070a1e);
+    b.add(new THREE.CylinderGeometry(1, 0.82, 0.5, 6), 0x1a2150, { p: [0, -0.25, 0] }, 0x080b22);
+    b.add(new THREE.CylinderGeometry(0.9, 0.9, 0.02, 6), 0x232d66, { p: [0, 0.011, 0] });
+    b.add(new THREE.CylinderGeometry(0.62, 0.62, 0.02, 6), 0x2c3a80, { p: [0, 0.014, 0] });
+    b.add(new THREE.CylinderGeometry(0.5, 0.2, 1.3, 6), 0x0e1334, { p: [0, -1.15, 0] }, 0x05071a);
     return b.build();
   })();
-  const terraceMat = grow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.5, envMapIntensity: 1.3 }));
+  const terraceMat = grow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.6, envMapIntensity: 1.0 }));
   const terraces = new ChunkedInstances(hexGeo, terraceMat, CH);
   const rimGeo = new THREE.TorusGeometry(0.94, 0.022, 4, 6);
   rimGeo.rotateX(Math.PI / 2);
@@ -214,7 +286,7 @@ export const build: WorldFactory = (ctx) => {
 
   const columnGeo = (() => {
     const b = new MeshBuilder();
-    b.add(lathe([[0.3, 0], [0.3, 0.12], [0.2, 0.2], [0.17, 2.6], [0.26, 2.7], [0.26, 2.82], [0.001, 2.82]], 8), 0x39479c, undefined, 0x101538);
+    b.add(lathe([[0.3, 0], [0.3, 0.12], [0.2, 0.2], [0.17, 2.6], [0.26, 2.7], [0.26, 2.82], [0.001, 2.82]], 8), 0x2c3878, undefined, 0x0c1030);
     return b.build();
   })();
   const columns = new ChunkedInstances(columnGeo, terraceMat, CH);
@@ -466,6 +538,21 @@ export const build: WorldFactory = (ctx) => {
     pickupColor: 0x8ff4ff,
     markerColor: 0xffffff,
     cameraScale: 1,
+    // The fastest world keeps its shots closest to the plan view; the break looks straight down
+    // into the light, and the drop swings out to its widest.
+    camera: [
+      { beat: -8, pitch: -6, dist: 1.0, yaw: 0 },
+      { beat: 14, pitch: -9, dist: 1.0, yaw: -5 },
+      { beat: 30, pitch: -11, dist: 1.03, yaw: 5 },
+      { beat: 46, pitch: -8, dist: 1.0, yaw: -6 },
+      { beat: 62, pitch: -12, dist: 1.04, yaw: 6 },
+      { beat: 78, pitch: -3, dist: 1.1, yaw: 0 },
+      { beat: 110, pitch: -8, dist: 1.04, yaw: -4 },
+      { beat: 126, pitch: -15, dist: 1.1, yaw: 8 },
+      { beat: 142, pitch: -12, dist: 1.08, yaw: -8 },
+      { beat: 158, pitch: -16, dist: 1.12, yaw: 6 },
+      { beat: 174, pitch: -10, dist: 1.05, yaw: 0 },
+    ],
     hero: { x: island.x, z: island.z, radius: OBS_R + 1.5, height: 10 },
     update(fr) {
       const t = fr.songTime;
@@ -485,13 +572,13 @@ export const build: WorldFactory = (ctx) => {
       stage.renderer.toneMappingExposure = 1.05 + 0.1 * A;
 
       auroraUniforms.uTime.value = fr.time;
-      auroraUniforms.uIntensity.value = (0.14 + 0.4 * A) * (1 + drop * 0.6 + finale * 0.4);
+      auroraUniforms.uIntensity.value = (0.12 + 0.33 * A) * (1 + drop * 0.6 + finale * 0.4);
       auroraUniforms.uPulse.value = fr.reducedMotion ? 0 : kick;
       auroraUniforms.uHeadU.value = fr.headU;
 
       // the path's rim breathes with the kick; warm flash on the drop
       rimMat.color.copy(rimBase).multiplyScalar(0.85 + 0.35 * kick).lerp(rimHot, Math.min(1, drop));
-      (style.top as THREE.MeshStandardMaterial).emissiveIntensity = 0.45 + 0.25 * A + 0.2 * kick;
+      (style.top as THREE.MeshStandardMaterial).emissiveIntensity = 0.6 + 0.35 * A + 0.55 * kick;
 
       // star gates: assemble two bars ahead, flare as the ribbon passes through
       for (const g of gateRings) {

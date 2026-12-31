@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InputDeduper } from '../../src/core/input';
-import { computeScore, gradeTiming } from '../../src/core/scoring';
+import { computeScore, gradeTiming, tapTendencyMs } from '../../src/core/scoring';
 import { StateMachine, transition } from '../../src/core/state';
 import { ENERGY_MAX, ENERGY_REGEN_MS, msToNextCharge, newEnergy, settleEnergy, spendEnergy } from '../../src/core/energy';
 import { SAVE_KEY, SAVE_VERSION, applyResult, defaultSave, loadSave, migrateSave, storeSave } from '../../src/core/save';
@@ -54,6 +54,28 @@ describe('scoring', () => {
     expect(failed.progressPct).toBeLessThan(100);
     expect(failed.progress).toBeLessThan(6000);
     expect(cleared.progressPct).toBe(100);
+  });
+});
+
+describe('tap tendency', () => {
+  it('is the median signed error in ms, robust to one wild tap', () => {
+    expect(tapTendencyMs([0.04, 0.05, 0.045, 0.05, 0.06, -0.13, 0.05])).toBeCloseTo(50, 5);
+    expect(tapTendencyMs([-0.03, -0.04, -0.02, -0.05, -0.03, -0.04])).toBeCloseTo(-35, 5);
+  });
+  it('says nothing with fewer than six judged taps, and ignores un-charted taps', () => {
+    expect(tapTendencyMs([0.05, 0.05, 0.05, 0.05, 0.05])).toBeNull();
+    expect(tapTendencyMs([0.05, null, 0.05, null, 0.05, 0.05, 0.05])).toBeNull();
+    expect(tapTendencyMs([0.05, null, 0.05, null, 0.05, 0.05, 0.05, 0.05])).toBeCloseTo(50, 5);
+  });
+});
+
+describe('save settings added later', () => {
+  it('defaults the timing-grade display to on for saves that predate it', () => {
+    const old = defaultSave(1000) as unknown as { settings: Record<string, unknown> };
+    delete old.settings.showJudge;
+    expect(migrateSave(old, 2000).settings.showJudge).toBe(true);
+    old.settings.showJudge = false;
+    expect(migrateSave(old, 2000).settings.showJudge).toBe(false);
   });
 });
 

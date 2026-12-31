@@ -141,9 +141,12 @@ export class CameraRig {
     }
     // Reduced motion keeps the framing changes (they are slow) but drops the rotation.
     let yaw = reducedMotion ? 0 : this.shot.yaw + THREE.MathUtils.degToRad(this.bias.yaw);
-    let pitch = this.pitch + this.shot.pitch + THREE.MathUtils.degToRad(this.bias.pitch);
+    // Wide screens already look along the route, so shots tilt less there.
+    const tilt = (this.shot.pitch + THREE.MathUtils.degToRad(this.bias.pitch)) * (this.aspect < 1 ? 1 : 0.55);
+    let pitch = this.pitch + tilt;
     let dist = this.dist * this.worldScale * this.zoom * this.shot.dist * this.bias.dist;
-    let ahead = this.ahead + this.shot.ahead;
+    // A flatter view reaches further by itself: pull the focus back so the head stays clear of the thumb zone.
+    let ahead = this.ahead + this.shot.ahead + THREE.MathUtils.radToDeg(tilt) * 0.15;
     const playYaw = yaw;
     if (mode === 'outro') {
       // Non-interactive: a slow reveal of the hero vista.
