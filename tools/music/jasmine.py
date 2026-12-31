@@ -150,13 +150,28 @@ CUES = [
 ]
 
 
+LIGHT = {
+    'lead': {'timbre': 'zither', 'gain': 1.0, 'pan': 0.0, 'send': 0.28, 'range': (69, 91)},
+    'keep': {
+        'harp': {'timbre': 'harp', 'gain': 0.24, 'pan': -0.2, 'send': 0.25},
+        'cello': {'timbre': 'bass', 'gain': 0.28, 'send': 0.1, 'transpose': 12},
+        'flourish': {'timbre': 'zither', 'gain': 0.3, 'pan': 0.25, 'send': 0.35},
+        'zither_low': {'timbre': 'harp', 'gain': 0.26, 'pan': 0.1, 'send': 0.25},
+    },
+    'backing': 2.3,
+    'reverb': {'wet': 0.24, 'room': 0.85, 'damp': 0.4},
+    'countin': ['F5', 'F5', 'F5', 'C6'],
+    'chord': ['F4', 'A4', 'C5', 'F5'],
+}
+
+
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.8, predelay=0.025, damping=0.55, seed=17)
     rides = [(-4, 2.5), (8, 2.8), (22, 2.8), (24, 1.0), (60, 1.2), (64, 0.8), (70, 0.5), (72, 0.0), (100, 0.8), (112, 0.8), (118, 0.0)]
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=5.0, air_hz=5500, mud_db=-1.0, mud_hz=320, low_db=2.0, low_hz=130, presence_db=0.8, width=1.2, rides=rides)
     write_chart(
-        song, files, stats, OUT,
+        song, files, stats, OUT, light=LIGHT,
         units_per_beat=4.0,
         tolerance=[(0, 150), (24, 145), (64, 150), (72, 135), (112, 150)],
         phrases=PHRASES, pickups=auto_pickups(song, 116, 24), cues=CUES, finish_beat=116,

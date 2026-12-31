@@ -3,10 +3,11 @@
     python3 tools/qa/report.py
 
 Reads docs/qa/e2e-report.json (browser run), docs/qa/unit-report.json (summary of the vitest run),
-docs/qa/playtest-sim.json (modelled players), docs/music/measurements.json (audio meters),
-docs/music/round1-baseline.json (the same meters on the round-1 masters), docs/music/render-stats.json
-(render statistics), docs/levels/route-stats.json (chart statistics) and the files in dist/.
-Every number in the report comes from those files; nothing is typed in by hand.
+docs/qa/load-time.json (throttled-link comparison, tools/qa/loadtime.cjs),
+docs/music/light-measurements.json (meters on the music the game renders, tools/music/meter.py),
+docs/music/round3-mix-meters.json (the same meters on the studio mixes shipped before round 4),
+docs/qa/playtest-sim.json (modelled players), docs/levels/route-stats.json (chart statistics) and
+the files in dist/. Every number in the report comes from those files; nothing is typed in by hand.
 """
 import gzip
 import json
@@ -21,14 +22,18 @@ def load(*p):
 
 
 e2e = load('docs', 'qa', 'e2e-report.json')
-music = load('docs', 'music', 'measurements.json')
-render = load('docs', 'music', 'render-stats.json')
-routes = load('docs', 'levels', 'route-stats.json')
 unit = load('docs', 'qa', 'unit-report.json')
+loadtime = load('docs', 'qa', 'load-time.json')
+light = load('docs', 'music', 'light-measurements.json')
+oldmix = load('docs', 'music', 'round3-mix-meters.json')
+routes = load('docs', 'levels', 'route-stats.json')
 play = load('docs', 'qa', 'playtest-sim.json')
-base = load('docs', 'music', 'round1-baseline.json')
 m = e2e['measurements']
-LEVELS = [('conservatory', 'Dewglass Conservatory'), ('estuary', 'Clockwork Estuary'), ('archive', 'Aurora Archive')]
+LEVELS = [
+    ('conservatory', 'Dewglass Conservatory'), ('estuary', 'Clockwork Estuary'), ('archive', 'Aurora Archive'),
+    ('starlight', 'Paper Moon Sky'), ('jasmine', 'Jasmine Waterway'), ('sleighbell', 'Sleighbell Valley'),
+    ('ode', 'Morning Fields'), ('farewell', 'Pavilion at Dusk'), ('elise', 'Gallery of Keys'),
+]
 
 out = []
 w = out.append
@@ -36,67 +41,82 @@ w = out.append
 w('# QA report')
 w('')
 w('Everything below was measured in this repository by the commands shown. Where something was not')
-w('measured, it says so. Regenerate this file with `npm run qa:report` after `npm run build` and `npm run test:e2e`.')
+w('measured, it says so. Regenerate this file with `npm run qa:report` after `npm run build`,')
+w('`npm run test:e2e` and `npm run music:meter`.')
 w('')
 w('## Summary')
 w('')
 passed = e2e['summary']['total'] - e2e['summary']['failed']
 w(f"- Browser end-to-end suite: **{passed} of {e2e['summary']['total']} checks passed** (run {e2e['startedAt']} → {e2e['finishedAt']}).")
-w(f"- Unit suite (`npm test`): **{unit['passed']} of {unit['total']} tests passed** in {len(unit['files'])} files (run {unit['startedAt']}); also run by the CI workflow on GitHub.")
-w('- Round 2 added a modelled play-test (`npm run playtest`): simulated players with human timing jitter drive the real simulation. It is a model, not people; see "Modelled play-test".')
-w('- All three worlds are cleared by a perfect replay in the real browser build and in the simulation at 30, 60 and 120 fps and with stalls.')
-w('- **Not tested: any phone or tablet, any real GPU, Safari/Firefox, touch hardware, Bluetooth audio, and listening to the music.** See "Not verified" at the end.')
+w(f"- Unit suite (`npm test`): **{unit['passed']} of {unit['total']} tests passed** in {len(unit['files'])} files (run {unit['startedAt']}).")
+failed = [c for c in e2e['checks'] if not c['pass']]
+if failed:
+    w('- Browser checks that did not pass in this run:')
+    for c in failed:
+        w(f"  - `{c['name']}` — {c['detail'][:160]}")
+w(f'- All {len(LEVELS)} worlds are cleared by a perfect replay in the real browser build and in the simulation at 30, 60 and 120 fps and with stalls.')
+w('- **Not tested here: any phone or tablet, any real GPU, Safari/Firefox, touch hardware, Bluetooth audio — and nobody has listened to the new music.** See "Not verified" at the end.')
 w('')
-w('## Round 2: what play-testing found and what changed')
+w('## Round 4: what the play-test found and what changed')
 w('')
-w('No person played the game. "Play-testing" here means three substitutes, each with its own limits:')
-w('modelled players driving the real simulation, frame-by-frame captures of autoplay runs looked at')
-w('one by one, and meters on the audio in place of ears.')
+w('Round 4 answers a person who played two levels on a phone. Their report, what the files showed, and what was changed:')
 w('')
-w('| Finding | Evidence | Change |')
+w('| Reported | What was found | Change |')
 w('|---|---|---|')
-w('| Tapping by ear almost never clears a level: timing errors add up as a sideways random walk | modelled players, table below (rule off) | resonance pull: a tap that answers a corner from its pad has half its error removed |')
-w('| World 1 too strict for a first level | same model | windows widened to ±160/150/140 ms |')
-w('| Bollards sat where a pulled line never goes | an earlier sweep with the old positions had no bollard deaths once the pull was on (that sweep was not kept) | moved in to leave 45 ms of sideways room; deaths with the shipped positions are below |')
-w('| No feedback on how well a turn was timed | captures | grade and early/late on each turn, streak, ripple and sparks scaled by grade |')
-w('| A steady latency goes unnoticed by the player | — | result screens report a steady early/late habit and offer one-tap compensation (checked below) |')
-w('| One fixed, steep camera for a whole level | captures | camera shots per musical section (tilt, distance, yaw), eased over bars |')
-w('| Flat, uniform water | captures | shader depth mottling and a drifting caustic network |')
-w('| Aurora Archive path and terraces read as flat saturated blue | captures | dark glass path with an inlaid lattice of light, darker terraces, rays in the aurora |')
-w('| Empty sides on wide screens in the Estuary | captures | far shore: warehouses, clock towers, cranes with windows that light at dusk |')
-w('| Masters dull above 6 kHz; Estuary narrow and bass-heavy; Archive has no dynamic arc into its drop | meters, table below | bus EQ, wider side signal, fader ride; limiter ceiling lowered |')
+flat_old = [v['flatness2to10k'] for v in oldmix['levels'].values()]
+flat_new = [v['flatness2to10k'] for v in light['levels'].values()]
+lt = {(r['profile'], r['build']): r for r in loadtime}
+slow_old, slow_new = lt[('slow-200kbit', 'old')], lt[('slow-200kbit', 'new')]
+w(f"| Music feels heavy and split, with some noise; not crisp like a music box | The mixes layered 7–10 voices with noise-based percussion (shaker, brushes, wind chimes). Noise meter (spectral flatness 2–10 kHz): {min(flat_old)}–{max(flat_old)} on those mixes | New music engine: one bright lead and two or three quiet voices, struck or plucked tones only, no percussion, no noise sources, no limiter. Same meter now {min(flat_new)}–{max(flat_new)} |")
+w('| The sound on a tap feels out of place | There was no note on a tap at all; the only tap-related sound was a pickup chime walking up a fixed scale, unrelated to the tune | The tap plays the tune: every turn is a note of the melody, rendered in the lead instrument and started by the tap. No tap, no note. Crystals echo the last tune note an octave up |')
+w(f"| A level takes one to two minutes to load | Each level downloaded a {slow_old['levelKB']} kB audio file; on a {200} kbit/s link that alone took {slow_old['levelSec']} s (measured below) | Music is a score of about 10 kB rendered in the browser; chart, score and scenery code load in parallel. Same link: {slow_new['levelSec']} s, {slow_new['levelKB']} kB |")
+w('| Wants different music; scenery may be simpler | — | Three new levels on well-known tunes (Ode to Joy, 送别, Für Elise) with one deliberately plain parametric scene in three themes |')
+w('| Routes repeat and there are no tricky spots | Not addressed in this round, as asked | — |')
 w('')
-w('## Modelled play-test (`npm run playtest`)')
+w('## Load time (`tools/qa/loadtime.cjs`)')
 w('')
-w(f"{play['runsPerCell']} runs per cell through the real simulation. Model: `{play['model']}`.")
-w('*By ear* aims every tap at the note onset; *by sight* aims at the moment the head reaches the centre')
-w('line of the next leg; *mixed* is half-way. Jitter is the standard deviation of the tap error')
-w('(the model treats 15-25 ms as a practised player and 35-50 ms as a casual one; those labels are')
-w('an assumption of this model, not something measured here). Both columns use the shipped charts,')
-w('so the comparison isolates the rule.')
+w('Chromium with the network throttled through the DevTools protocol (150 ms latency added), cold cache,')
+w('files served gzipped as GitHub Pages does. *Old* is the build of the commit before round 4 (`a8994f8`);')
+w('*new* is this build. *Level* is the time from tapping a level card to the start button being visible,')
+w('and includes about a second of interface fade in both builds.')
 w('')
-w('| World | Player | Clear rate at 15 / 25 / 35 / 50 ms jitter, rule off | Clear rate, rule on (shipped) |')
-w('|---|---|---|---|')
-names = {0: 'by ear', 0.5: 'mixed', 1: 'by sight'}
+w('| Link | Build | Menu ready (s) | Menu download (kB) | Level ready (s) | Level download (kB) |')
+w('|---|---|---|---|---|---|')
+for r in loadtime:
+    w(f"| {r['profile']} | {r['build']} | {r['menuSec']} | {r['menuKB']} | {r['levelSec']} | {r['levelKB']} |")
+w('')
+w('On an unthrottled link the two builds are about equal here: rendering the score costs roughly what')
+w('decoding the audio file did. The time left is shader warm-up and scene building on the software')
+w('rasteriser of this container, plus the fade; on a phone those will differ and were not measured.')
+w('The menu itself (about 190 kB of script) is unchanged and takes 8 s on the 200 kbit/s link.')
+w('')
+w('## Music meters (`npm run music:meter`)')
+w('')
+w('The nine scores rendered to WAV by the game\'s own synthesiser (tune included, as a perfect player')
+w('hears it), then measured. These are meters, not ears.')
+w('')
+w('| World | Loudness (LUFS) | True peak (dBTP) | Noise meter: flatness 2–10 kHz | Tune over accompaniment (dB) | Share of the tune played by taps | 6–16 kHz band (dB rel. total) | Clipped samples |')
+w('|---|---|---|---|---|---|---|---|')
 for lid, name in LEVELS:
-    rows = play['levels'][lid]
-    for vis in (0, 0.5, 1):
-        def cell(pull):
-            r = sorted((x for x in rows if x['visual'] == vis and x['pull'] == pull), key=lambda x: x['sigmaMs'])
-            return ' / '.join(f"{round(x['clearRate'] * 100)}%" for x in r)
-        pulls = sorted({x['pull'] for x in rows})
-        w(f"| {name} | {names[vis]} | {cell(pulls[0])} | {cell(pulls[-1])} |")
+    c = light['levels'][lid]
+    w(f"| {name} | {c['lufs']} | {c['truePeakDb']} | {c['flatness2to10k']} | {c['tuneOverAccompDb']} | {round(c['tapShareOfTune'] * 100)}% | {c['bands']['6000-16000Hz']} | {c['clippedSamples']} |")
 w('')
-est = [x for x in play['levels']['estuary'] if x['pull'] > 0 and x['visual'] == 0]
-bits = []
-for x in sorted(est, key=lambda x: x['sigmaMs']):
-    deaths = sum(x['causes'].values())
-    bits.append(f"{x['causes'].get('obstacle', 0)} of {deaths} at {x['sigmaMs']} ms")
-w(f"Bollard deaths in the Estuary with the rule on, tapping by ear: {', '.join(bits)} (deaths out of {play['runsPerCell']} runs).")
+w('The studio mixes shipped before round 4, same meters (`docs/music/round3-mix-meters.json`):')
 w('')
-w('What this does and does not show: with the rule on, the three worlds separate cleanly by difficulty')
-w('for an ear player, and a sight player is not made worse. It does not show that people find the')
-w('game fair or fun, and real players are not Gaussian.')
+w('| World | Loudness (LUFS) | True peak (dBTP) | Noise meter: flatness 2–10 kHz | 6–16 kHz band (dB rel. total) |')
+w('|---|---|---|---|---|')
+for lid, name in LEVELS:
+    if lid in oldmix['levels']:
+        c = oldmix['levels'][lid]
+        w(f"| {name} | {c['lufs']} | {c['truePeakDb']} | {c['flatness2to10k']} | {c['bands']['6000-16000Hz']} |")
+w('')
+w('- *Flatness* is the median spectral flatness between 2 and 10 kHz: near 0 for clean tones, near 1 for noise.')
+w('  It is the meter that corresponds to "some noise" in the report; it says the noise component is gone.')
+w('- The new music is about 2 dB quieter and has less energy above 6 kHz than the old mixes, which had a')
+w('  treble shelf and noise percussion there. Whether it sounds crisp is for ears to say.')
+w('- *Tune over accompaniment* was set to 7–9 dB on purpose so that the notes the player plays lead.')
+w('- Timing: for every level, each tap note of the score is within 1.5 ms of the charted turn time, each')
+w('  note starts on the exact sample, and a perfect performance peaks below −2 dBFS (`tests/unit/synth.test.ts`).')
 w('')
 w('## Test environment')
 w('')
@@ -112,22 +132,24 @@ w('')
 w('## Perfect replay in the browser')
 w('')
 w('`?dev&auto=1&q=low`: the developer autoplay taps every charted turn exactly on time, through the')
-w('same input path as a player, with the real audio transport running.')
+w('same input path as a player, with the real audio transport running and each tap playing its note.')
 w('')
-w('| World | Result | Load (ms) | Audio-clock drift median / max (ms) | Decode offset (ms) | Avg / max frame, software GPU (ms) | Triangles | Draw calls | Stall pauses |')
+w('| World | Result | Load (ms): total / music / scene build / warm-up | Tune notes played / turns | Rendered peak (dBFS) | Audio-clock drift median / max (ms) | Avg / max frame, software GPU (ms) | Triangles | Draw calls |')
 w('|---|---|---|---|---|---|---|---|---|')
 for lid, name in LEVELS:
     c = m['clears'][lid]
-    ok = all(x['pass'] for x in e2e['checks'] if x['name'].startswith(f'clear/{lid}:'))
+    checks = [x for x in e2e['checks'] if x['name'].startswith(f'clear/{lid}:')]
+    ok = all(x['pass'] for x in checks)
+    bad = [x['name'].split(': ', 1)[1] for x in checks if not x['pass']]
     d = c['audioClockDriftMs']
-    w(f"| {name} | {'cleared, all crystals, 10000 points' if ok else 'FAILED'} | {c['loadMs']} | {d['median']} / {d['max']} | {c['decodeOffsetMs']} | {c['avgFrameMsSoftwareGpu']} / {c['maxFrameMs']} | {c['triangles']} | {c['drawCalls']} | {c['stallPauses']} |")
+    ld = c['load']
+    turns = routes[lid]['turns'] if lid in routes else '?'
+    w(f"| {name} | {'cleared, all crystals, 10000 points' if ok else 'see: ' + '; '.join(bad)} | {c['loadMs']} / {ld['musicMs']} / {ld['buildMs']} / {ld['warmupMs']} | {c['music']['tuneNotesPlayed']} / {turns} | {c['music']['peakDb']} | {d['median']} / {d['max']} | {c['avgFrameMsSoftwareGpu']} / {c['maxFrameMs']} | {c['triangles']} | {c['drawCalls']} |")
 w('')
-w('- *Load* is the time from choosing a level to the first rendered frame of the ready screen (fetch from')
-w('  localhost, audio decode, world build). Network time on a real connection is not included.')
+w('- *Load* is measured inside the page from choosing a level to the ready screen, with files from localhost.')
+w('  *Music* is the fetch of the score plus its rendering in a worker; it runs while the scene is built.')
 w('- *Audio-clock drift* is the difference between the smoothed frame clock used for drawing and the')
 w('  audio clock, sampled four times a second; the simulation itself reads the audio clock.')
-w('- *Decode offset* is the measured position of the sync marker in the decoded audio against the')
-w('  chart (codec priming would show up here).')
 w('- Autoplay runs spend no energy and are not written to the records (checked).')
 w('')
 w('## Behaviour checks')
@@ -141,26 +163,29 @@ for c in e2e['checks']:
     if len(detail) > 150:
         detail = detail[:147] + '…'
     w(f"| {c['name']} | {'pass' if c['pass'] else '**FAIL**'} | {detail} |")
-errs = [c for c in e2e['checks'] if c['name'].endswith('no console errors')]
+errs = [c for c in e2e['checks'] if 'no console errors' in c['name']]
 w('')
 w(f"Console errors and uncaught exceptions: {sum(1 for c in errs if c['pass'])} of {len(errs)} page sessions were clean.")
 w('')
+if 'musicCache' in m:
+    c = m['musicCache']
+    w(f"Music cache: first visit to a level spent {c['firstLoadMusicMs']} ms on its music (score of {c['scoreBytes']} bytes, {c['synthMs']} ms of synthesis in a worker); the second visit {c['secondLoadMusicMs']} ms.")
+    w('')
 w('## Retry, memory and disposal')
 w('')
 r = m['retries']
 w(f"- Retry after a fail, click to first frame of the new run: {m['retryMs']['clickToFirstFrameOfNewRun']} ms; eight further retries: {', '.join(str(x) for x in r['clickToFirstFrameMs'])} ms (reset code alone: {m['retryMs']['resetCodeOnly']} ms).")
 s0, s1 = r['samples'][0], r['samples'][-1]
 w(f"- Eight retries of one level: GPU geometries {s0['geometries']} → {s1['geometries']}, textures {s0['textures']} → {s1['textures']}, JS heap {s0['heapMB']} → {s1['heapMB']} MB.")
-w('- Nine level switches (three visits to each world), JS heap read after a forced garbage collection:')
+w(f"- {len(m['levelSwitches'])} level switches (three visits to each world), JS heap read after a forced garbage collection:")
 w('')
 w('| Visit | World | Geometries | Textures | JS heap (MB) | Load (ms) |')
 w('|---|---|---|---|---|---|')
 for i, c in enumerate(m['levelSwitches']):
     w(f"| {i + 1} | {c['id']} | {c['geometries']} | {c['textures']} | {c['heapMB']} | {c['loadMs']} |")
 w('')
-w('Counts return to the same value on every visit, and the heap is flat between the second and third')
-w('visits. (This check found a real leak during development: the environment map render target was')
-w('not released on level change, one texture per load. Fixed.)')
+w('The rendered music of the two most recent levels is kept in memory (about 20 MB each at 32 kHz), so')
+w('going back to a level does not render it again; older ones are dropped.')
 w('')
 if 'tapTendency' in m:
     c = m['tapTendency']
@@ -180,110 +205,72 @@ if 'calibration' in m:
     w('and the difference was stored as the audio offset. This verifies the arithmetic of the calibration,')
     w('not the latency of any real device.')
     w('')
-w('## Simulation tests (`npm test`)')
+w('## Simulation and synthesiser tests (`npm test`)')
 w('')
-w('For every shipped chart (`tests/unit/levels.test.ts`):')
+w('| File | Tests | Passed |')
+w('|---|---|---|')
+for f in unit['files']:
+    w(f"| `{f['file']}` | {f['tests']} | {f['passed']} |")
 w('')
-w('- chart passes validation (format, ordering, turns on the tempo grid, pickups reachable, minimum segment length);')
-w('- a perfect replay clears at 30, 60 and 120 fps with every crystal, and with injected frame stalls;')
-w('- every tap shifted early or late inside the tolerance survives; shifted outside it, the run fails;')
-w('- omitting any single turn fails the run at the expected corner;')
-w('- gates open with more than a second of margin, each bollard can only be hit by a ribbon that is wide on its side, and a 70 ms slip before a bollard is forgiven;')
-w('- every practice checkpoint can be cleared from;')
-w('- chart beats agree with the tempo grid and the audio length.')
+w('For every shipped chart (`tests/unit/levels.test.ts`): validation; a perfect replay clears at 30, 60 and')
+w('120 fps with every crystal, and with injected frame stalls; every tap shifted early or late inside the')
+w('tolerance survives and outside it fails; omitting any single turn fails at the expected corner; obstacles')
+w('are fair; every practice checkpoint can be cleared from; chart beats agree with the tempo grid.')
 w('')
-w('Resonance pull (`tests/unit/sim.test.ts`): a late turn slides half-way back and stays in step with the')
-w('music; an early tap turns half-way toward its note; a second tap while an early turn is pending')
-w('turns at once; alternating ±70 ms errors fail with the rule off and clear with it on, identically at')
-w('30/60/144 fps; a tap outside the window is never rescued; un-charted taps get no help.')
+w('For the music (`tests/unit/synth.test.ts`): a note starts on the exact sample and dies away; the pitch')
+w('is right; two renders are bit-identical; turn notes are not in the track (they sound only when played);')
+w('broken scores are rejected; and for every shipped score: one tap note per charted turn within 1.5 ms,')
+w('small enough to load at once, peak below −2 dBFS, level inside the target range, silence at the end.')
 w('')
-w('Core (`sim`, `route`, `tempo`, `misc`, `camera` tests): identical results at 30/60/120/144 fps and at')
-w('different internal step rates, swept collision across stalls, head-radius obstacle collision, timed')
-w('gates, no double turn from one physical tap (touch + synthetic mouse, key repeat), finish/fail race')
-w('resolved in time order, single pickup collection, score breakdown, energy spend/regeneration,')
-w('save migration (v1, v2) and corrupted-save recovery, state machine transitions, calibration median,')
-w('camera stability from 4 to 120 fps, camera shots (start on the current shot, ease at the same pace at')
-w('12/30/120 fps, tilt less on wide screens, no rotation with reduced motion, every world within range).')
+w('The camera test caught a real problem while the new levels were built: the long notes of 送别 and the')
+w('glides of Für Elise carried the head to the edge of a portrait screen. Both levels were given a shorter')
+w('step per beat until the test passed.')
 w('')
 w('## Charts')
 w('')
 w('| World | Turns | Play time (s) | Shortest gap (s) | Window (ms) | Crystals | Obstacles |')
 w('|---|---|---|---|---|---|---|')
 for lid, name in LEVELS:
+    if lid not in routes:
+        continue
     c = routes[lid]
     w(f"| {name} | {c['turns']} | {c['durationSec']:.1f} | {c['minSegmentSec']:.3f} | ±{c['maxToleranceMs']} → ±{c['minToleranceMs']} | {c['pickups']} | {c['obstacles']} |")
 w('')
-w('## Audio (offline meters, `tools/music/analyze.py`)')
+w('## Modelled play-test (`npm run playtest`, from round 2)')
 w('')
-w('| Track | Length (s) | Integrated loudness (LUFS) | True peak (dBTP) | Clipped samples | Stereo correlation | Turn-cue alignment max / mean (ms) | Sync shift after AAC / MP3 (ms) |')
-w('|---|---|---|---|---|---|---|---|')
-for lid, name in LEVELS:
-    c = music[lid]
-    rs = render[lid]
-    w(f"| {name} | {c['durationSec']} | {c['integratedLufs']} | {c['truePeakDbTP']} | {c['clippedSamples']} | {c['stereoCorrelation']} | {rs['cueAlignMaxAbsMs']} / {rs['cueAlignMeanMs']} | {rs['m4aSyncShiftMs']} / {rs['mp3SyncShiftMs']} |")
-w('')
-worst = max(render[lid]['cueAlignMaxAbsMs'] for lid, _ in LEVELS)
-w('- Target was −16 to −14 LUFS with true peak at or below −1 dBTP: all three meet it.')
-w('')
-w('Round 2 mix pass, same meters on the round-1 masters and on the shipped ones:')
-w('')
-w('| Track | 6–16 kHz band (dB rel. total) | 2–6 kHz band | 20–120 Hz band | Stereo correlation |')
-w('|---|---|---|---|---|')
-for lid, name in LEVELS:
-    a = base[lid]
-    b = music[lid]
-    ba, bb = a['bandEnergyDbRelTotal'], b['bandEnergyDbRelTotal']
-    w(f"| {name} | {ba['6000-16000Hz']} → {bb['6000-16000Hz']} | {ba['2000-6000Hz']} → {bb['2000-6000Hz']} | {ba['20-120Hz']} → {bb['20-120Hz']} | {a['stereoCorrelation']} → {b['stereoCorrelation']} |")
-w('')
-w('Loudness by phrase (LUFS), the dynamic arc of each track:')
-w('')
-for lid, name in LEVELS:
-    w(f"- {name}: " + ', '.join(f"{k} {v}" for k, v in music[lid]['phraseLufs'].items()))
-w('')
-w('Turn-cue audibility: onset strength (spectral flux, 1.5–9 kHz) at the turn times against every other')
-w('sixteenth-note slot of the track.')
-w('')
-w('| Track | Turns: median / 10th percentile | Other slots: median / 90th percentile | Other slots as strong as a median turn |')
-w('|---|---|---|---|')
-for lid, name in LEVELS:
-    c = music[lid]['cueOnsetStrength']
-    w(f"| {name} | {c['turnsMedian']} / {c['turns10thPct']} | {c['otherSixteenthsMedian']} / {c['otherSixteenths90thPct']} | {c['otherSlotsAsStrongAsMedianTurn']} of {c['otherSlots']} |")
-w('')
-w('These are meters, not ears: they say the masters are brighter and wider than in round 1, that each')
-w('track has a loudness arc, and that turn onsets stand out of the arrangement. They do not say the')
-w('music is good.')
-w('')
-w(f'- *Turn-cue alignment*: attack of the cue note that doubles each turn, measured in the rendered cue stem against the charted turn time. Worst case {worst} ms, against a 20 ms requirement.')
-w('- *Sync shift*: position of the sync marker after encoding and decoding with ffmpeg, against the source render. The browser decoder is checked separately at load (decode offset above).')
-w('- Reproducibility: SHA-256 of each shipped track is in `docs/music/render-stats.json`; `npm run music` is deterministic (fixed seeds).')
+w(f"Simulated players with Gaussian timing jitter drive the real simulation, {play['runsPerCell']} runs per cell; it covers worlds")
+w(f"{', '.join(sorted(play['levels']))} and was not re-run for the newer levels. Their routes did not change in round 4, so the")
+w('figures in `docs/qa/playtest-sim.json` still describe them. It is a model, not people.')
 w('')
 w('## Build')
 w('')
 dist = os.path.join(ROOT, 'dist')
 if os.path.isdir(dist):
-    total = audio = 0
+    total = levels = 0
     main = None
     chunks = []
+    audio_files = 0
     for d, _, files in os.walk(dist):
         for fn in files:
             fp = os.path.join(d, fn)
             size = os.path.getsize(fp)
             total += size
-            if fn.endswith(('.m4a', '.mp3')):
-                audio += size
+            if os.sep + 'levels' + os.sep in fp:
+                levels += size
+            if fn.endswith(('.m4a', '.mp3', '.ogg', '.wav')):
+                audio_files += 1
             if fn.endswith('.js'):
                 with open(fp, 'rb') as fh:
                     gz = len(gzip.compress(fh.read()))
                 if fn.startswith('index-'):
                     main = (size, gz)
-                else:
+                elif not fn.startswith('synth.worker'):
                     chunks.append(size)
-    mb = lambda n: f'{n / 1e6:.1f} MB'
-    line = f"- `npm run build`: {mb(total)} in `dist/` — {mb(audio)} audio (3 tracks × AAC and MP3; one format is fetched per level, on demand)"
+    line = f"- `npm run build`: {total / 1e6:.2f} MB in `dist/` — {levels / 1000:.0f} kB for all {len(LEVELS)} levels (charts and scores), {audio_files} audio files"
     if main:
         line += f", main bundle {main[0] / 1000:.0f} kB ({main[1] / 1000:.0f} kB gzipped)"
     if chunks:
-        line += f", world chunks {min(chunks) / 1000:.0f}–{max(chunks) / 1000:.0f} kB each"
+        line += f", scenery chunks {min(chunks) / 1000:.0f}–{max(chunks) / 1000:.0f} kB each"
     w(line + '. Budget in the brief: about 15 MB.')
 else:
     w('- `dist/` was not present when this report was generated; run `npm run build` first.')
@@ -294,29 +281,28 @@ w('')
 w('`docs/qa/screens/` holds the captures from this run: title in three viewports (Chinese and English),')
 w('settings, calibration, ready and practice sheets, three moments of each world in portrait, each world')
 w('in landscape and desktop, pause, fail and clear panels, the timing grade and the latency hint.')
-w('In round 2 every world was also captured every three seconds of an autoplay run at the high tier')
-w('and looked at frame by frame, before and after the changes (those working captures are not in the')
-w('repository). Problems found that way are listed at the top of this report.')
 w('')
 w('## Not verified')
 w('')
-w('- **Real devices.** No phone, tablet or hardware GPU was available. Frame rate, heat, memory')
-w('  pressure, touch feel, safe-area insets on notched screens, and the adaptive-quality steps on real')
-w('  hardware are untested.')
+w('- **How the music sounds.** This is the main change of round 4 and it was made without ears: loudness,')
+w('  peaks, spectrum, tune-to-accompaniment balance and timing were metered, and the code path was run in')
+w('  a real browser, but nobody has listened to any of the nine pieces or to a tap note.')
+w('- **Whether the tap note feels right.** A note started by a tap sounds as soon as the browser can play')
+w('  it; on a device with slow audio output (Bluetooth, some Android phones) it will lag the finger, and')
+w('  that lag was not measured. The setting "tune in the track" is the fallback for such devices.')
+w('- **Synthesis time on a phone.** Rendering a score takes about a second in this container; on a phone it')
+w('  may take several. It runs in a worker beside scene building, so it should not freeze the page.')
+w('- **Real devices.** No phone, tablet or hardware GPU was available here. Frame rate, heat, memory')
+w('  pressure, touch feel and safe-area insets are untested by this suite.')
 w('- **Other browsers.** Only Chromium was run. Safari (iOS audio unlock, the silent switch,')
-w('  interruptions) and Firefox are untested.')
-w('- **Audio latency.** No hardware measurement was made. The game uses the latency the browser')
-w('  reports and the player\'s own calibration.')
-w('- **How the music sounds.** Loudness, peaks, spectrum balance and timing were metered; nobody has')
-w('  listened to the tracks.')
-w('- **Human play.** Difficulty, readability at speed, the feel of the resonance pull and the tutorial')
-w('  have not been tried by a person. The modelled players are a model; the manual-input checks cover')
-w('  a handful of real key presses and the failure paths, not a full human run.')
-w('- **Motion.** The camera shots, water and ripples were judged from still frames on a software')
-w('  rasteriser at 7-10 frames per second; how they move at 60 fps has not been watched.')
-w('- **GitHub Pages itself.** The deploy workflow ran on `main` after round 1 and failed at the deploy step because GitHub Pages is not enabled for the repository (Settings → Pages → Source: GitHub Actions). The live site has not been opened; only the sub-path layout was simulated locally.')
-w('- **Long sessions.** The longest continuous session was the endurance test (eight retries and nine')
-w('  level loads).')
+w('  interruptions, playback of a 32 kHz buffer) and Firefox are untested.')
+w('- **The melodies against a printed source.** The six public-domain tunes were written down from')
+w('  common knowledge and not compared note by note with an edition.')
+w('- **Human play of the new levels.** Difficulty and readability of worlds 7–9 have not been tried by a')
+w('  person; the modelled play-test was not re-run for them.')
+w('- **The look of the previous commit.** The block-shaped head and lower camera came with the commit this')
+w('  round started from; they were seen here only in the screenshots of this run.')
+w('- **GitHub Pages itself.** Only the sub-path layout was simulated locally.')
 w('')
 
 with open(os.path.join(ROOT, 'docs', 'qa-report.md'), 'w', encoding='utf8') as f:

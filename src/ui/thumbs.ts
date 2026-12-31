@@ -90,4 +90,42 @@ export const THUMBS: Record<string, string> = {
   <path class="t-ribbon" d="M96 176 L148 154 L124 142 L170 124 L154 116" fill="none" stroke="#ff5a4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect class="t-pulse" x="149" y="111" width="10" height="10" rx="2" fill="#fff"/>
 </svg>`,
+  ode: `
+<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="thumb">
+  <defs><linearGradient id="o-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a8ad0"/><stop offset=".6" stop-color="#ffe6b8"/><stop offset="1" stop-color="#fff2d0"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#o-sky)"/>
+  <circle class="t-rise" cx="150" cy="104" r="26" fill="#fff6d8"/>
+  <path fill="#a8d08a" d="M0 112 C60 86 120 104 180 96 C240 88 290 100 320 94 V180 H0Z"/>
+  <path fill="#7cba62" d="M0 132 C70 112 150 136 220 122 C270 112 300 124 320 120 V180 H0Z"/>
+  <g transform="translate(250 92)"><path fill="#f6ead8" d="M-12 40 L-8 0 H8 L12 40Z"/><path fill="#c8604a" d="M-11 0 L0 -14 L11 0Z"/><g class="t-spin"><path fill="#fff6e0" d="M-2 -30h4v60h-4zM-30 -2h60v4h-60z"/></g></g>
+  <g fill="#4f9a5c"><circle cx="40" cy="112" r="16"/><circle cx="58" cy="104" r="11"/><rect x="38" y="122" width="4" height="16" fill="#8a6444"/><circle cx="296" cy="128" r="13"/></g>
+  <g class="t-sway" fill="#f0d070"><path d="M92 170l3-18 3 18zM104 172l3-20 3 20zM116 170l3-17 3 17zM196 172l3-19 3 19zM208 170l3-17 3 17z"/></g>
+  <path class="t-ribbon" d="M96 176 L146 152 L124 140 L172 116 L154 106 L190 88" fill="none" stroke="#ff8a5a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="t-pulse" x="185" y="82" width="10" height="10" rx="2" fill="#fff"/>
+</svg>`,
+  farewell: `
+<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="thumb">
+  <defs><linearGradient id="f-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a78"/><stop offset=".55" stop-color="#e0806a"/><stop offset="1" stop-color="#ffd0a0"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#f-sky)"/>
+  <circle class="t-rise" cx="118" cy="98" r="22" fill="#ffd890"/>
+  <path fill="#8a6078" d="M0 110 L50 76 L96 104 L150 70 L210 106 L262 80 L320 104 V180 H0Z"/>
+  <path fill="#b08a5a" d="M0 128 C80 112 160 132 240 120 C280 114 300 120 320 118 V180 H0Z"/>
+  <g transform="translate(236 74)"><path fill="#3e4c4c" d="M-40 22 Q-16 16 0 -10 Q16 16 40 22Z"/><g fill="#b04a3a"><rect x="-26" y="22" width="5" height="34"/><rect x="-3" y="22" width="5" height="34"/><rect x="21" y="22" width="5" height="34"/></g><rect x="-34" y="56" width="68" height="6" fill="#e0d0b8"/></g>
+  <g fill="#6a8a58"><path class="t-sway" d="M40 140 Q30 96 44 70 Q58 96 48 140Z"/><path class="t-sway2" d="M70 146 Q62 112 73 92 Q84 112 76 146Z"/></g>
+  <path class="t-ribbon" d="M96 176 L150 154 L128 142 L176 122 L158 114 L196 98" fill="none" stroke="#ffb050" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="t-pulse" x="191" y="92" width="10" height="10" rx="2" fill="#fff"/>
+</svg>`,
+  elise: `
+<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="thumb">
+  <defs><linearGradient id="l-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0b24"/><stop offset=".7" stop-color="#3a2c5c"/><stop offset="1" stop-color="#6a4c80"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#l-sky)"/>
+  <g fill="#fff"><circle class="t-tw" cx="44" cy="26" r="1.3"/><circle class="t-tw2" cx="120" cy="16" r="1"/><circle class="t-tw" cx="270" cy="30" r="1.3"/><circle class="t-tw2" cx="200" cy="40" r="1"/></g>
+  <path fill="#2a2440" d="M0 120 H320 V180 H0Z"/><g fill="#3a3258"><path d="M0 120h40l-10 20h-30zM80 120h40l-6 20h-40zM160 120h40v20h-40zM240 120h40l8 20h-40z"/></g>
+  <g fill="#e8e0f0"><rect x="30" y="50" width="10" height="72"/><rect x="26" y="46" width="18" height="6"/><rect x="282" y="50" width="10" height="72"/><rect x="278" y="46" width="18" height="6"/></g>
+  <circle class="t-tw" cx="35" cy="40" r="6" fill="#ffd890"/><circle class="t-tw2" cx="287" cy="40" r="6" fill="#ffd890"/>
+  <g transform="translate(232 96)"><rect x="-34" y="0" width="68" height="26" rx="3" fill="#7a3a34"/><rect x="-36" y="-3" width="72" height="5" fill="#c9a25e"/><g class="t-pulse"><rect x="-26" y="-16" width="52" height="12" rx="6" fill="#e8c070"/></g><path fill="#8a443c" d="M-36 -3 L-30 -34 H42 L36 -3Z" opacity=".9"/></g>
+  <g><rect x="60" y="140" width="60" height="16" fill="#fff"/><path stroke="#bbb" d="M72 140v16M84 140v16M96 140v16M108 140v16"/><path fill="#20182c" d="M68 140h7v9h-7zM80 140h7v9h-7zM104 140h7v9h-7z"/></g>
+  <path class="t-ribbon" d="M96 176 L146 152 L124 140 L172 116 L154 106 L190 88" fill="none" stroke="#ffc850" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="t-pulse" x="185" y="82" width="10" height="10" rx="2" fill="#fff"/>
+</svg>`,
 };

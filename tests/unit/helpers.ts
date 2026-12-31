@@ -20,7 +20,7 @@ export function miniChart(overrides: Partial<Chart> = {}): Chart {
     id: 'mini',
     name: { zh: '测试', en: 'Mini' },
     meta: { headRadius: 0.2, finishPadBeats: 2 },
-    audio: { files: ['t.m4a'], durationSec: 30, sampleRate: 44100, syncOnsetSec: 0.3 },
+    audio: { score: 'score.json', durationSec: 30, syncOnsetSec: 0.3 },
     meter: { beatsPerBar: 4, beatUnit: 4 },
     tempoMap: [{ beat: 0, bpm: 120 }],
     beatZeroSec: 2.3,

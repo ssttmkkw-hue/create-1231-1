@@ -1,7 +1,10 @@
 """Measure the rendered masters: loudness, true peak, band balance, clipping.
 
-Usage: python3 tools/music/analyze.py  (after the tracks are rendered to build/audio)
-Writes docs/music/measurements.json with real measured values.
+These are the full studio mixes of rounds 1-3, which are no longer shipped (the game now renders a
+light score in the browser; its meters are in meter.py). Kept for reference builds only.
+
+Usage: python3 tools/music/build_all.py --mix && python3 tools/music/analyze.py
+Writes build/mix/measurements.json.
 """
 import json
 import os
@@ -109,7 +112,7 @@ def analyze(path):
 
 
 def main():
-    dst = os.path.join(ROOT, 'docs', 'music', 'measurements.json')
+    dst = os.path.join(ROOT, 'build', 'mix', 'measurements.json')
     out = json.load(open(dst)) if os.path.exists(dst) else {}  # levels not rebuilt keep their figures
     for lvl in ('conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell'):
         path = os.path.join(ROOT, 'build', 'audio', f'{lvl}.wav')
@@ -119,8 +122,8 @@ def main():
             if os.path.exists(chart):
                 out[lvl].update(analyze_arc(path, chart))
             print(lvl, json.dumps(out[lvl]))
-    os.makedirs(os.path.join(ROOT, 'docs', 'music'), exist_ok=True)
-    with open(os.path.join(ROOT, 'docs', 'music', 'measurements.json'), 'w') as f:
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, 'w') as f:
         json.dump(out, f, indent=1)
 
 

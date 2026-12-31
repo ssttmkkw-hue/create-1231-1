@@ -56,19 +56,3 @@ export function calibrationOffset(deltasMs: number[]): { offsetMs: number; sprea
   const dev = sorted.map((d) => Math.abs(d - median)).sort((a, b) => a - b);
   return { offsetMs: Math.round(median), spreadMs: Math.round(dev[dev.length >> 1]), used: ok.length };
 }
-
-/** Sync-marker detector: first sample whose magnitude reaches `frac` of the early peak. */
-export function firstOnsetSec(channels: Float32Array[], sampleRate: number, limitSec = 1.5, frac = 0.25): number {
-  const n = Math.min(channels[0].length, Math.floor(limitSec * sampleRate));
-  let peak = 0;
-  const mag = (i: number) => {
-    let s = 0;
-    for (const c of channels) s += c[i];
-    return Math.abs(s / channels.length);
-  };
-  for (let i = 0; i < n; i++) peak = Math.max(peak, mag(i));
-  if (peak <= 1e-5) return -1;
-  const thr = peak * frac;
-  for (let i = 0; i < n; i++) if (mag(i) >= thr) return i / sampleRate;
-  return -1;
-}

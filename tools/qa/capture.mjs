@@ -16,7 +16,7 @@ const [which = 'all', timesArg = 'auto', view = 'portrait', outDir = 'build/shot
 const VIEW = { portrait: { width: 390, height: 844 }, desktop: { width: 1280, height: 800 }, landscape: { width: 844, height: 390 } }[view];
 const PORT = process.env.PORT || '4181';
 const BASE = `http://127.0.0.1:${PORT}/`;
-const ALL = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell'];
+const ALL = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise'];
 mkdirSync(join(ROOT, outDir), { recursive: true });
 
 const srv = spawn('npx', ['vite', 'preview', ...(process.env.DIST ? ['--outDir', process.env.DIST] : []), '--host', '127.0.0.1', '--port', PORT, '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });

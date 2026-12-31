@@ -20,7 +20,7 @@ const BASE = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
 const OUT = join(ROOT, 'docs', 'qa');
 const SHOTS = join(OUT, 'screens');
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const LEVELS = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell'];
+const LEVELS = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise'];
 const VIEWPORTS = {
   portrait: { width: 390, height: 844 },
   landscape: { width: 844, height: 390 },
@@ -194,14 +194,20 @@ const tests = {
       // the stall guard is off: on a busy CPU the rasteriser can exceed 250 ms per frame, and what is
       // checked here is the replay, not the guard
       const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0&nostall');
+      const fetched = [];
+      page.on('response', (r) => fetched.push(new URL(r.url()).pathname));
       const ready = await loadLevel(page, id);
       await shot(page, `${id}-ready-portrait`);
+      const levelFiles = fetched.filter((u) => u.includes('/levels/')).map((u) => u.split('/').slice(-2).join('/'));
+      check(`clear/${id}: the level loads from a chart and a score, with no audio file`, levelFiles.length === 2 && levelFiles.includes(`${id}/chart.json`) && levelFiles.includes(`${id}/score.json`) && !fetched.some((u) => /\.(m4a|mp3|ogg|wav)$/.test(u)), levelFiles.join(' '));
+      const notes0 = ready.music.turnsStarted;
+      let loudest = 0;
       const energy0 = ready.energy;
       await page.click('#begin');
       const drift = [];
       const frame = [];
       let s;
-      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70], starlight: [17, 42, 62], jasmine: [18, 45, 66], sleighbell: [18, 50, 70] }[id];
+      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70], starlight: [17, 42, 62], jasmine: [18, 45, 66], sleighbell: [18, 50, 70], ode: [18, 45, 70], farewell: [20, 50, 80], elise: [16, 40, 66] }[id];
       let nextShot = 0;
       for (;;) {
         s = await snap(page);
@@ -213,6 +219,7 @@ const tests = {
         if (s.state === 'playing') {
           if (s.driftMs !== null) drift.push(Math.abs(s.driftMs));
           if (s.stats) frame.push(s.stats.frameMs);
+          loudest = Math.max(loudest, s.music?.outputPeak ?? 0);
           if (nextShot < shotsAt.length && s.song >= shotsAt[nextShot]) await shot(page, `${id}-play-portrait-${nextShot++}`);
         }
         await sleep(250);
@@ -233,13 +240,17 @@ const tests = {
         loadMs: Math.round(end.metrics.lastLoadMs),
         stallPauses: end.metrics.stalls,
         audioClockDriftMs: { median: +(drift[Math.floor(drift.length / 2)] ?? 0).toFixed(2), max: +(drift[drift.length - 1] ?? 0).toFixed(2), samples: drift.length },
-        decodeOffsetMs: +end.decodeOffsetMs.toFixed(3),
+        load: Object.fromEntries(Object.entries(end.metrics.lastLoad).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v])),
+        music: { peakDb: +end.music.peakDb.toFixed(2), rmsDb: +end.music.rmsDb.toFixed(2), distinctTapNotes: end.music.notes, tuneNotesPlayed: end.music.turnsStarted - notes0, loudestOutputSample: +loudest.toFixed(3) },
         avgFrameMsSoftwareGpu: +(frame.reduce((a, b) => a + b, 0) / Math.max(1, frame.length)).toFixed(1),
         maxFrameMs: +end.metrics.maxFrameMs.toFixed(1),
         triangles: end.stats?.triangles,
         drawCalls: end.stats?.calls,
         jsHeapMB: end.memory ? +(end.memory / 1048576).toFixed(1) : null,
       };
+      check(`clear/${id}: every turn played its tune note`, end.music.turnsStarted - notes0 === end.turns && end.music.noteCursor === end.turns, `${end.music.turnsStarted - notes0} notes for ${end.turns} turns`);
+      check(`clear/${id}: sound reached the output and never clipped`, loudest > 0.02 && loudest < 1 && end.music.peakDb < -2, `loudest sample ${loudest.toFixed(3)}, rendered peak ${end.music.peakDb.toFixed(2)} dBFS`);
+      check(`clear/${id}: music was rendered off the main thread`, end.metrics.lastLoad.synthInWorker === true, `synth ${Math.round(end.metrics.lastLoad.synthMs)} ms`);
       check(`clear/${id}: transport stays within 20 ms of the audio clock`, (drift[drift.length - 1] ?? 0) < 20, `max ${report.measurements.clears[id].audioClockDriftMs.max} ms`);
       await context.close();
     }
@@ -263,6 +274,70 @@ const tests = {
         check(`layout/${name}/${id}: no console errors`, errors.length === 0, errors.slice(0, 2).join(' | '));
         await context.close();
       }
+    }
+  },
+
+  // ------------------------------------------------------------------ the tap plays the tune
+  async music() {
+    // 1. real key presses: each one starts exactly one tune note, and nothing plays without a tap
+    {
+      const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
+      const chart = await chartOf(page, 'ode');
+      const spb = 60 / chart.tempoMap[0].bpm;
+      const turnTimes = chart.turns.map((t) => chart.beatZeroSec + t.beat * spb);
+      const ready = await loadLevel(page, 'ode');
+      check('music: default is "my taps play the tune"', ready.music.mode === 'tap' && ready.music.melodyInTrack === false, JSON.stringify({ mode: ready.music.mode, inTrack: ready.music.melodyInTrack }));
+      const n0 = ready.music.turnsStarted;
+      await page.click('#begin');
+      await waitState(page, ['countdown', 'playing']);
+      await waitSong(page, turnTimes[0] - 0.6);
+      const before = await snap(page);
+      check('music: no tune note sounds before the first tap', before.music.turnsStarted === n0, `${before.music.turnsStarted - n0} notes`);
+      for (let i = 0; i < 5; i++) await pressAt(page, turnTimes[i]);
+      await sleep(200);
+      const mid = await snap(page);
+      check('music: five taps play five tune notes, in order', mid.turns === 5 && mid.music.turnsStarted - n0 === 5 && mid.music.noteCursor === 5, `turns=${mid.turns} notes=${mid.music.turnsStarted - n0} cursor=${mid.music.noteCursor}`);
+      check('music: sound is leaving the output', mid.music.outputPeak > 0.005, `peak sample ${mid.music.outputPeak.toFixed(4)}`);
+      // stop tapping: the run fails at the 6th corner and no further note plays by itself
+      await waitState(page, ['failed'], 20000);
+      const failed = await snap(page);
+      check('music: a missed turn stays silent (no note without a tap)', failed.music.turnsStarted - n0 === 5, `${failed.music.turnsStarted - n0} notes`);
+      // retry: the tune starts again from its first note
+      await page.click('#retry');
+      await waitState(page, ['countdown', 'playing']);
+      await pressAt(page, turnTimes[0]);
+      await sleep(150);
+      const again = await snap(page);
+      check('music: after a retry the first tap plays the first note again', again.music.noteCursor === 1 && again.music.turnsStarted - n0 === 6, `cursor=${again.music.noteCursor}`);
+      check('music: no console errors (tap mode)', errors.length === 0, errors.slice(0, 2).join(' | '));
+      await context.close();
+    }
+    // 2. the other setting: the tune is part of the track and taps add nothing
+    {
+      const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&auto=1&q=low&overlay=0&nostall');
+      await page.evaluate(() => {
+        window.__atlas.save.settings.melody = 'track';
+      });
+      const ready = await loadLevel(page, 'elise');
+      const n0 = ready.music.turnsStarted;
+      await page.click('#begin');
+      const s = await waitSong(page, 12);
+      check('music: with "tune in the track" the taps start no notes and the tune rides the transport', s.state === 'playing' && s.music.melodyInTrack === true && s.music.turnsStarted === n0 && s.turns >= 6, `inTrack=${s.music.melodyInTrack} notes=${s.music.turnsStarted - n0} turns=${s.turns}`);
+      check('music: no console errors (track mode)', errors.length === 0, errors.slice(0, 2).join(' | '));
+      await context.close();
+    }
+    // 3. second visit: the rendered music is kept, so going back to a level does not render again
+    {
+      const { page, context } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
+      await loadLevel(page, 'farewell');
+      const first = (await snap(page)).metrics.lastLoad;
+      await page.evaluate(() => window.__atlas.exitToTitle());
+      await page.waitForSelector('[data-play=farewell]');
+      await loadLevel(page, 'farewell');
+      const second = (await snap(page)).metrics.lastLoad;
+      report.measurements.musicCache = { firstLoadMusicMs: Math.round(first.musicMs), secondLoadMusicMs: Math.round(second.musicMs), synthMs: Math.round(first.synthMs), scoreBytes: first.scoreBytes };
+      check('music: a level visited again reuses its rendered music', first.musicCached === false && second.musicCached === true && second.musicMs < first.musicMs, `first ${Math.round(first.musicMs)} ms, again ${Math.round(second.musicMs)} ms`);
+      await context.close();
     }
   },
 
@@ -481,7 +556,7 @@ const tests = {
     const http = await import('node:http');
     const fs = await import('node:fs');
     const PREFIX = '/create-1231-1/';
-    const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', m4a: 'audio/mp4', mp3: 'audio/mpeg', svg: 'image/svg+xml' };
+    const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' };
     const dist = join(ROOT, 'dist');
     const outside = [];
     const srv = http.createServer((req, res) => {
@@ -560,7 +635,7 @@ const tests = {
     check('endurance: every retry under one second', Math.max(...retryTimes) < 1000, `max ${Math.max(...retryTimes)} ms`);
     // level switches dispose the previous world
     const counts = [];
-    const round = ['estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'conservatory'];
+    const round = ['estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise', 'conservatory'];
     for (const id of [...round, ...round, ...round]) {
       await page.evaluate(() => window.__atlas.exitToTitle());
       await page.waitForSelector(`[data-play=${id}]`);

@@ -7,8 +7,8 @@ ahead of the ribbon; the journey ends at an observatory whose dome opens on the 
 | | |
 |---|---|
 | Key / tempo / meter | D minor · 132 BPM · 4/4 |
-| Length | 48 bars (+1 bar count-in), 83.6 s of play, 94.9 s audio file |
-| Instruments | cello-like lead, synth arpeggios, analog bass, string ensemble, bells, pad, electronic kit |
+| Length | 48 bars (+1 bar count-in), 83.6 s of play, 94.9 s of music |
+| Instruments | round 4 light score: glass harp plays the tune (one note per tap), over soft bass, pad. No percussion, no noise sources. Rendered in the browser from `score.json` |
 | Turns / crystals | 114 / 36 |
 | Speed | 7.26 units/s (3.3 units per beat) |
 | Timing window | ±120 ms → ±108 → ±96 → ±92 ms in the final ascent |

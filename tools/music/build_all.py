@@ -1,38 +1,31 @@
-"""Render every track and chart from source, then write the measurement report.
+"""Build every chart and light score from source.
 
-Usage: python3 tools/music/build_all.py [level ...]   (needs numpy, scipy, pyloudnorm and ffmpeg)
+Usage: python3 tools/music/build_all.py [--mix] [level ...]
+
+Default: writes public/levels/<id>/chart.json and score.json (fast; needs numpy and scipy only for
+imports). The game renders the music from score.json in the browser.
+
+--mix: additionally renders the earlier full studio mix of each level into build/mix/<id>/ for
+reference (needs pyloudnorm and ffmpeg, takes minutes). Those files are not shipped.
 """
+import importlib
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-import conservatory
-import estuary
-import archive
-import starlight
-import jasmine
-import sleighbell
-import analyze
+import score
+
+LEVELS = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise']
 
 if __name__ == '__main__':
-    import hashlib
-    import json
-
-    root = os.path.join(os.path.dirname(__file__), '..', '..')
-    stats_path = os.path.join(root, 'docs', 'music', 'render-stats.json')
-    only = sys.argv[1:]
-    # building a subset keeps the figures of the levels that were not rebuilt
-    render = json.load(open(stats_path, encoding='utf8')) if only else {}
-    for mod in (conservatory, estuary, archive, starlight, jasmine, sleighbell):
-        if only and mod.__name__ not in only:
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    mix = '--mix' in sys.argv
+    for lid in LEVELS:
+        if args and lid not in args:
             continue
-        stats = dict(mod.main())
-        lid = mod.__name__
-        # hashes make it easy to confirm that a rebuild reproduces the shipped files
-        for ext in ('m4a', 'mp3'):
-            with open(os.path.join(root, 'public', 'levels', lid, f'track.{ext}'), 'rb') as f:
-                stats[f'{ext}Sha256'] = hashlib.sha256(f.read()).hexdigest()
-        render[lid] = stats
-    with open(os.path.join(root, 'docs', 'music', 'render-stats.json'), 'w', encoding='utf8') as f:
-        json.dump(render, f, indent=1)
-    analyze.main()
+        mod = importlib.import_module(lid)
+        score.set_dry(True)
+        mod.main()
+        if mix and hasattr(mod, 'build') and getattr(mod, 'HAS_MIX', True):
+            score.set_dry(False)
+            mod.main()

@@ -12,7 +12,11 @@ A voice is written as a compact string:
   '|'     = bar line (checked against the meter)
 
 The chart is derived from the score, never the other way round: every turn
-timestamp is the onset of a note that is really played in the mix.
+timestamp is the onset of a note of the tune.
+
+Two outputs exist. The shipped one is the *light* score (see light.py): the notes themselves, which
+the game renders in the browser. The earlier full studio mix can still be rendered for reference
+with `build_all.py --mix`; it goes to build/mix and is not shipped.
 """
 from __future__ import annotations
 
@@ -27,6 +31,15 @@ from scipy.io import wavfile
 
 import synth
 from synth import SR, Mix, note_to_midi, midi_to_name, hz
+
+
+# True: only collect notes and turns (fast, no audio). False: also synthesise the studio mix.
+DRY = True
+
+
+def set_dry(flag: bool):
+    global DRY
+    DRY = flag
 
 
 @dataclass
@@ -120,7 +133,7 @@ class Song:
         self.spb = 60.0 / self.bpm
         self.beat_zero = self.lead_silence + self.countin_beats * self.spb
         self.duration = self.beat_zero + self.total_beats * self.spb + self.tail_sec
-        self.mix = Mix(self.duration)
+        self.mix = None if DRY else Mix(self.duration)
         self._rng = np.random.default_rng(zlib.crc32(self.id.encode()) % 10000 + 11)  # stable across runs
 
     def t(self, beat: float) -> float:
@@ -144,6 +157,8 @@ class Song:
                 prev = self.turns.get(key)
                 if prev is None or top > prev['midi']:
                     self.turns[key] = {'beat': nt.beat, 'midi': top, 'voice': name}
+            if DRY:
+                continue
             dur_sec = nt.dur * self.spb * (1.0 if nt.legato else gate)
             for j, p in enumerate(sorted(nt.pitches)):
                 off = 0.0 if nt.turn else float(self._rng.normal(0, humanize))
@@ -154,6 +169,8 @@ class Song:
                 self.mix.add(x, self.t(nt.beat) + off, gain, pn, rev, dly, stem or name, bed=name in BED)
 
     def hit(self, fn_or_buf, beats, gain=1.0, pan=0.0, rev=0.1, dly=0.0, jitter=0.0, **kw):
+        if DRY:
+            return
         for b in beats:
             x = fn_or_buf(**kw) if callable(fn_or_buf) else fn_or_buf
             g = gain * (1 + float(self._rng.normal(0, 0.05)))
@@ -161,6 +178,8 @@ class Song:
 
     def cues(self, fn, gain=0.5, pan=0.0, rev=0.25, transpose=12, lo=72, hi=96):
         """One consistent, pitched accent on every turn onset (stem 'cue')."""
+        if DRY:
+            return
         for key in sorted(self.turns):
             tn = self.turns[key]
             m = tn['midi'] + transpose
@@ -207,6 +226,8 @@ def cue_alignment(song: Song):
 
 def balance_report(song: Song):
     rows = []
+    if song.mix is None:
+        return rows
     for name, buf in sorted(song.mix.stems.items()):
         active = np.abs(buf) > 1e-4
         if active.sum() < 100:
@@ -224,7 +245,12 @@ def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay
 
     air/mud/low are gentle bus EQ moves, width scales the side signal, and `rides` is a list of
     (beat, dB) points: a slow fader ride that gives the song its dynamic arc.
+
+    In the default (dry) mode nothing is synthesised: the function only reports the timeline.
     """
+    if DRY:
+        return [], {'durationSec': round(song.duration, 3), 'syncOnsetSec': round(song.lead_silence, 5)}
+    out_dir = os.path.join(build_dir, '..', 'mix', song.id)
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(build_dir, exist_ok=True)
     m = song.mix
@@ -291,7 +317,15 @@ def auto_pickups(song: "Song", finish_beat: float, count: int, avoid=(), min_len
 
 
 def write_chart(song: Song, files, stats, out_dir, *, units_per_beat, tolerance, phrases, pickups, cues,
-                finish_beat, start_beat=0.0, initial_axis='x', obstacles=(), names=None, meta=None, widen=()):
+                finish_beat, start_beat=0.0, initial_axis='x', obstacles=(), names=None, meta=None, widen=(),
+                light=None, beat_unit=4):
+    """Writes chart.json and, next to it, the light score the game plays (score.json)."""
+    if not DRY:
+        return None  # studio-mix runs are for listening and metering only
+    import light as light_mod
+    os.makedirs(out_dir, exist_ok=True)
+    info = light_mod.export(song, out_dir, light or {})
+    meta = {**(meta or {}), 'instruments': info['instruments']}
     turns = [{'beat': round(t['beat'], 6), 'note': midi_to_name(t['midi']), 'voice': t['voice']}
              for t in song.turn_list()]
     chart = {
@@ -301,14 +335,11 @@ def write_chart(song: Song, files, stats, out_dir, *, units_per_beat, tolerance,
         'name': names or {},
         'meta': meta or {},
         'audio': {
-            'files': files,
+            'score': 'score.json',
             'durationSec': stats['durationSec'],
-            'sampleRate': SR,
             'syncOnsetSec': stats['syncOnsetSec'],
-            'lufs': round(stats['lufs'], 2),
-            'truePeakDb': round(stats['truePeakDb'], 2),
         },
-        'meter': {'beatsPerBar': song.beats_per_bar, 'beatUnit': 4},
+        'meter': {'beatsPerBar': song.beats_per_bar, 'beatUnit': beat_unit},
         'tempoMap': [{'beat': 0, 'bpm': song.bpm}],
         'beatZeroSec': round(song.beat_zero, 6),
         'countInBeats': song.countin_beats,

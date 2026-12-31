@@ -1,8 +1,11 @@
 # Progress, decisions and limitations
 
-Status: all four milestones of `docs/development-prompt.md` are implemented, and a second iteration
-round (play-test substitutes → fixes → polish) is on the branch `claude/resonant-atlas`. Three
-worlds are playable end to end. What was and was not verified is in
+Status: all four milestones of `docs/development-prompt.md` are implemented; four iteration rounds
+followed. Nine worlds are playable end to end. Round 4 (the latest, described at the end of this
+file in Chinese) replaced the downloaded studio mixes with a light music engine in which the
+player's taps play the tune, cut the per-level download from about 1.5 MB to about 14 kB, and
+added three levels. Sections above round 4 describe the game as it was when they were written;
+where they mention audio files, mixes, AAC/MP3 or a decode offset, round 4 supersedes them. What was and was not verified is in
 [`qa-report.md`](qa-report.md); the open limitations are listed at the bottom of this file.
 
 ## Milestones
@@ -141,8 +144,8 @@ Tried and dropped: a painted horizon wrapped around the camera. The flattest sho
   the game feels; whether the curve, the pull and the feedback feel right needs human players.
 - **Motion was judged from stills.** Camera moves, water and ripples were reviewed as frames from a
   7–10 fps software rasteriser, never watched at speed.
-- Three worlds only; no cloud saves, accounts or level editor (by design: no backend).
-- The main JavaScript bundle is about 670 kB (180 kB gzipped), almost all of it three.js.
+- No cloud saves, accounts or level editor (by design: no backend).
+- The main JavaScript bundle is about 710 kB (190 kB gzipped), almost all of it three.js; on a 200 kbit/s link the menu takes about 8 s to appear.
 
 ## 第 3 轮记录（中文）
 
@@ -156,3 +159,57 @@ Tried and dropped: a painted horizon wrapped around the camera. The flattest sho
 - 测试：单元 145/145；浏览器（标题、六关自动通关、横屏和桌面布局）81/85。没过的 4 项都是“音频时钟偏差 < 20 ms”，
   当时机器负载约 27（同机还有别的任务）；六关都通关且满分。茉莉那一关记录到一次 89.7 秒的时钟跳变，后面单独复测。
 - 遗留：没有人听过这三首编曲；旋律凭通行版本记写，没有对照原始刊本。
+
+## 第 4 轮记录（中文）：按真人试玩反馈重做音乐
+
+这一轮的起点是一位玩家在手机上试玩两关之后的反馈（原话的要点）：
+
+1. 场景感觉对；
+2. 音乐有割裂感、偏重，有点杂音，不像八音盒那样清脆；
+3. 点击时的声音很违和——不如换成轻的音乐、点一下出一个音；
+4. 加载慢，一关要一两分钟；
+5. 先做成可玩版；地图重复度高、没有迷惑点，可以以后再改；
+6. 再设计三关，主要是换音乐，场景可以先不那么精致。
+
+### 4.1 诊断（都有文件可查）
+
+- **“重、有杂音”**：旧编曲每首叠了 7–10 个声部，还有用噪声做的打击乐（沙锤、刷子、风铃）和高频提升。
+  用同一把“噪声尺”（2–10 kHz 频谱平坦度）量，旧混音是 0.007–0.022（`docs/music/round3-mix-meters.json`），新音乐是 0–0.0002（`docs/music/light-measurements.json`）。
+- **“点击的声音违和”**：查代码发现点击其实**没有任何音符**，唯一与操作有关的声音是吃晶体时按固定音阶往上走的提示音，和旋律无关。
+- **“加载一两分钟”**：线上每关要下载一个约 1.5 MB 的音频文件。限速 200 kbit/s 实测旧版进关 65 秒左右，与反馈吻合（`docs/qa/load-time.json`）。
+
+### 4.2 改了什么
+
+- **轻音乐引擎**（`src/audio/synth.ts`、`synth.worker.ts`、`music.ts`）：音乐不再是音频文件，而是每关一份约 10 kB 的乐谱 `score.json`，
+  进关时在后台线程里现场合成（纯 TypeScript，本容器里约 1 秒，32 kHz）。每个音由几条指数衰减的正弦分音组成
+  （八音盒、钢片琴、钟琴、拇指琴、马林巴、玻璃琴、筝、竖琴、毡琴、软低音），外加一个很小的混响；
+  没有鼓、没有噪声音源、没有压缩和限幅，响度按整曲归一、峰值留 2.5 dB 余量。
+- **点一下弹一个音**：转角上的旋律音不在伴奏里，而是每个音高预先渲染一个单音，由玩家的点击触发——点了才响，不点不响，
+  点早点晚音就早响晚响；吃晶体是“刚弹的那个音高八度的回声”，通关是主和弦的琶音，所以所有声音都在调内、同一种音色。
+  设置里可改成“旋律随伴奏自动播放”（给蓝牙耳机等输出延迟大的设备）。
+- **旋律与伴奏的比例**：把“旋律比伴奏高 7–9 dB”定为目标并逐关调到位（先前量错过一次：只拿点击的音去比整条伴奏，
+  结果把伴奏压得过低；后来改为把旋律和伴奏分别渲染再比）。
+- **原有六关**全部换成轻量配器（路线、转角、判定窗口不变），旧的音频文件从仓库里删掉；`public/levels` 从 19 MB 降到 0.25 MB。
+- **三首新曲、三个简单场景**：《欢乐颂》（钢片琴，田野与风车）、《送别》（拇指琴，古道与长亭）、《致爱丽丝》（八音盒，烛光回廊与琴键）。
+  场景共用一个参数化的简单场景 `src/worlds/simple.ts`（路、地面、两种会随旋律“长出来”的景物、路灯、终点地标），按反馈有意不做精致。
+- **加载**：谱面、乐谱（含合成）、场景代码三路并行；玩过的最近两关的音乐留在内存里，回去不用再合成。
+
+### 4.3 实测
+
+- 加载（Chromium，DevTools 限速，冷缓存；`node tools/qa/loadtime.cjs`）：数字见 `docs/qa-report.md` 的 “Load time”。
+  200 kbit/s 下进关由约 65 秒降到约 5 秒，单关下载量由 1470 kB 降到 14 kB；不限速时两版相当（都卡在本容器的软件渲染上）。
+- 单元测试、浏览器端到端测试的通过数见 `docs/qa-report.md` 开头（由报告脚本从结果文件生成，这里不手抄）。
+  新增的检查包括：每关只取 `chart.json` 和 `score.json`、没有音频请求；自动演奏时每个转角都弹出了自己的音；
+  真实按键 5 次恰好弹出 5 个音、漏点时不出声、重试后从第一个音开始；“旋律随伴奏”模式下点击不再触发音符；输出端确实有声音且不削波。
+- 镜头测试抓到一个真问题：《送别》的长音和《致爱丽丝》的滑行会把小方块带到竖屏边缘，两关已缩短每拍的步距直到测试通过。
+
+### 4.4 没有验证、需要你来判断的
+
+- **没有人听过新的音乐。** 这轮改的核心就是声音，但我这边只有仪表和代码路径的证据：音高、对拍、响度、无噪声、无削波是量过的，
+  “清不清脆、好不好听、点击的音是否不再违和”量不出来，要靠你的耳朵。
+- **点击到出声的延迟**取决于设备的音频输出（部分安卓机、蓝牙耳机会明显滞后），这里没法测。
+- **手机上的合成耗时**没有测；它在后台线程里跑，不会卡住界面，但加载条会多等一会儿。
+- 六首公有领域旋律是凭通行版本记写的，没有逐音对照刊本。
+- 第 7–9 关没有真人试玩，也没有重跑“模型玩家”。
+- 你提到的“地图重复度高、没有迷惑点”这轮按你的意思没有动。
+

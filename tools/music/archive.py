@@ -224,6 +224,19 @@ CUES = [
     {'beat': 184, 'type': 'finale', 'value': 1},
 ]
 
+LIGHT = {
+    'lead': {'timbre': 'glass', 'gain': 1.0, 'pan': 0.0, 'send': 0.3, 'range': (66, 90)},
+    'keep': {
+        'analog_bass': {'timbre': 'bass', 'gain': 0.24, 'send': 0.08, 'transpose': 12},
+        'pad': {'timbre': 'pad', 'gain': 0.07, 'send': 0.3},
+    },
+    'backing': 1.95,
+    'reverb': {'wet': 0.24, 'room': 0.86, 'damp': 0.4},
+    'countin': ['D6', 'D6', 'D6', 'A6'],
+    'chord': ['D5', 'F5', 'A5', 'D6'],
+}
+
+
 def main():
     song = build()
     ir = S.reverb_ir(rt60=3.0, predelay=0.025, damping=0.5, seed=9)
@@ -233,7 +246,7 @@ def main():
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=7.0, air_hz=4500, mud_db=-3.0, mud_hz=400,
                           width=1.2, rides=rides, presence_db=1.5)
     write_chart(
-        song, files, stats, OUT,
+        song, files, stats, OUT, light=LIGHT,
         units_per_beat=3.3,
         tolerance=[(0, 120), (48, 108), (80, 120), (112, 105), (128, 96), (160, 92), (176, 115)],
         phrases=PHRASES, pickups=auto_pickups(song, 184, 36), cues=CUES, finish_beat=184,

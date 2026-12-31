@@ -134,7 +134,7 @@ export class Ui implements UiHooks {
       ),
       el('div', { class: 'meta-row' }, energy, el('span', {}, this.t('atlasProgress', { n: cleared, t: LEVELS.length })), el('span', {}, `🎧 ${this.t('headphones')}`)),
       cards,
-      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.3')),
+      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.4')),
     );
     this.setScreen(screen);
   }
@@ -575,6 +575,8 @@ export class Ui implements UiHooks {
       toggle('reducedMotion', () => s.reducedMotion, (v) => (s.reducedMotion = v)),
       toggle('routePreview', () => s.routePreview, (v) => (s.routePreview = v)),
       toggle('showJudge', () => s.showJudge, (v) => (s.showJudge = v)),
+      choice('melody', [['tap', 'melodyTap'], ['track', 'melodyTrack']], () => s.melody, (v) => (s.melody = v)),
+      el('p', { class: 'fine' }, this.t('melodyNote')),
       toggle('freePlay', () => s.freePlay, (v) => (s.freePlay = v)),
       el('div', { class: 'set-title' }, this.t('calibration')),
       el('div', { class: 'stack', style: 'margin-top:8px' }, this.button(this.t('calibrate'), () => this.showCalibration(() => this.showSettings(onClose)))),
@@ -592,7 +594,7 @@ export class Ui implements UiHooks {
   }
 
   private maybeT(k: string): string {
-    return ['off', 'low', 'high', 'medium', 'auto'].includes(k) ? this.t(k as StrKey) : k;
+    return ['off', 'low', 'high', 'medium', 'auto', 'melodyTap', 'melodyTrack'].includes(k) ? this.t(k as StrKey) : k;
   }
 
   // ------------------------------------------------------------ calibration

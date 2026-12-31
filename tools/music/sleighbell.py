@@ -178,13 +178,26 @@ CUES = [
 ]
 
 
+LIGHT = {
+    'lead': {'timbre': 'glock', 'gain': 1.0, 'pan': 0.0, 'send': 0.26, 'range': (74, 93)},
+    'keep': {
+        'pizz_bass': {'timbre': 'bass', 'gain': 0.3, 'send': 0.1, 'transpose': 12},
+        'pizz_chords': {'timbre': 'harp', 'gain': 0.2, 'pan': 0.2, 'send': 0.2},
+    },
+    'backing': 1.75,
+    'reverb': {'wet': 0.2, 'room': 0.78, 'damp': 0.35},
+    'countin': ['G5', 'G5', 'G5', 'D6'],
+    'chord': ['G5', 'B5', 'D6', 'G6'],
+}
+
+
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.0, predelay=0.018, damping=0.5, seed=21)
     rides = [(-4, 1.0), (16, 1.4), (46, 1.4), (48, 0.6), (80, 0.8), (111, 0.8), (113, -0.5), (124, -0.5), (128, 1.0), (160, 1.2), (166, 0.0)]
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=3.0, air_hz=6500, low_db=3.0, low_hz=140, presence_db=0.8, width=1.2, rides=rides)
     write_chart(
-        song, files, stats, OUT,
+        song, files, stats, OUT, light=LIGHT,
         units_per_beat=3.4,
         tolerance=[(0, 145), (48, 132), (112, 140), (128, 122), (160, 140)],
         phrases=PHRASES, pickups=auto_pickups(song, 164, 32), cues=CUES, finish_beat=164,

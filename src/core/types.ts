@@ -55,13 +55,11 @@ export interface ChartV1 {
     [k: string]: unknown;
   };
   audio: {
-    files: string[];
+    /** The light score next to the chart; the game renders the music from it. */
+    score: string;
     durationSec: number;
-    sampleRate: number;
-    /** Time of the first count-in tick in the source master (sync marker). */
+    /** Time of the first count-in tick. */
     syncOnsetSec: number;
-    lufs?: number;
-    truePeakDb?: number;
   };
   meter: { beatsPerBar: number; beatUnit: number };
   tempoMap: { beat: number; bpm: number }[];

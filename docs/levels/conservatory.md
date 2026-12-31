@@ -6,8 +6,8 @@ mirror pool, opens the glass roof of the nave and reaches the golden seed in its
 | | |
 |---|---|
 | Key / tempo / meter | D major · 96 BPM · 4/4 |
-| Length | 30 bars (+1 bar count-in), 72.5 s of play, 82.8 s audio file |
-| Instruments | felt piano (lead + left hand), celesta, string ensemble, brushed percussion, pizzicato bass |
+| Length | 30 bars (+1 bar count-in), 72.5 s of play, 82.8 s of music |
+| Instruments | round 4 light score: celesta plays the tune (one note per tap), over felt piano, soft bass, music box. No percussion, no noise sources. Rendered in the browser from `score.json` |
 | Turns / crystals | 65 / 22 |
 | Speed | 6.0 units/s (3.75 units per beat) |
 | Timing window | ±160 ms → ±150 ms → ±140 ms in the climax (round 2: widened from 150/140/125) |

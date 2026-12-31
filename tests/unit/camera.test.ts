@@ -114,9 +114,14 @@ describe('camera shots', () => {
 
   it('every shipped world keeps its shots within a readable range', async () => {
     // The shot tables live in the world modules, which need a DOM; read them from source instead.
-    const { readFileSync } = await import('node:fs');
+    const { readFileSync, existsSync } = await import('node:fs');
+    let own = 0;
     for (const lv of shippedLevels()) {
-      const src = readFileSync(new URL(`../../src/worlds/${lv}.ts`, import.meta.url), 'utf8');
+      const file = new URL(`../../src/worlds/${lv}.ts`, import.meta.url);
+      // worlds 7–9 share src/worlds/simple.ts and keep the default framing: no shot table to check
+      if (!existsSync(file)) continue;
+      own++;
+      const src = readFileSync(file, 'utf8');
       const block = src.slice(src.indexOf('camera: ['), src.indexOf('],', src.indexOf('camera: [')));
       const keys = [...block.matchAll(/\{ beat: (-?[\d.]+), pitch: (-?[\d.]+), dist: ([\d.]+), yaw: (-?[\d.]+) \}/g)].map((m) => m.slice(1).map(Number));
       expect(keys.length, lv).toBeGreaterThanOrEqual(6);
@@ -133,13 +138,15 @@ describe('camera shots', () => {
       // beats ascend
       expect(keys.map((k) => k[0])).toEqual([...keys.map((k) => k[0])].sort((x, y) => x - y));
     }
+    expect(own).toBeGreaterThanOrEqual(6);
   });
 
   it('keeps the head and the next two corners in the picture for the whole of every level', async () => {
-    const { readFileSync } = await import('node:fs');
+    const { readFileSync, existsSync } = await import('node:fs');
     const v = new Vector3();
     for (const lv of shippedLevels()) {
-      const src = readFileSync(new URL(`../../src/worlds/${lv}.ts`, import.meta.url), 'utf8');
+      const file = new URL(`../../src/worlds/${lv}.ts`, import.meta.url);
+      const src = existsSync(file) ? readFileSync(file, 'utf8') : '';
       const block = src.slice(src.indexOf('camera: ['), src.indexOf('],', src.indexOf('camera: [')));
       const keys = [...block.matchAll(/\{ beat: (-?[\d.]+), pitch: (-?[\d.]+), dist: ([\d.]+), yaw: (-?[\d.]+) \}/g)].map(([, beat, pitch, dist, yaw]) => ({ beat: +beat, pitch: +pitch, dist: +dist, yaw: +yaw }));
       const route = buildRoute(loadChart(lv));
@@ -147,7 +154,7 @@ describe('camera shots', () => {
       for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
         const rig = new CameraRig(profile);
         rig.setAspect(w, h);
-        rig.setShots(keys, (b) => route.tempo.beatToSec(b));
+        if (keys.length) rig.setShots(keys, (b) => route.tempo.beatToSec(b));
         const worst = { headX: 0, headLow: 1, headHigh: -1, cornerX: 0, cornerLow: 1 };
         for (let t = route.startTime; t <= route.finishTime; t += 1 / 30) {
           rig.update(1 / 30, profile.uAtTime(t), 'play', false, t);

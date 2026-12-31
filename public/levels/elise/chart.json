@@ -1,0 +1,722 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "elise",
+ "name": {
+  "zh": "琴键回廊",
+  "en": "Gallery of Keys"
+ },
+ "meta": {
+  "key": "A minor",
+  "melody": "Für Elise, Bagatelle No. 25 (Ludwig van Beethoven, c. 1810), public domain",
+  "composer": "L. van Beethoven; set for music box and harp by the Resonant Atlas project",
+  "difficulty": 3,
+  "headRadius": 0.2,
+  "finishPadBeats": 3,
+  "instruments": [
+   "music box",
+   "harp"
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "durationSec": 83.3,
+  "syncOnsetSec": 0.3
+ },
+ "meter": {
+  "beatsPerBar": 3,
+  "beatUnit": 8
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 120
+  }
+ ],
+ "beatZeroSec": 3.3,
+ "countInBeats": 6,
+ "startBeat": 0.0,
+ "finishBeat": 141,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 5.8
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 6,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 7.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 8.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 9.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 15.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 17.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 18.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 19.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 21.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 26.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 27.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 30,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 31.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 32.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 33.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 39.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 41.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 42.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 43.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 45.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 48.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 50.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 51.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 53.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 54,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 57.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 59.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 62.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 63.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 65.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 67.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 69.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 71.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 72,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 73.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 74.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 75.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 76.5,
+   "note": "C4",
+   "voice": "lead"
+  },
+  {
+   "beat": 78.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 79.5,
+   "note": "E4",
+   "voice": "lead"
+  },
+  {
+   "beat": 81.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 83.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 84.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 85.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 86.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 87.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 88.5,
+   "note": "C4",
+   "voice": "lead"
+  },
+  {
+   "beat": 90.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 92.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 93.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 95.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 96,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 98.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 99.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 101.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 102.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 104.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 105.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 107.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 109.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 111.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 113.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 114,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 115.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 116.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 117.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 118.5,
+   "note": "C4",
+   "voice": "lead"
+  },
+  {
+   "beat": 120.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 121.5,
+   "note": "E4",
+   "voice": "lead"
+  },
+  {
+   "beat": 123.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 125.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 126.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 127.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 128.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 129.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 130.5,
+   "note": "C4",
+   "voice": "lead"
+  },
+  {
+   "beat": 132.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 134.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 135.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 139.0,
+   "note": "E5",
+   "voice": "lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 140
+  },
+  {
+   "beat": 54,
+   "ms": 132
+  },
+  {
+   "beat": 72,
+   "ms": 136
+  },
+  {
+   "beat": 96,
+   "ms": 126
+  },
+  {
+   "beat": 114,
+   "ms": 130
+  },
+  {
+   "beat": 138,
+   "ms": 145
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "掀开琴盖",
+    "en": "Lifting the lid"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 6,
+   "id": "A1",
+   "name": {
+    "zh": "致爱丽丝",
+    "en": "For Elise"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 30,
+   "id": "A2",
+   "name": {
+    "zh": "再弹一遍",
+    "en": "Once more"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 54,
+   "id": "B1",
+   "name": {
+    "zh": "明亮的中段",
+    "en": "The bright middle"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 72,
+   "id": "A3",
+   "name": {
+    "zh": "烛光里",
+    "en": "By candlelight"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 96,
+   "id": "B2",
+   "name": {
+    "zh": "转个圈",
+    "en": "A turn about the room"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 114,
+   "id": "A4",
+   "name": {
+    "zh": "最后一遍",
+    "en": "One last time"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 138,
+   "id": "CODA",
+   "name": {
+    "zh": "合上琴盖",
+    "en": "Closing the lid"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 3.0
+  },
+  {
+   "beat": 8.5
+  },
+  {
+   "beat": 17.5
+  },
+  {
+   "beat": 20.5
+  },
+  {
+   "beat": 28.5
+  },
+  {
+   "beat": 32.5
+  },
+  {
+   "beat": 41.5
+  },
+  {
+   "beat": 44.5
+  },
+  {
+   "beat": 52.0
+  },
+  {
+   "beat": 56.5
+  },
+  {
+   "beat": 62.5
+  },
+  {
+   "beat": 68.0
+  },
+  {
+   "beat": 73.5
+  },
+  {
+   "beat": 77.25
+  },
+  {
+   "beat": 83.5
+  },
+  {
+   "beat": 86.5
+  },
+  {
+   "beat": 92.5
+  },
+  {
+   "beat": 97.0
+  },
+  {
+   "beat": 103.0
+  },
+  {
+   "beat": 108.0
+  },
+  {
+   "beat": 114.5
+  },
+  {
+   "beat": 117.75
+  },
+  {
+   "beat": 124.0
+  },
+  {
+   "beat": 127.5
+  },
+  {
+   "beat": 133.0
+  },
+  {
+   "beat": 140.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -6,
+   "type": "light",
+   "value": 0.0
+  },
+  {
+   "beat": 0,
+   "type": "lamps",
+   "zone": 0
+  },
+  {
+   "beat": 30,
+   "type": "light",
+   "value": 0.3
+  },
+  {
+   "beat": 54,
+   "type": "lamps",
+   "zone": 1
+  },
+  {
+   "beat": 54,
+   "type": "light",
+   "value": 0.8
+  },
+  {
+   "beat": 72,
+   "type": "light",
+   "value": 0.4
+  },
+  {
+   "beat": 96,
+   "type": "lamps",
+   "zone": 2
+  },
+  {
+   "beat": 96,
+   "type": "light",
+   "value": 0.9
+  },
+  {
+   "beat": 114,
+   "type": "lamps",
+   "zone": 3
+  },
+  {
+   "beat": 114,
+   "type": "light",
+   "value": 0.6
+  },
+  {
+   "beat": 138,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}

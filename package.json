@@ -1,9 +1,9 @@
 {
   "name": "resonant-atlas",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Resonant Atlas / \u97f3\u5f8b\u65c5\u8ff9 \u2014 an original one-touch 3D rhythm adventure for mobile web",
+  "description": "Resonant Atlas / 音律旅迹 — an original one-touch 3D rhythm adventure for mobile web",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -16,7 +16,9 @@
     "docs:routes": "vitest run tests/tools/route-overview.test.ts",
     "playtest": "vitest run tests/tools/playtest-sim.test.ts",
     "test:report": "vitest run tests/unit --reporter=json --outputFile=build/unit-report.json && python3 tools/qa/unit_summary.py",
-    "qa:report": "npm run test:report && python3 tools/qa/report.py"
+    "qa:report": "npm run test:report && python3 tools/qa/report.py",
+    "music:render": "vitest run tests/tools/render-music.test.ts",
+    "music:meter": "npm run music:render && python3 tools/music/meter.py"
   },
   "dependencies": {
     "three": "^0.171.0"

@@ -199,3 +199,14 @@ describe('save data', () => {
     expect(d.levels.a.attempts).toBe(2);
   });
 });
+
+describe('melody setting', () => {
+  it('defaults to notes played by the tap and survives a bad stored value', async () => {
+    const { defaultSettings, migrateSave } = await import('../../src/core/save');
+    expect(defaultSettings().melody).toBe('tap');
+    const kept = migrateSave({ version: 3, settings: { melody: 'track' } }, 0);
+    expect(kept.settings.melody).toBe('track');
+    const bad = migrateSave({ version: 3, settings: { melody: 'loud' } }, 0);
+    expect(bad.settings.melody).toBe('tap');
+  });
+});

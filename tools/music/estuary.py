@@ -269,13 +269,27 @@ def obstacles():
     return out
 
 
+LIGHT = {
+    'lead': {'timbre': 'marimba', 'gain': 1.0, 'pan': 0.0, 'send': 0.24, 'range': (64, 88)},
+    'keep': {
+        'analog_bass': {'timbre': 'bass', 'gain': 0.26, 'send': 0.08, 'transpose': 12},
+        'pluck_comp': {'timbre': 'harp', 'gain': 0.2, 'pan': 0.25, 'send': 0.2},
+        'pluck_counter': {'timbre': 'kalimba', 'gain': 0.3, 'pan': -0.3, 'send': 0.3},
+    },
+    'backing': 0.9,
+    'reverb': {'wet': 0.18, 'room': 0.72, 'damp': 0.4},
+    'countin': ['E5', 'E5', 'E5', 'B5'],
+    'chord': ['E5', 'G5', 'B5', 'E6'],
+}
+
+
 def main():
     song = build()
     ir = S.reverb_ir(rt60=1.5, predelay=0.012, damping=0.45, seed=5)
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=5.5, air_hz=5000, low_db=-2.0, low_hz=90, width=1.6, presence_db=1.2,
                           rides=[(-4, -0.5), (16, 0.0), (48, 0.4), (64, 1.0), (79, 1.0), (81, -1.0), (94, -0.5), (96, 0.6), (128, 1.2), (144, 1.2), (150, 0.5)])
     write_chart(
-        song, files, stats, OUT,
+        song, files, stats, OUT, light=LIGHT,
         units_per_beat=3.5,
         tolerance=TOLERANCE,
         phrases=PHRASES, pickups=auto_pickups(song, 148, 28, avoid=[b for b, _ in GATE_BEATS] + [b for b, _ in BOLLARD_BEATS]),

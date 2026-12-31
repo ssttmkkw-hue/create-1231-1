@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SpeedMap, TempoMap } from '../../src/core/tempo';
-import { ClockSync, calibrationOffset, firstOnsetSec, songTimeAt } from '../../src/core/clock';
+import { ClockSync, calibrationOffset, songTimeAt } from '../../src/core/clock';
 
 describe('TempoMap', () => {
   it('maps beats to seconds with a constant tempo', () => {
@@ -71,12 +71,4 @@ describe('transport math', () => {
     expect(r!.used).toBe(7);
   });
 
-  it('finds the sync marker in a decoded buffer', () => {
-    const sr = 1000;
-    const ch = new Float32Array(2000);
-    for (let i = 0; i < 300; i++) ch[i] = 0.001 * Math.sin(i); // codec pre-echo level noise
-    for (let i = 300; i < 340; i++) ch[i] = 0.5 * Math.exp(-(i - 300) / 20);
-    expect(firstOnsetSec([ch], sr)).toBeCloseTo(0.3, 6);
-    expect(firstOnsetSec([new Float32Array(100)], sr)).toBe(-1);
-  });
 });

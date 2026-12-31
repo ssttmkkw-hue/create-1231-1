@@ -1,4 +1,4 @@
-import { ClockSync, firstOnsetSec, songTimeAt } from '../core/clock';
+import { ClockSync, songTimeAt } from '../core/clock';
 
 /** Owns the AudioContext, the mix buses and the music transport (the game's only clock). */
 export class AudioEngine {
@@ -74,100 +74,66 @@ export class AudioEngine {
     this.sfxGain.gain.setTargetAtTime(this.sfxVolume ** 2 * 0.9, t, 0.02);
   }
 
-  /** Fetch with byte progress, then decode. Tries each file in order (AAC first, MP3 fallback). */
-  async loadBuffer(urls: string[], onProgress: (fraction: number) => void, signal?: AbortSignal): Promise<AudioBuffer> {
-    const ctx = this.ensure();
-    let lastError: unknown = new Error('no audio files');
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-        const total = Number(res.headers.get('content-length')) || 0;
-        let data: ArrayBuffer;
-        if (res.body && total > 0) {
-          const reader = res.body.getReader();
-          const chunks: Uint8Array[] = [];
-          let got = 0;
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            got += value.length;
-            onProgress(Math.min(0.9, (got / total) * 0.9));
-          }
-          const all = new Uint8Array(got);
-          let o = 0;
-          for (const c of chunks) {
-            all.set(c, o);
-            o += c.length;
-          }
-          data = all.buffer;
-        } else {
-          data = await res.arrayBuffer();
-          onProgress(0.9);
-        }
-        const buffer = await decode(ctx, data);
-        onProgress(1);
-        return buffer;
-      } catch (err) {
-        if ((err as { name?: string }).name === 'AbortError') throw err;
-        lastError = err;
-      }
-    }
-    throw lastError;
-  }
-}
+  private probeNode: AnalyserNode | null = null;
+  private probeData: Float32Array<ArrayBuffer> | null = null;
 
-function decode(ctx: AudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
-  // Callback form for old Safari; promise form everywhere else.
-  return new Promise((resolve, reject) => {
-    const p = ctx.decodeAudioData(data, resolve, reject);
-    if (p && typeof p.catch === 'function') p.catch(reject);
-  });
+  /** Peak of what is leaving the master bus right now (debug and tests only; created on first use). */
+  outputPeak(): number {
+    const ctx = this.ctx;
+    if (!ctx) return 0;
+    if (!this.probeNode) {
+      this.probeNode = ctx.createAnalyser();
+      this.probeNode.fftSize = 2048;
+      this.probeData = new Float32Array(2048);
+      this.master.connect(this.probeNode);
+    }
+    this.probeNode.getFloatTimeDomainData(this.probeData!);
+    let m = 0;
+    for (const v of this.probeData!) m = Math.max(m, Math.abs(v));
+    return m;
+  }
 }
 
 /**
  * Sample-accurate music transport. One AudioBufferSourceNode per (re)start; song time is
  * derived from the audio clock, never from frame counts or timers.
+ *
+ * The music is rendered in the page from the score, so buffer time is song time exactly: there is
+ * no decoder delay to measure.
  */
 export class Transport {
-  private source: AudioBufferSourceNode | null = null;
-  private sourceGain: GainNode | null = null;
+  private sources: { src: AudioBufferSourceNode; gain: GainNode }[] = [];
   private startedAt = 0; // audio-clock time at which song offset `startOffset` plays
   private startOffset = 0;
   private sync = new ClockSync();
-  /** Decoder delay measured from the sync marker (s): buffer time = song time + decodeOffset. */
-  readonly decodeOffset: number;
   playing = false;
   /** Total latency compensation (s): browser-reported output latency + calibrated offset. */
   latencyComp = 0;
+  /**
+   * The tune notes that sit on turns, as a second buffer started in the same instant as the track.
+   * Set it when the track should play the whole tune by itself; leave null when taps play it.
+   */
+  melody: AudioBuffer | null = null;
 
   constructor(
     private engine: AudioEngine,
     readonly buffer: AudioBuffer,
-    expectedSyncOnsetSec: number,
-  ) {
-    const chans: Float32Array[] = [];
-    for (let c = 0; c < buffer.numberOfChannels; c++) chans.push(buffer.getChannelData(c));
-    const found = firstOnsetSec(chans, buffer.sampleRate);
-    const delta = found - expectedSyncOnsetSec;
-    this.decodeOffset = found >= 0 && Math.abs(delta) < 0.08 ? delta : 0;
-  }
+  ) {}
 
   /** Start (or restart) so that song time `songOffset` is heard `lead` seconds from now. */
   start(songOffset: number, lead = 0.08): void {
     const ctx = this.engine.ensure();
     this.stopSource();
-    const src = ctx.createBufferSource();
-    src.buffer = this.buffer;
-    const gain = ctx.createGain();
-    src.connect(gain).connect(this.engine.musicGain);
-    this.sourceGain = gain;
     const when = ctx.currentTime + lead;
-    const bufferOffset = songOffset + this.decodeOffset;
-    if (bufferOffset >= 0) src.start(when, Math.min(bufferOffset, this.buffer.duration));
-    else src.start(when - bufferOffset, 0);
-    this.source = src;
+    for (const buffer of this.melody ? [this.buffer, this.melody] : [this.buffer]) {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const gain = ctx.createGain();
+      src.connect(gain).connect(this.engine.musicGain);
+      if (songOffset >= 0) src.start(when, Math.min(songOffset, buffer.duration));
+      else src.start(when - songOffset, 0);
+      this.sources.push({ src, gain });
+    }
     this.startedAt = when;
     this.startOffset = songOffset;
     this.playing = true;
@@ -184,30 +150,28 @@ export class Transport {
   }
 
   private stopSource(fadeSec = 0): void {
-    const src = this.source;
-    const gain = this.sourceGain;
-    this.source = null;
-    this.sourceGain = null;
-    if (!src) return;
     const ctx = this.engine.ctx;
-    try {
-      if (fadeSec > 0 && ctx && gain) {
-        const now = ctx.currentTime;
-        gain.gain.setValueAtTime(gain.gain.value, now);
-        gain.gain.linearRampToValueAtTime(0, now + fadeSec);
-        src.stop(now + fadeSec + 0.02);
-        src.onended = () => {
-          src.disconnect();
-          gain.disconnect();
-        };
-        return;
+    for (const { src, gain } of this.sources) {
+      try {
+        if (fadeSec > 0 && ctx) {
+          const now = ctx.currentTime;
+          gain.gain.setValueAtTime(gain.gain.value, now);
+          gain.gain.linearRampToValueAtTime(0, now + fadeSec);
+          src.stop(now + fadeSec + 0.02);
+          src.onended = () => {
+            src.disconnect();
+            gain.disconnect();
+          };
+          continue;
+        }
+        src.stop();
+      } catch {
+        /* already stopped */
       }
-      src.stop();
-    } catch {
-      /* already stopped */
+      src.disconnect();
+      gain.disconnect();
     }
-    src.disconnect();
-    gain?.disconnect();
+    this.sources = [];
   }
 
   /** Audio-clock time at which song time `t` is (or was) scheduled. */
@@ -217,7 +181,7 @@ export class Transport {
 
   /** True once the buffer has played to its end. */
   get ended(): boolean {
-    return this.playing && this.scheduledSongTime() + this.decodeOffset >= this.buffer.duration;
+    return this.playing && this.scheduledSongTime() >= this.buffer.duration;
   }
 
   /** Song time that is being scheduled right now (no latency compensation). */

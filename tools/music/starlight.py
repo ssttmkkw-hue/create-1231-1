@@ -143,13 +143,27 @@ CUES = [
 ]
 
 
+LIGHT = {
+    'lead': {'timbre': 'musicbox', 'gain': 1.0, 'pan': 0.0, 'send': 0.3, 'range': (72, 93)},
+    'keep': {
+        'piano_left': {'timbre': 'harp', 'gain': 0.26, 'pan': -0.18, 'send': 0.25, 'transpose': 12},
+        'pizz_bass': {'timbre': 'bass', 'gain': 0.3, 'send': 0.1, 'transpose': 12},
+        'celesta': {'timbre': 'celesta', 'gain': 0.3, 'pan': 0.35, 'send': 0.4},
+    },
+    'backing': 1.3,
+    'reverb': {'wet': 0.22, 'room': 0.82, 'damp': 0.35},
+    'countin': ['C6', 'C6', 'C6', 'G6'],
+    'chord': ['C5', 'E5', 'G5', 'C6'],
+}
+
+
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.6, predelay=0.02, damping=0.5, seed=13)
     rides = [(-4, 0.5), (8, 0.0), (24, 0.0), (54, 0.0), (57, 0.0), (69, 0.0), (72, 0.6), (104, 1.2), (120, 1.6), (126, 0.0)]
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=7.0, air_hz=5500, low_db=3.5, low_hz=170, presence_db=1.5, width=1.2, rides=rides)
     write_chart(
-        song, files, stats, OUT,
+        song, files, stats, OUT, light=LIGHT,
         units_per_beat=3.6,
         tolerance=[(0, 165), (40, 155), (56, 165), (72, 150), (120, 165)],
         phrases=PHRASES, pickups=auto_pickups(song, 124, 24), cues=CUES, finish_beat=124,

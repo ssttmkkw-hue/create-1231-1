@@ -3,15 +3,12 @@ import type { AudioEngine } from './engine';
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 /**
- * Tiny synthesised sound effects. Everything is pitched to the current level's key so
- * effects sit inside the music instead of on top of it.
+ * Interface sounds (count-in ticks, menu taps, the soft fall). Everything that belongs to the
+ * music itself, the note a tap plays included, is in music.ts.
  */
 export class Sfx {
-  /** Scale degrees (MIDI) used for pickup chimes; set per level. */
-  scale: number[] = [86, 88, 90, 93, 95, 98];
-  /** Notes of the tonic chord for the victory shimmer. */
+  /** Notes of the tonic chord, for the interface sounds; set per level. */
   chord: number[] = [62, 69, 74, 78, 81];
-  private pickupIndex = 0;
 
   constructor(private engine: AudioEngine) {}
 
@@ -40,21 +37,6 @@ export class Sfx {
     }
   }
 
-  resetRun(): void {
-    this.pickupIndex = 0;
-  }
-
-  /** In-key chime. Ducked when a turn cue is sounding so it never masks the cue. */
-  pickup(nearTurnCue: boolean): void {
-    const ctx = this.engine.ctx;
-    if (!ctx) return;
-    const note = this.scale[this.pickupIndex % this.scale.length];
-    this.pickupIndex++;
-    const gain = nearTurnCue ? 0.045 : 0.1;
-    this.tone(note, ctx.currentTime, 0.32, gain, 'sine', 0.3);
-    this.tone(note + 12, ctx.currentTime + 0.05, 0.22, gain * 0.4, 'sine');
-  }
-
   /** Short, soft, low: failure should not punish the ears. */
   fail(): void {
     const ctx = this.engine.ctx;
@@ -74,14 +56,6 @@ export class Sfx {
     o.connect(f).connect(g).connect(this.engine.sfxGain);
     o.start(t);
     o.stop(t + 0.42);
-  }
-
-  /** Rising arpeggio of the tonic chord: resolves the final harmony of the track. */
-  victory(): void {
-    const ctx = this.engine.ctx;
-    if (!ctx) return;
-    const t = ctx.currentTime + 0.05;
-    this.chord.forEach((n, i) => this.tone(n + 12, t + i * 0.09, 1.6 - i * 0.1, 0.07, 'sine', 0.25));
   }
 
   tick(when?: number, accent = false): void {

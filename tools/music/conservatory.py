@@ -174,13 +174,27 @@ CUES = [
 PICKUPS = [2, 5, 9, 13, 17, 23, 30, 34.5, 39, 46.75, 49, 57, 62.75, 68, 76, 83, 87, 93, 99, 103, 110, 115]
 
 
+LIGHT = {
+    'lead': {'timbre': 'celesta', 'gain': 1.0, 'pan': 0.0, 'send': 0.3, 'range': (69, 91)},
+    'keep': {
+        'piano_left': {'timbre': 'felt', 'gain': 0.3, 'pan': -0.2, 'send': 0.25, 'transpose': 12},
+        'pizz_bass': {'timbre': 'bass', 'gain': 0.28, 'send': 0.1, 'transpose': 12},
+        'celesta': {'timbre': 'musicbox', 'gain': 0.24, 'pan': 0.3, 'send': 0.4},
+    },
+    'backing': 1.5,
+    'reverb': {'wet': 0.22, 'room': 0.82, 'damp': 0.4},
+    'countin': ['D6', 'D6', 'D6', 'A6'],
+    'chord': ['D5', 'F#5', 'A5', 'D6'],
+}
+
+
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.4, predelay=0.02, damping=0.6, seed=3)
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.9, air_db=6.5, air_hz=5000, width=1.15, presence_db=1.0,
                           rides=[(-4, 2.6), (28, 2.6), (32, 1.0), (62, 0.8), (66, 1.6), (78, 1.0), (80, 0.0), (106, 0.0), (110, 1.0)])
     write_chart(
-        song, files, stats, OUT,
+        song, files, stats, OUT, light=LIGHT,
         units_per_beat=3.75,
         # The first world is the welcome mat: generous windows, tightening only for the climax.
         tolerance=[(0, 160), (32, 150), (64, 160), (80, 140), (108, 160)],

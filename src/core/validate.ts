@@ -42,7 +42,7 @@ export function validateChart(chart: Chart): ValidationReport {
   if (!chart.tempoMap?.length) fail('tempo map missing');
   if (!chart.speedMap?.length) fail('speed map missing');
   if (!chart.tolerance?.length) fail('tolerance map missing');
-  if (!chart.audio?.files?.length) fail('no audio files');
+  if (!chart.audio?.score) fail('no score file');
   if (errors.length) return { errors, warnings, stats };
 
   for (const p of chart.tempoMap) if (!(p.bpm > 20 && p.bpm < 400)) fail(`bad bpm ${p.bpm}`);

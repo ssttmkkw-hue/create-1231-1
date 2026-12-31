@@ -7,8 +7,8 @@ armillary standing on a great ring gear.
 | | |
 |---|---|
 | Key / tempo / meter | E dorian · 116 BPM · 4/4 |
-| Length | 38 bars (+1 bar count-in), 76.6 s of play, 86.0 s audio file |
-| Instruments | marimba (lead + machine ostinato), plucked strings (lead in B, comping, counter-line), analog bass, mechanical percussion (escapement ticks, pistons, clanks, steam), pad |
+| Length | 38 bars (+1 bar count-in), 76.6 s of play, 86.0 s of music |
+| Instruments | round 4 light score: marimba plays the tune (one note per tap), over soft bass, harp, kalimba. No percussion, no noise sources. Rendered in the browser from `score.json` |
 | Turns / crystals | 86 / 28 |
 | Speed | 6.77 units/s (3.5 units per beat) |
 | Timing window | ±140 ms → ±128 → ±120 → ±115 ms in the clockwork run (round 2: each widened by 5–6 ms) |

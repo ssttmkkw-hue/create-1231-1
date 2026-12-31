@@ -25,6 +25,8 @@ export interface Settings {
   routePreview: boolean;
   /** Show the timing grade of each turn (perfect / good / ok, early or late). */
   showJudge: boolean;
+  /** Who plays the tune notes that sit on turns: the player's taps, or the track by itself. */
+  melody: 'tap' | 'track';
   freePlay: boolean;
   /** Calibrated audio latency: how much later the player hears/taps than scheduled (ms). */
   audioOffsetMs: number;
@@ -53,6 +55,7 @@ export function defaultSettings(): Settings {
     reducedMotion: false,
     routePreview: true,
     showJudge: true,
+    melody: 'tap',
     freePlay: false,
     audioOffsetMs: 0,
     inputOffsetMs: 0,
@@ -111,6 +114,7 @@ function sanitizeSettings(v: unknown): Settings {
     reducedMotion: bool(v.reducedMotion, d.reducedMotion),
     routePreview: bool(v.routePreview, d.routePreview),
     showJudge: bool(v.showJudge, d.showJudge),
+    melody: oneOf(v.melody, ['tap', 'track'] as const, d.melody),
     freePlay: bool(v.freePlay, d.freePlay),
     audioOffsetMs: num(v.audioOffsetMs, 0, -300, 500),
     inputOffsetMs: num(v.inputOffsetMs, 0, -200, 200),
