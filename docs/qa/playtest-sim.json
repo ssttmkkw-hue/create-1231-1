@@ -1,0 +1,1287 @@
+{
+ "runsPerCell": 300,
+ "model": "tap = (1 - visual) * note onset + visual * sight target + N(0, sigma)",
+ "levels": {
+  "archive": [
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 15,
+    "clearRate": 0.113,
+    "medianProgress": 0.511,
+    "worstSyncMs": 63,
+    "deaths": {
+     "D1": 28,
+     "BUILD": 34,
+     "B1": 67,
+     "D3": 17,
+     "C2": 13,
+     "D2": 23,
+     "B2": 30,
+     "A2": 37,
+     "A1": 11,
+     "C1": 5,
+     "INTRO": 1
+    },
+    "causes": {
+     "edge": 266
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 25,
+    "clearRate": 0.003,
+    "medianProgress": 0.24,
+    "worstSyncMs": 106,
+    "deaths": {
+     "A2": 76,
+     "A1": 77,
+     "B2": 32,
+     "C1": 5,
+     "B1": 61,
+     "D1": 7,
+     "BUILD": 12,
+     "INTRO": 13,
+     "C2": 8,
+     "D3": 2,
+     "D2": 5,
+     "CODA": 1
+    },
+    "causes": {
+     "edge": 299
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 35,
+    "clearRate": 0,
+    "medianProgress": 0.142,
+    "worstSyncMs": 121,
+    "deaths": {
+     "A1": 117,
+     "A2": 77,
+     "INTRO": 64,
+     "B1": 27,
+     "B2": 10,
+     "C1": 3,
+     "C2": 1,
+     "BUILD": 1
+    },
+    "causes": {
+     "edge": 300
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 50,
+    "clearRate": 0,
+    "medianProgress": 0.097,
+    "worstSyncMs": 159,
+    "deaths": {
+     "A1": 118,
+     "INTRO": 131,
+     "A2": 38,
+     "B1": 12,
+     "B2": 1
+    },
+    "causes": {
+     "edge": 300
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 79,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 25,
+    "clearRate": 0.94,
+    "medianProgress": 1,
+    "worstSyncMs": 136,
+    "deaths": {
+     "D1": 5,
+     "D3": 7,
+     "B2": 1,
+     "BUILD": 3,
+     "C1": 1,
+     "D2": 1
+    },
+    "causes": {
+     "edge": 18
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 35,
+    "clearRate": 0.333,
+    "medianProgress": 0.827,
+    "worstSyncMs": 184,
+    "deaths": {
+     "D2": 30,
+     "B2": 22,
+     "D1": 30,
+     "D3": 34,
+     "C1": 2,
+     "A2": 14,
+     "A1": 9,
+     "B1": 21,
+     "BUILD": 28,
+     "INTRO": 7,
+     "CODA": 1,
+     "C2": 2
+    },
+    "causes": {
+     "edge": 200
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 50,
+    "clearRate": 0,
+    "medianProgress": 0.213,
+    "worstSyncMs": 215,
+    "deaths": {
+     "A2": 60,
+     "INTRO": 48,
+     "B1": 64,
+     "B2": 30,
+     "A1": 64,
+     "BUILD": 14,
+     "D3": 2,
+     "C2": 5,
+     "D1": 4,
+     "C1": 7,
+     "D2": 2
+    },
+    "causes": {
+     "edge": 300
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 89,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 148,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 35,
+    "clearRate": 0.67,
+    "medianProgress": 1,
+    "worstSyncMs": 191,
+    "deaths": {
+     "D1": 20,
+     "D2": 24,
+     "D3": 25,
+     "CODA": 2,
+     "B1": 7,
+     "BUILD": 10,
+     "C2": 2,
+     "B2": 6,
+     "C1": 1,
+     "A1": 1,
+     "A2": 1
+    },
+    "causes": {
+     "edge": 99
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 50,
+    "clearRate": 0.02,
+    "medianProgress": 0.323,
+    "worstSyncMs": 228,
+    "deaths": {
+     "A1": 47,
+     "INTRO": 30,
+     "BUILD": 23,
+     "B1": 54,
+     "C1": 9,
+     "A2": 38,
+     "B2": 45,
+     "D2": 16,
+     "D3": 6,
+     "C2": 7,
+     "D1": 18,
+     "CODA": 1
+    },
+    "causes": {
+     "edge": 294
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 63,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 25,
+    "clearRate": 0.953,
+    "medianProgress": 1,
+    "worstSyncMs": 112,
+    "deaths": {
+     "D2": 4,
+     "D3": 3,
+     "D1": 4,
+     "BUILD": 1,
+     "B2": 2
+    },
+    "causes": {
+     "edge": 14
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 35,
+    "clearRate": 0.317,
+    "medianProgress": 0.836,
+    "worstSyncMs": 130,
+    "deaths": {
+     "BUILD": 17,
+     "D3": 36,
+     "D1": 35,
+     "D2": 38,
+     "A1": 8,
+     "B2": 25,
+     "B1": 23,
+     "C2": 6,
+     "CODA": 3,
+     "INTRO": 1,
+     "A2": 11,
+     "C1": 2
+    },
+    "causes": {
+     "edge": 205
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 50,
+    "clearRate": 0,
+    "medianProgress": 0.234,
+    "worstSyncMs": 182,
+    "deaths": {
+     "BUILD": 13,
+     "B1": 66,
+     "A2": 55,
+     "A1": 65,
+     "INTRO": 46,
+     "B2": 37,
+     "C1": 2,
+     "D1": 5,
+     "D2": 3,
+     "C2": 8
+    },
+    "causes": {
+     "edge": 300
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 71,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 25,
+    "clearRate": 0.973,
+    "medianProgress": 1,
+    "worstSyncMs": 119,
+    "deaths": {
+     "D2": 2,
+     "C1": 1,
+     "D1": 1,
+     "D3": 2,
+     "BUILD": 2
+    },
+    "causes": {
+     "edge": 8
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 35,
+    "clearRate": 0.617,
+    "medianProgress": 1,
+    "worstSyncMs": 178,
+    "deaths": {
+     "D2": 25,
+     "D3": 30,
+     "B2": 10,
+     "BUILD": 6,
+     "A2": 2,
+     "D1": 24,
+     "A1": 5,
+     "INTRO": 3,
+     "B1": 9,
+     "C2": 1
+    },
+    "causes": {
+     "edge": 115
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 50,
+    "clearRate": 0.01,
+    "medianProgress": 0.306,
+    "worstSyncMs": 188,
+    "deaths": {
+     "A2": 52,
+     "INTRO": 28,
+     "B1": 65,
+     "B2": 51,
+     "A1": 38,
+     "D1": 21,
+     "D2": 8,
+     "D3": 4,
+     "BUILD": 17,
+     "C2": 7,
+     "C1": 6
+    },
+    "causes": {
+     "edge": 297
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 72,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 114,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 35,
+    "clearRate": 0.67,
+    "medianProgress": 1,
+    "worstSyncMs": 153,
+    "deaths": {
+     "D1": 20,
+     "D2": 24,
+     "D3": 25,
+     "CODA": 2,
+     "B1": 7,
+     "BUILD": 10,
+     "C2": 2,
+     "B2": 6,
+     "C1": 1,
+     "A1": 1,
+     "A2": 1
+    },
+    "causes": {
+     "edge": 99
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 50,
+    "clearRate": 0.02,
+    "medianProgress": 0.322,
+    "worstSyncMs": 202,
+    "deaths": {
+     "A1": 47,
+     "INTRO": 31,
+     "BUILD": 23,
+     "B1": 54,
+     "C1": 9,
+     "A2": 38,
+     "B2": 44,
+     "D2": 16,
+     "D3": 6,
+     "C2": 7,
+     "D1": 18,
+     "CODA": 1
+    },
+    "causes": {
+     "edge": 294
+    }
+   }
+  ],
+  "conservatory": [
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 15,
+    "clearRate": 0.633,
+    "medianProgress": 1,
+    "worstSyncMs": 63,
+    "deaths": {
+     "B1": 21,
+     "D1": 34,
+     "B2": 25,
+     "C": 10,
+     "D2": 16,
+     "CODA": 4
+    },
+    "causes": {
+     "edge": 110
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 25,
+    "clearRate": 0.193,
+    "medianProgress": 0.499,
+    "worstSyncMs": 94,
+    "deaths": {
+     "B1": 76,
+     "D1": 31,
+     "D2": 21,
+     "B2": 49,
+     "C": 19,
+     "A2": 38,
+     "CODA": 4,
+     "A1": 4
+    },
+    "causes": {
+     "edge": 242
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 35,
+    "clearRate": 0.05,
+    "medianProgress": 0.328,
+    "worstSyncMs": 117,
+    "deaths": {
+     "D1": 25,
+     "B1": 84,
+     "A1": 36,
+     "A2": 74,
+     "B2": 43,
+     "C": 12,
+     "D2": 11
+    },
+    "causes": {
+     "edge": 285
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 50,
+    "clearRate": 0.003,
+    "medianProgress": 0.224,
+    "worstSyncMs": 165,
+    "deaths": {
+     "A2": 112,
+     "A1": 84,
+     "B1": 64,
+     "B2": 23,
+     "D2": 2,
+     "C": 11,
+     "D1": 3
+    },
+    "causes": {
+     "edge": 299
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 70,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 136,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 35,
+    "clearRate": 0.973,
+    "medianProgress": 1,
+    "worstSyncMs": 191,
+    "deaths": {
+     "D1": 4,
+     "D2": 1,
+     "B2": 2,
+     "B1": 1
+    },
+    "causes": {
+     "edge": 8
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 50,
+    "clearRate": 0.543,
+    "medianProgress": 1,
+    "worstSyncMs": 225,
+    "deaths": {
+     "B1": 21,
+     "B2": 29,
+     "D1": 38,
+     "A2": 11,
+     "D2": 18,
+     "C": 10,
+     "A1": 7,
+     "CODA": 3
+    },
+    "causes": {
+     "edge": 137
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 89,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 136,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 35,
+    "clearRate": 0.997,
+    "medianProgress": 1,
+    "worstSyncMs": 191,
+    "deaths": {
+     "D1": 1
+    },
+    "causes": {
+     "edge": 1
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 50,
+    "clearRate": 0.833,
+    "medianProgress": 1,
+    "worstSyncMs": 291,
+    "deaths": {
+     "A2": 2,
+     "C": 3,
+     "B1": 8,
+     "B2": 6,
+     "D1": 16,
+     "D2": 12,
+     "CODA": 2,
+     "A1": 1
+    },
+    "causes": {
+     "edge": 50
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 63,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 106,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 35,
+    "clearRate": 0.973,
+    "medianProgress": 1,
+    "worstSyncMs": 134,
+    "deaths": {
+     "D1": 4,
+     "D2": 4
+    },
+    "causes": {
+     "edge": 8
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 50,
+    "clearRate": 0.54,
+    "medianProgress": 1,
+    "worstSyncMs": 183,
+    "deaths": {
+     "B1": 31,
+     "A2": 6,
+     "D1": 43,
+     "A1": 6,
+     "B2": 21,
+     "D2": 21,
+     "C": 8,
+     "CODA": 2
+    },
+    "causes": {
+     "edge": 138
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 60,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 119,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 35,
+    "clearRate": 0.997,
+    "medianProgress": 1,
+    "worstSyncMs": 178,
+    "deaths": {
+     "B2": 1
+    },
+    "causes": {
+     "edge": 1
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 50,
+    "clearRate": 0.73,
+    "medianProgress": 1,
+    "worstSyncMs": 193,
+    "deaths": {
+     "D2": 15,
+     "D1": 24,
+     "B2": 9,
+     "B1": 13,
+     "C": 5,
+     "CODA": 3,
+     "A2": 6,
+     "A1": 6
+    },
+    "causes": {
+     "edge": 81
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 72,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 25,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 114,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 35,
+    "clearRate": 0.997,
+    "medianProgress": 1,
+    "worstSyncMs": 153,
+    "deaths": {
+     "D1": 1
+    },
+    "causes": {
+     "edge": 1
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 50,
+    "clearRate": 0.833,
+    "medianProgress": 1,
+    "worstSyncMs": 225,
+    "deaths": {
+     "A2": 2,
+     "C": 3,
+     "B1": 8,
+     "B2": 6,
+     "D1": 16,
+     "D2": 12,
+     "CODA": 2,
+     "A1": 1
+    },
+    "causes": {
+     "edge": 50
+    }
+   }
+  ],
+  "estuary": [
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 15,
+    "clearRate": 0.107,
+    "medianProgress": 0.31,
+    "worstSyncMs": 63,
+    "deaths": {
+     "A1": 72,
+     "B2": 35,
+     "A3": 25,
+     "A4": 16,
+     "A2": 79,
+     "C": 9,
+     "B1": 28,
+     "BRIDGE": 4
+    },
+    "causes": {
+     "obstacle": 199,
+     "edge": 69
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 25,
+    "clearRate": 0,
+    "medianProgress": 0.216,
+    "worstSyncMs": 93,
+    "deaths": {
+     "A1": 147,
+     "A2": 74,
+     "B1": 28,
+     "B2": 19,
+     "A3": 13,
+     "C": 6,
+     "INTRO": 6,
+     "A4": 5,
+     "BRIDGE": 2
+    },
+    "causes": {
+     "obstacle": 133,
+     "edge": 167
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 35,
+    "clearRate": 0.003,
+    "medianProgress": 0.2,
+    "worstSyncMs": 121,
+    "deaths": {
+     "B2": 11,
+     "A2": 68,
+     "INTRO": 36,
+     "A1": 149,
+     "B1": 29,
+     "A3": 3,
+     "A4": 1,
+     "BRIDGE": 2
+    },
+    "causes": {
+     "edge": 228,
+     "obstacle": 71
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0,
+    "sigmaMs": 50,
+    "clearRate": 0,
+    "medianProgress": 0.135,
+    "worstSyncMs": 159,
+    "deaths": {
+     "A1": 157,
+     "INTRO": 91,
+     "A2": 37,
+     "B1": 11,
+     "A3": 1,
+     "B2": 3
+    },
+    "causes": {
+     "edge": 270,
+     "obstacle": 30
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 15,
+    "clearRate": 0.98,
+    "medianProgress": 1,
+    "worstSyncMs": 79,
+    "deaths": {
+     "A1": 2,
+     "B2": 2,
+     "A4": 1,
+     "A2": 1
+    },
+    "causes": {
+     "obstacle": 6
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 25,
+    "clearRate": 0.657,
+    "medianProgress": 1,
+    "worstSyncMs": 136,
+    "deaths": {
+     "B1": 18,
+     "A4": 15,
+     "A3": 8,
+     "A1": 26,
+     "A2": 21,
+     "B2": 14,
+     "C": 1
+    },
+    "causes": {
+     "obstacle": 101,
+     "edge": 2
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 35,
+    "clearRate": 0.317,
+    "medianProgress": 0.676,
+    "worstSyncMs": 184,
+    "deaths": {
+     "A1": 48,
+     "B2": 25,
+     "B1": 39,
+     "A4": 18,
+     "A3": 31,
+     "A2": 34,
+     "INTRO": 2,
+     "C": 7,
+     "BRIDGE": 1
+    },
+    "causes": {
+     "obstacle": 178,
+     "edge": 27
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 0.5,
+    "sigmaMs": 50,
+    "clearRate": 0.037,
+    "medianProgress": 0.309,
+    "worstSyncMs": 215,
+    "deaths": {
+     "A2": 47,
+     "B1": 44,
+     "BRIDGE": 6,
+     "B2": 34,
+     "A1": 100,
+     "INTRO": 20,
+     "A4": 15,
+     "C": 7,
+     "A3": 15,
+     "CODA": 1
+    },
+    "causes": {
+     "edge": 158,
+     "obstacle": 131
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 15,
+    "clearRate": 0.987,
+    "medianProgress": 1,
+    "worstSyncMs": 89,
+    "deaths": {
+     "A3": 2,
+     "B2": 1,
+     "B1": 1
+    },
+    "causes": {
+     "obstacle": 4
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 25,
+    "clearRate": 0.797,
+    "medianProgress": 1,
+    "worstSyncMs": 136,
+    "deaths": {
+     "B2": 15,
+     "A4": 15,
+     "A1": 7,
+     "B1": 11,
+     "A3": 8,
+     "A2": 5
+    },
+    "causes": {
+     "obstacle": 61
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 35,
+    "clearRate": 0.49,
+    "medianProgress": 0.903,
+    "worstSyncMs": 191,
+    "deaths": {
+     "B1": 22,
+     "A1": 39,
+     "A2": 21,
+     "B2": 18,
+     "A3": 27,
+     "A4": 22,
+     "C": 3,
+     "INTRO": 1
+    },
+    "causes": {
+     "obstacle": 145,
+     "edge": 8
+    }
+   },
+   {
+    "pull": 0,
+    "visual": 1,
+    "sigmaMs": 50,
+    "clearRate": 0.083,
+    "medianProgress": 0.416,
+    "worstSyncMs": 291,
+    "deaths": {
+     "A1": 60,
+     "INTRO": 13,
+     "B2": 40,
+     "A4": 22,
+     "B1": 39,
+     "A3": 39,
+     "A2": 45,
+     "C": 14,
+     "BRIDGE": 3
+    },
+    "causes": {
+     "edge": 104,
+     "obstacle": 171
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 63,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 25,
+    "clearRate": 0.993,
+    "medianProgress": 1,
+    "worstSyncMs": 112,
+    "deaths": {
+     "B2": 1,
+     "B1": 1
+    },
+    "causes": {
+     "obstacle": 2
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 35,
+    "clearRate": 0.763,
+    "medianProgress": 1,
+    "worstSyncMs": 130,
+    "deaths": {
+     "A4": 11,
+     "A3": 10,
+     "C": 21,
+     "B2": 9,
+     "B1": 9,
+     "INTRO": 4,
+     "A2": 4,
+     "BRIDGE": 1,
+     "A1": 2
+    },
+    "causes": {
+     "edge": 53,
+     "obstacle": 18
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0,
+    "sigmaMs": 50,
+    "clearRate": 0.073,
+    "medianProgress": 0.427,
+    "worstSyncMs": 182,
+    "deaths": {
+     "A4": 24,
+     "B1": 50,
+     "B2": 37,
+     "A1": 45,
+     "INTRO": 13,
+     "A2": 45,
+     "C": 20,
+     "BRIDGE": 12,
+     "A3": 32
+    },
+    "causes": {
+     "edge": 235,
+     "obstacle": 43
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 71,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 25,
+    "clearRate": 0.993,
+    "medianProgress": 1,
+    "worstSyncMs": 119,
+    "deaths": {
+     "A4": 2
+    },
+    "causes": {
+     "obstacle": 2
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 35,
+    "clearRate": 0.89,
+    "medianProgress": 1,
+    "worstSyncMs": 178,
+    "deaths": {
+     "A1": 3,
+     "A3": 3,
+     "BRIDGE": 1,
+     "B2": 4,
+     "B1": 4,
+     "INTRO": 1,
+     "A2": 4,
+     "A4": 11,
+     "C": 2
+    },
+    "causes": {
+     "obstacle": 17,
+     "edge": 16
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 0.5,
+    "sigmaMs": 50,
+    "clearRate": 0.237,
+    "medianProgress": 0.649,
+    "worstSyncMs": 188,
+    "deaths": {
+     "A2": 25,
+     "B1": 36,
+     "BRIDGE": 9,
+     "A1": 28,
+     "B2": 40,
+     "C": 33,
+     "A3": 26,
+     "A4": 20,
+     "INTRO": 11,
+     "CODA": 1
+    },
+    "causes": {
+     "edge": 192,
+     "obstacle": 37
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 15,
+    "clearRate": 1,
+    "medianProgress": 1,
+    "worstSyncMs": 72,
+    "deaths": {},
+    "causes": {}
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 25,
+    "clearRate": 0.997,
+    "medianProgress": 1,
+    "worstSyncMs": 114,
+    "deaths": {
+     "A1": 1
+    },
+    "causes": {
+     "obstacle": 1
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 35,
+    "clearRate": 0.963,
+    "medianProgress": 1,
+    "worstSyncMs": 153,
+    "deaths": {
+     "C": 2,
+     "A4": 4,
+     "BRIDGE": 1,
+     "B2": 2,
+     "A3": 1,
+     "CODA": 1
+    },
+    "causes": {
+     "edge": 8,
+     "obstacle": 3
+    }
+   },
+   {
+    "pull": 0.5,
+    "visual": 1,
+    "sigmaMs": 50,
+    "clearRate": 0.313,
+    "medianProgress": 0.74,
+    "worstSyncMs": 204,
+    "deaths": {
+     "A1": 35,
+     "A2": 18,
+     "A4": 28,
+     "B1": 32,
+     "A3": 30,
+     "C": 26,
+     "B2": 27,
+     "BRIDGE": 5,
+     "INTRO": 5
+    },
+    "causes": {
+     "edge": 160,
+     "obstacle": 46
+    }
+   }
+  ]
+ }
+}

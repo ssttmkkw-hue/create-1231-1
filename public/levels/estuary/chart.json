@@ -29,7 +29,7 @@
   "sampleRate": 44100,
   "syncOnsetSec": 0.30002,
   "lufs": -15.0,
-  "truePeakDb": -1.01
+  "truePeakDb": -1.14
  },
  "meter": {
   "beatsPerBar": 4,
@@ -487,27 +487,27 @@
  "tolerance": [
   {
    "beat": 0,
-   "ms": 135
+   "ms": 140
   },
   {
    "beat": 48,
-   "ms": 122
+   "ms": 128
   },
   {
    "beat": 80,
-   "ms": 135
+   "ms": 140
   },
   {
    "beat": 96,
-   "ms": 115
+   "ms": 120
   },
   {
    "beat": 128,
-   "ms": 110
+   "ms": 115
   },
   {
    "beat": 144,
-   "ms": 130
+   "ms": 135
   }
  ],
  "phrases": [
@@ -709,38 +709,38 @@
   },
   {
    "beat": 29.5,
-   "lateral": 0.863,
-   "radius": 0.12,
+   "lateral": 0.635,
+   "radius": 0.13,
    "kind": "bollard"
   },
   {
    "beat": 46.0,
-   "lateral": -0.863,
-   "radius": 0.12,
+   "lateral": -0.635,
+   "radius": 0.13,
    "kind": "bollard"
   },
   {
    "beat": 61.5,
-   "lateral": 0.776,
-   "radius": 0.12,
+   "lateral": 0.635,
+   "radius": 0.13,
    "kind": "bollard"
   },
   {
    "beat": 74.0,
-   "lateral": -0.776,
-   "radius": 0.12,
+   "lateral": -0.635,
+   "radius": 0.13,
    "kind": "bollard"
   },
   {
    "beat": 109.5,
-   "lateral": 0.728,
-   "radius": 0.12,
+   "lateral": 0.635,
+   "radius": 0.13,
    "kind": "bollard"
   },
   {
    "beat": 125.0,
-   "lateral": -0.728,
-   "radius": 0.12,
+   "lateral": -0.635,
+   "radius": 0.13,
    "kind": "bollard"
   }
  ],

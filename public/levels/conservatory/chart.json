@@ -29,7 +29,7 @@
   "sampleRate": 44100,
   "syncOnsetSec": 0.30002,
   "lufs": -15.0,
-  "truePeakDb": -1.18
+  "truePeakDb": -1.5
  },
  "meter": {
   "beatsPerBar": 4,
@@ -382,23 +382,23 @@
  "tolerance": [
   {
    "beat": 0,
-   "ms": 150
+   "ms": 160
   },
   {
    "beat": 32,
-   "ms": 140
+   "ms": 150
   },
   {
    "beat": 64,
-   "ms": 150
+   "ms": 160
   },
   {
    "beat": 80,
-   "ms": 125
+   "ms": 140
   },
   {
    "beat": 108,
-   "ms": 150
+   "ms": 160
   }
  ],
  "phrases": [

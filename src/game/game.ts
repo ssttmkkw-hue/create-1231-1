@@ -5,7 +5,7 @@ import { buildProfile, toUV, type RouteProfile } from '../core/profile';
 import { buildRoute, isSupported, type Route } from '../core/route';
 import { Sim, type FailAnalysis, type FailCause, type SimEvent } from '../core/sim';
 import { StateMachine, type GameState } from '../core/state';
-import { computeScore, type ScoreBreakdown } from '../core/scoring';
+import { computeScore, gradeTiming, type ScoreBreakdown, type TimingGrade } from '../core/scoring';
 import { applyResult, loadSave, storeSave, type SaveData } from '../core/save';
 import { msToNextCharge, settleEnergy, spendEnergy } from '../core/energy';
 import { validateChart } from '../core/validate';
@@ -17,7 +17,7 @@ import { disposeObject, sharedUniforms, type SharedUniforms } from '../render/ge
 import { Ribbon } from '../render/ribbon';
 import { Stage, WebGLUnavailableError } from '../render/stage';
 import type { World } from '../worlds/types';
-import { Head, Markers, Pickups, Sparks } from './actors';
+import { Head, Markers, Pickups, Ripples, Sparks } from './actors';
 
 export interface ReadyInfo {
   level: LevelDef;
@@ -38,6 +38,8 @@ export interface RunSummary {
   pickups: number;
   pickupsTotal: number;
   phraseIndex: number;
+  /** Longest run of consecutive perfect/good turns. */
+  bestStreak: number;
   records: { newBestProgress: boolean; newBestScore: boolean; firstClear: boolean };
 }
 
@@ -57,6 +59,8 @@ export interface UiHooks {
   onLoading(level: LevelDef, fraction: number, stage: 'chart' | 'audio' | 'world' | 'warmup'): void;
   onReady(info: ReadyInfo): void;
   onHud(h: HudState): void;
+  /** One judged turn: its grade, signed error (ms, + = late) and the current clean streak. */
+  onJudge(grade: TimingGrade, deltaMs: number, streak: number): void;
   onResult(r: RunSummary): void;
   onPauseReason(reason: 'user' | 'hidden' | 'audio' | 'stall'): void;
   onEnergyEmpty(): void;
@@ -79,6 +83,7 @@ interface Loaded {
   pickups: Pickups;
   markers: Markers;
   sparks: Sparks;
+  ripples: Ripples;
   uniforms: SharedUniforms;
 }
 
@@ -93,6 +98,8 @@ export interface DevOptions {
   quality: 'low' | 'medium' | 'high' | null;
   /** Disables the long-frame auto pause (screenshot runs on software GPUs only). */
   noStall: boolean;
+  /** Constant camera offsets for framing experiments: pitch (deg), distance (x), yaw (deg). */
+  cam: { pitch: number; dist: number; yaw: number } | null;
 }
 
 const STALL_MS = 250;
@@ -128,6 +135,11 @@ export class Game {
   private autoplayCursor = 0;
   private autoplayTimes: number[] = [];
   private judgedTurns = 0;
+  private streak = 0;
+  private bestStreak = 0;
+  /** Visual-only offset that eases the head through the sideways slide of a pulled turn. */
+  private slideX = 0;
+  private slideZ = 0;
   private preview: { src: AudioBufferSourceNode; gain: GainNode; id: string } | null = null;
   private rafId = 0;
   private lastHud = '';
@@ -155,6 +167,12 @@ export class Game {
       overlay: dev && q.get('overlay') !== '0',
       quality: (dev && ['low', 'medium', 'high'].includes(q.get('q') ?? '') ? q.get('q') : null) as 'low' | 'medium' | 'high' | null,
       noStall: dev && q.has('nostall'),
+      cam: dev && q.has('cam')
+        ? (() => {
+            const [pitch, dist, yaw] = (q.get('cam') ?? '').split(',').map(Number);
+            return { pitch: pitch || 0, dist: dist || 1, yaw: yaw || 0 };
+          })()
+        : null,
     };
     this.sm.onChange((next, prev) => this.ui.onState(next, prev));
     this.engine.onInterrupted = () => this.pause('audio');
@@ -285,16 +303,19 @@ export class Game {
       const pickups = new Pickups(route, world.pickupColor);
       const markers = new Markers(route, world.markerColor);
       const sparks = new Sparks();
+      const ripples = new Ripples();
       const sim = new Sim(route);
-      stage.scene.add(world.group, ribbon.group, head.group, pickups.mesh, markers.group, sparks.points);
+      stage.scene.add(world.group, ribbon.group, head.group, pickups.mesh, markers.group, sparks.points, ripples.group);
       this.rig = new CameraRig(profile);
       this.rig.worldScale = world.cameraScale;
       this.rig.hero = world.hero ?? null;
+      this.rig.setShots(world.camera ?? [], (b) => route.tempo.beatToSec(b));
+      if (this.dev.cam) this.rig.bias = this.dev.cam;
       this.rig.setAspect(window.innerWidth, window.innerHeight);
       stage.setCamera(this.rig.camera);
       this.sfx.scale = def.sfxScale;
       this.sfx.chord = def.sfxChord;
-      this.level = { def, chart, route, profile, transport, world, sim, ribbon, head, pickups, markers, sparks, uniforms };
+      this.level = { def, chart, route, profile, transport, world, sim, ribbon, head, pickups, markers, sparks, ripples, uniforms };
       this.viewSong = route.startTime;
       this.phraseIndex = 0;
       this.placeAtStart();
@@ -331,7 +352,7 @@ export class Game {
     const lv = this.level;
     if (!lv || !this.stage) return;
     lv.transport.dispose();
-    this.stage.scene.remove(lv.world.group, lv.ribbon.group, lv.head.group, lv.pickups.mesh, lv.markers.group, lv.sparks.points);
+    this.stage.scene.remove(lv.world.group, lv.ribbon.group, lv.head.group, lv.pickups.mesh, lv.markers.group, lv.sparks.points, lv.ripples.group);
     lv.world.dispose();
     disposeObject(lv.world.group);
     lv.ribbon.dispose();
@@ -339,6 +360,7 @@ export class Game {
     lv.pickups.dispose();
     lv.markers.dispose();
     lv.sparks.dispose();
+    lv.ripples.dispose();
     this.level = null;
   }
 
@@ -396,6 +418,11 @@ export class Game {
     this.respawnTimer = -1;
     this.lastTapDeltaMs = null;
     this.judgedTurns = 0;
+    this.streak = 0;
+    this.bestStreak = 0;
+    this.slideX = 0;
+    this.slideZ = 0;
+    lv.ripples.clear();
     this.clickCursor = lv.route.turnTimes.findIndex((t) => t > audioFrom);
     if (this.clickCursor < 0) this.clickCursor = lv.route.turnTimes.length;
     this.autoplayTimes = lv.route.turnTimes
@@ -454,6 +481,7 @@ export class Game {
     if (!lv || this.sm.state !== 'playing' || this.assisted) return;
     const t = lv.transport.songTimeAtPerf(perfMs) - this.save.settings.inputOffsetMs / 1000;
     lv.sim.queueInput(t);
+    lv.head.flash(0.7);
   }
 
   // ------------------------------------------------------------- main loop
@@ -533,7 +561,22 @@ export class Game {
             this.persist();
           }
         }
-        lv.sparks.burst(ev.x, 0.2, ev.z, lv.world.markerColor, 6, 1.6);
+        {
+          const grade = gradeTiming(ev.deltaSec);
+          const strength = grade === 'perfect' ? 1 : grade === 'good' ? 0.6 : grade === 'ok' ? 0.3 : 0.15;
+          if (ev.deltaSec !== null) {
+            this.streak = grade === 'perfect' || grade === 'good' ? this.streak + 1 : 0;
+            this.bestStreak = Math.max(this.bestStreak, this.streak);
+            if (this.save.settings.showJudge) this.ui.onJudge(grade, ev.deltaSec * 1000, this.streak);
+          }
+          // The resonance pull moves the head sideways at the turn; ease into it on screen.
+          this.slideX -= ev.pullX;
+          this.slideZ -= ev.pullZ;
+          const tint = grade === 'perfect' ? 0xfff2c4 : lv.world.markerColor;
+          lv.ripples.spawn(ev.x, ev.z, tint, strength);
+          lv.sparks.burst(ev.x, 0.2, ev.z, tint, Math.round(3 + strength * 9), 1.3 + strength * 0.9);
+          lv.head.flash(0.4 + strength * 0.6);
+        }
         break;
       case 'pickup': {
         const p = lv.route.pickups[ev.id];
@@ -622,6 +665,7 @@ export class Game {
       pickups: lv.sim.collected.size,
       pickupsTotal: lv.route.pickups.length,
       phraseIndex: this.checkpointFor(lv, lv.sim.time),
+      bestStreak: this.bestStreak,
       records,
     };
   }
@@ -672,6 +716,11 @@ export class Game {
         if (lv.sim.axis === 0) hx += lead;
         else hz += lead;
       }
+      const ease = Math.exp(-dt * 26);
+      this.slideX *= ease;
+      this.slideZ *= ease;
+      hx += this.slideX;
+      hz += this.slideZ;
       lv.head.group.position.set(hx, 0, hz);
     } else if (state === 'cleared') {
       // Glide on to the end of the finish pad, slowing to rest (cosmetic).
@@ -694,7 +743,7 @@ export class Game {
     const mode: CameraMode = state === 'cleared' ? 'outro' : state === 'failed' ? 'fail' : state === 'ready' ? 'preview' : 'play';
     // The camera follows the journey distance, which is a function of song time only.
     const camU = state === 'failed' || state === 'cleared' ? headU : lv.profile.uAtTime(Math.max(song, lv.sim.moveStart));
-    rig.update(dt, camU, mode, s.reducedMotion);
+    rig.update(dt, camU, mode, s.reducedMotion, song);
     stage.aimSun(rig.focus, 36 * lv.world.cameraScale);
 
     lv.uniforms.uSong.value = song;
@@ -718,6 +767,7 @@ export class Game {
     const count = !showMarkers ? 0 : this.practice || this.tutorialActive ? 4 : s.routePreview ? 3 : 0;
     lv.markers.update(lv.sim.firstUnjudged, count, song, pulse, guide);
     lv.sparks.update(dt);
+    lv.ripples.update(dt);
     stage.render();
     this.pushHud(lv, song, state);
     if (this.dev.overlay && (this.frameCount++ & 3) === 0) this.pushDebug(lv, song, perfMs);

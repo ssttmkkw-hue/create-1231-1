@@ -232,8 +232,11 @@ CUES = [
 ]
 
 SPEED = 3.5 * 116 / 60.0          # units per second
-TOLERANCE = [(0, 135), (48, 122), (80, 135), (96, 115), (128, 110), (144, 130)]
+TOLERANCE = [(0, 140), (48, 128), (80, 140), (96, 120), (128, 115), (144, 135)]
 GATE_BEATS = [(83.0, 80.0), (91.0, 88.0)]     # (arrival beat, opening beat)
+BOLLARD_LANE_MS = 45
+BOLLARD_RADIUS = 0.13
+HEAD_RADIUS = 0.2
 BOLLARD_BEATS = [(29.5, 1), (46.0, -1), (61.5, 1), (74.0, -1), (109.5, 1), (125.0, -1)]   # mid-straight, away from turns
 
 
@@ -251,18 +254,20 @@ def obstacles():
     for beat, opens in GATE_BEATS:
         out.append({'beat': beat, 'lateral': 0.0, 'radius': 0.0, 'kind': 'gate', 'opensAtBeat': opens,
                     'halfDepth': 0.16, 'halfSpan': 1.4})
-    # Mooring bollards stand on the lip of long straights: static, visible from afar, never random.
-    # Each one narrows that side of the lane, asking for a cleaner line for a moment.
+    # Mooring bollards stand on long straights, off to one side: static, visible from afar, never
+    # random. With the resonance pull a clean player rides within a few centimetres of the centre
+    # line; a bollard leaves BOLLARD_LANE_MS of sideways room on its side, so it only catches a
+    # ribbon that has been drifting.
     for beat, side in BOLLARD_BEATS:
-        half_width = SPEED * tolerance_at(beat) / 1000.0
-        out.append({'beat': beat, 'lateral': round(side * (half_width - 0.05), 3), 'radius': 0.12, 'kind': 'bollard'})
+        lateral = SPEED * BOLLARD_LANE_MS / 1000.0 + BOLLARD_RADIUS + HEAD_RADIUS
+        out.append({'beat': beat, 'lateral': round(side * lateral, 3), 'radius': BOLLARD_RADIUS, 'kind': 'bollard'})
     return out
 
 
 def main():
     song = build()
     ir = S.reverb_ir(rt60=1.5, predelay=0.012, damping=0.45, seed=5)
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8)
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=5.5, air_hz=5000, low_db=-2.0, low_hz=90, width=1.6)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.5,

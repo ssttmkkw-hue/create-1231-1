@@ -140,6 +140,18 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
 .count { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 96px; font-weight: 300; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45); font-variant-numeric: tabular-nums; }
 .count.tick { animation: tick 0.5s ease-out; }
 @keyframes tick { from { transform: scale(1.35); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+.judge { position: absolute; left: 0; right: 0; top: calc(64px + var(--sat)); text-align: center; font-size: 15px; letter-spacing: 0.14em; color: #fff; opacity: 0; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); pointer-events: none; display: flex; gap: 8px; justify-content: center; align-items: baseline; }
+.judge b { font-weight: 700; }
+.judge span { font-size: 12px; opacity: 0.9; letter-spacing: 0.08em; }
+.judge i { font-style: normal; font-size: 11px; letter-spacing: 0.1em; opacity: 0.8; font-variant-numeric: tabular-nums; padding-left: 4px; }
+.judge.perfect b { color: #ffe9a8; }
+.judge.good b { color: #b9f3dc; }
+.judge.ok b, .judge.none b { color: #e6e9ee; font-weight: 600; }
+.judge.early span::before { content: '◂ '; }
+.judge.late span::after { content: ' ▸'; }
+.judge.show { animation: judge 0.62s ease-out forwards; }
+@keyframes judge { 0% { opacity: 0; transform: translateY(5px) scale(0.94); } 14% { opacity: 1; transform: translateY(0) scale(1.04); } 30% { transform: scale(1); } 70% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .judge.show { animation-duration: 0.01s; animation-fill-mode: none; opacity: 0.9; } }
 .hint { position: absolute; left: 0; right: 0; bottom: calc(15% + var(--sab)); text-align: center; font-size: 15px; letter-spacing: 0.06em; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); padding: 0 24px; }
 .hint span { display: inline-block; padding: 9px 16px; border-radius: 18px; background: rgba(10, 18, 22, 0.45); backdrop-filter: blur(6px); }
 .toast { position: absolute; left: 50%; bottom: calc(26% + var(--sab)); transform: translateX(-50%); padding: 9px 16px; border-radius: 18px; background: rgba(10, 18, 22, 0.7); font-size: 13px; animation: toast 1.8s ease forwards; white-space: nowrap; }

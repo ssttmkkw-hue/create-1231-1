@@ -8,6 +8,30 @@ const DIR_V = new THREE.Vector3(S, 0, -S);
 export type CameraMode = 'play' | 'fail' | 'outro' | 'preview';
 
 /**
+ * One shot of a level's camera choreography. It holds from `beat` until the next key; the rig
+ * eases between shots slowly, so framing changes with the music's sections, never with taps.
+ */
+export interface CameraKey {
+  beat: number;
+  /** Degrees added to the base pitch (negative = flatter, shows more of the horizon). */
+  pitch?: number;
+  /** Distance multiplier. */
+  dist?: number;
+  /** Degrees of rotation around the focus. */
+  yaw?: number;
+  /** Extra look-ahead in world units. */
+  ahead?: number;
+}
+
+interface Shot {
+  t: number;
+  pitch: number;
+  dist: number;
+  yaw: number;
+  ahead: number;
+}
+
+/**
  * Elevated three-quarter follow camera. It is driven by the song position and the
  * pre-computed smooth spine of the route, not by the player's taps, so it never
  * jerks, rotates or zooms suddenly while the player is busy.
@@ -30,6 +54,27 @@ export class CameraRig {
   /** The level's hero vista: the outro camera settles on it. */
   hero: { x: number; z: number; radius: number; height: number } | null = null;
   private heroFocus = new THREE.Vector3();
+  private shots: Shot[] = [];
+  private shot: Shot = { t: 0, pitch: 0, dist: 1, yaw: 0, ahead: 0 };
+  /** Constant offsets for framing experiments (dev only). */
+  bias: { pitch: number; dist: number; yaw: number } = { pitch: 0, dist: 1, yaw: 0 };
+
+  /** Install a level's shots (key times already converted to song seconds). */
+  setShots(keys: CameraKey[], beatToSec: (beat: number) => number): void {
+    this.shots = keys
+      .map((k) => ({ t: beatToSec(k.beat), pitch: THREE.MathUtils.degToRad(k.pitch ?? 0), dist: k.dist ?? 1, yaw: THREE.MathUtils.degToRad(k.yaw ?? 0), ahead: k.ahead ?? 0 }))
+      .sort((a, b) => a.t - b.t);
+    this.initialised = false;
+  }
+
+  private shotAt(song: number): Shot {
+    let s: Shot | null = null;
+    for (const k of this.shots) {
+      if (k.t <= song + 1e-6) s = k;
+      else break;
+    }
+    return s ?? this.shots[0] ?? { t: 0, pitch: 0, dist: 1, yaw: 0, ahead: 0 };
+  }
 
   constructor(private profile: RouteProfile) {}
 
@@ -65,8 +110,9 @@ export class CameraRig {
     return this.dist * this.worldScale * Math.tan(hHalf) * 0.86;
   }
 
-  update(dt: number, u: number, mode: CameraMode, reducedMotion: boolean): void {
+  update(dt: number, u: number, mode: CameraMode, reducedMotion: boolean, song = 0): void {
     const p = this.profile;
+    const want = this.shotAt(song);
     const targetV = p.centerAt(u);
     const span = p.spanAt(u) + 1.6;
     const targetZoom = THREE.MathUtils.clamp(span / this.fitHalfWidth(), 1, 1.55);
@@ -74,6 +120,7 @@ export class CameraRig {
       this.vc = targetV;
       this.vcVel = 0;
       this.zoom = targetZoom;
+      this.shot = { ...want };
       this.initialised = true;
     } else {
       // Critically damped spring on the sideways position, integrated in closed form so it is
@@ -85,16 +132,24 @@ export class CameraRig {
       this.vc = targetV + (x0 + c * dt) * e;
       this.vcVel = (this.vcVel - k * c * dt) * e;
       this.zoom += (targetZoom - this.zoom) * (1 - Math.exp(-dt * 1.2));
+      // Shots change over a couple of bars: slow enough to read as a crane move, not a cut.
+      const a = 1 - Math.exp(-dt * 0.85);
+      this.shot.pitch += (want.pitch - this.shot.pitch) * a;
+      this.shot.dist += (want.dist - this.shot.dist) * a;
+      this.shot.yaw += (want.yaw - this.shot.yaw) * a;
+      this.shot.ahead += (want.ahead - this.shot.ahead) * a;
     }
-    let yaw = 0;
-    let pitch = this.pitch;
-    let dist = this.dist * this.worldScale * this.zoom;
-    let ahead = this.ahead;
+    // Reduced motion keeps the framing changes (they are slow) but drops the rotation.
+    let yaw = reducedMotion ? 0 : this.shot.yaw + THREE.MathUtils.degToRad(this.bias.yaw);
+    let pitch = this.pitch + this.shot.pitch + THREE.MathUtils.degToRad(this.bias.pitch);
+    let dist = this.dist * this.worldScale * this.zoom * this.shot.dist * this.bias.dist;
+    let ahead = this.ahead + this.shot.ahead;
+    const playYaw = yaw;
     if (mode === 'outro') {
       // Non-interactive: a slow reveal of the hero vista.
       this.outroT = Math.min(1, this.outroT + dt / 6);
       const e = this.outroT * this.outroT * (3 - 2 * this.outroT);
-      yaw = reducedMotion ? 0 : e * 0.5;
+      yaw = reducedMotion ? 0 : playYaw + (0.5 - playYaw) * e;
       if (!this.hero) {
         pitch -= e * 0.28;
         dist *= 1 + e * 0.35;

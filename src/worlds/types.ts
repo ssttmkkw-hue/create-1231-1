@@ -4,6 +4,7 @@ import type { Route } from '../core/route';
 import type { RouteProfile } from '../core/profile';
 import type { SharedUniforms } from '../render/geo';
 import type { QualityLevel, Stage } from '../render/stage';
+import type { CameraKey } from '../render/camera';
 
 export interface WorldBuildContext {
   stage: Stage;
@@ -36,6 +37,8 @@ export interface World {
   pickupColor: number;
   markerColor: number;
   cameraScale: number;
+  /** Camera shots by chart beat (framing follows the music's sections). */
+  camera?: CameraKey[];
   /** Hero vista the outro camera settles on (world position, footprint radius, height). */
   hero?: { x: number; z: number; radius: number; height: number };
   update(frame: WorldFrame): void;

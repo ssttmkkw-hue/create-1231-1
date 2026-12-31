@@ -75,15 +75,22 @@ describe('shipped levels', () => {
           // index of the last turn before the obstacle
           const k = route.turnTimes.filter((t) => t < o.t).length - 1;
           expect(k).toBeGreaterThanOrEqual(0);
-          expect(lane).toBeGreaterThan(0.06); // at least a +/-60 ms line survives
+          // Sideways room next to the bollard, expressed as time: with the pull halving each
+          // tap's error, a tap up to ~2x this far off the note still slips past.
+          expect(lane).toBeGreaterThan(0.04);
+          expect(lane).toBeLessThan(0.07);
           let hits = 0;
           for (const sign of [-1, 1]) {
-            const wide = runReplay(route, perfect.map((t, i) => (i === k ? t + sign * (lane + 0.02) : t)));
+            // Geometry check: the pull is switched off so that one tap gives one known line.
+            const wide = runReplay(route, perfect.map((t, i) => (i === k ? t + sign * (lane + 0.02) : t)), { pull: 0 });
             // The offset persists, so a later bollard on the other side may be hit instead: only count this one.
             const f = wide.sim.fail;
             if (f?.cause === 'obstacle' && f.obstacleId === o.id) hits++;
-            const clean = runReplay(route, perfect.map((t, i) => (i === k ? t + sign * lane * 0.85 : t)));
+            const clean = runReplay(route, perfect.map((t, i) => (i === k ? t + sign * lane * 0.85 : t)), { pull: 0 });
             expect(clean.failTime ?? Infinity, `${id} bollard at beat ${o.beat}`).toBeGreaterThan(o.t + 0.1);
+            // With the rule as played, an isolated 70 ms slip on the turn before the bollard is forgiven.
+            const slip = runReplay(route, perfect.map((t, i) => (i === k ? t + sign * 0.07 : t)));
+            expect(slip.failTime ?? Infinity, `${id} bollard at beat ${o.beat} (pulled)`).toBeGreaterThan(o.t + 0.1);
           }
           expect(hits, `${id} bollard at beat ${o.beat} must be hittable from exactly one side`).toBe(1);
         }

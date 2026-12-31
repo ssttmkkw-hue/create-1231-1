@@ -37,7 +37,7 @@ export class Ui implements UiHooks {
   private screen: HTMLElement | null = null;
   private modal: HTMLElement | null = null;
   private hud: HTMLElement | null = null;
-  private hudEls: { bar: HTMLElement; gems: HTMLElement; count: HTMLElement; hint: HTMLElement; phrase: HTMLElement } | null = null;
+  private hudEls: { bar: HTMLElement; gems: HTMLElement; count: HTMLElement; hint: HTMLElement; phrase: HTMLElement; judge: HTMLElement } | null = null;
   private debugEl: HTMLElement | null = null;
   private loadEls: { bar: HTMLElement; note: HTMLElement; pct: HTMLElement } | null = null;
   private ready: ReadyInfo | null = null;
@@ -266,6 +266,7 @@ export class Ui implements UiHooks {
       seg,
       practice ? el('div', {}, el('div', { class: 'set-title' }, this.t('startFrom')), phrases) : null,
       el('p', {}, note),
+      el('p', { class: 'fine' }, this.t('pullNote')),
       el('div', { class: 'stack' },
         this.button(this.t('tapToBegin'), () => this.game.begin(this.startPhrase), 'btn primary', { id: 'begin' }),
         el('div', { class: 'row' }, this.button(this.t('settings'), () => this.showSettings()), this.button(this.t('back'), () => this.game.exitToTitle()))),
@@ -280,16 +281,18 @@ export class Ui implements UiHooks {
     const count = el('div', { class: 'count hidden' });
     const hint = el('div', { class: 'hint hidden' }, el('span', {}, this.t('hintTap')));
     const phrase = el('div', { class: 'hud-phrase hidden' });
+    const judge = el('div', { class: 'judge', 'aria-hidden': 'true' });
     this.hud = el(
       'div',
       { class: 'hud' },
       el('div', { class: 'hud-top' }, el('div', { class: 'hud-progress' }, bar), el('div', { class: 'hud-gems' }, el('i'), gems),
         el('button', { class: 'hud-pause', 'data-ui': true, 'aria-label': 'Pause', onclick: () => this.game.pause('user') }, el('i'))),
       phrase,
+      judge,
       count,
       hint,
     );
-    this.hudEls = { bar, gems, count, hint, phrase };
+    this.hudEls = { bar, gems, count, hint, phrase, judge };
     this.lastCount = null;
     this.root.append(this.hud);
   }
@@ -315,6 +318,21 @@ export class Ui implements UiHooks {
       const p = this.game.phrases[h.phraseIndex];
       e.phrase.replaceChildren(el('b', {}, this.t('practiceMode')), p ? p.name[this.lang] : '');
     }
+  }
+
+  onJudge(grade: 'perfect' | 'good' | 'ok' | 'none', deltaMs: number, streak: number): void {
+    const j = this.hudEls?.judge;
+    if (!j) return;
+    const label = grade === 'perfect' ? this.t('judgePerfect') : grade === 'good' ? this.t('judgeGood') : this.t('judgeOk');
+    // Early/late is only worth reading when the tap was not clean.
+    const side = grade === 'perfect' ? '' : deltaMs < 0 ? this.t('judgeEarly') : this.t('judgeLate');
+    const parts: Node[] = [el('b', {}, label)];
+    if (side) parts.push(el('span', {}, side));
+    if (streak >= 5) parts.push(el('i', {}, `${streak} ${this.t('streak')}`));
+    j.replaceChildren(...parts);
+    j.className = `judge ${grade} ${side ? (deltaMs < 0 ? 'early' : 'late') : ''}`;
+    void j.offsetWidth;
+    j.classList.add('show');
   }
 
   onPauseReason(reason: 'user' | 'hidden' | 'audio' | 'stall'): void {
@@ -389,7 +407,7 @@ export class Ui implements UiHooks {
         el('div', { class: 'scorelist' },
           el('span', {}, this.t('scoreProgress'), el('small', {}, `${r.score.progressPct.toFixed(0)}%`)), el('b', {}, String(r.score.progress)),
           el('span', {}, this.t('scoreCrystals'), el('small', {}, `${r.pickups}/${r.pickupsTotal}`)), el('b', {}, String(r.score.pickups)),
-          el('span', {}, this.t('scoreTiming'), el('small', {}, this.t('timingDetail', { p: c.perfect, g: c.good, o: c.ok }))), el('b', {}, String(r.score.timing)),
+          el('span', {}, this.t('scoreTiming'), el('small', {}, `${this.t('timingDetail', { p: c.perfect, g: c.good, o: c.ok })}${r.bestStreak >= 5 ? ' · ' + this.t('bestStreak', { n: r.bestStreak }) : ''}`)), el('b', {}, String(r.score.timing)),
           el('span', { class: 'total' }, this.t('scoreTotal')), el('b', { class: 'total' }, String(r.score.total))),
         el('div', { class: 'stack' },
           next ? this.button(`${this.t('nextWorld')} · ${next.name[this.lang]}`, () => { g.exitToTitle(); void g.selectLevel(next.id, false); }, 'btn primary') : null,
@@ -538,6 +556,7 @@ export class Ui implements UiHooks {
       choice('quality', [['auto', 'auto'], ['low', 'low'], ['medium', 'medium'], ['high', 'high']], () => s.quality, (v) => (s.quality = v)),
       toggle('reducedMotion', () => s.reducedMotion, (v) => (s.reducedMotion = v)),
       toggle('routePreview', () => s.routePreview, (v) => (s.routePreview = v)),
+      toggle('showJudge', () => s.showJudge, (v) => (s.showJudge = v)),
       toggle('freePlay', () => s.freePlay, (v) => (s.freePlay = v)),
       el('div', { class: 'set-title' }, this.t('calibration')),
       el('div', { class: 'stack', style: 'margin-top:8px' }, this.button(this.t('calibrate'), () => this.showCalibration(() => this.showSettings(onClose)))),

@@ -11,7 +11,18 @@ export interface FailAnalysis {
 }
 
 export type SimEvent =
-  | { type: 'turn'; t: number; x: number; z: number; axis: Axis; turnIndex: number; deltaSec: number | null }
+  | {
+      type: 'turn';
+      t: number;
+      x: number;
+      z: number;
+      axis: Axis;
+      turnIndex: number;
+      deltaSec: number | null;
+      /** How far the head was slid toward the ideal track by the resonance pull (zero for an un-charted turn). */
+      pullX: number;
+      pullZ: number;
+    }
   | { type: 'pickup'; t: number; id: number }
   | { type: 'fail'; t: number; x: number; z: number; cause: FailCause; obstacleId?: number; analysis: FailAnalysis }
   | { type: 'clear'; t: number }
@@ -23,7 +34,21 @@ export interface SimOptions {
   pickupRadius?: number;
   /** A tap is matched to a charted turn only inside this window (s). */
   judgeWindow?: number;
+  /**
+   * Resonance pull, 0..1: a tap that answers a charted corner has this fraction of its error taken
+   * out (an early tap turns part-way toward the note; the head then slides part-way back to where a
+   * perfect run would be). 0 = the ribbon turns exactly when and where it is tapped.
+   */
+  pull?: number;
 }
+
+/**
+ * Default resonance pull. Without it every timing error stays in the ribbon's position for the
+ * rest of the run and errors add up like a random walk: a player who taps to the music with
+ * ordinary 25-35 ms jitter drifts off the path within half a level (see tests/tools/playtest-sim).
+ * Pulling each on-beat turn half-way back makes the windows in the chart mean what they say.
+ */
+export const DEFAULT_PULL = 0.5;
 
 export interface TrailPoint {
   x: number;
@@ -41,6 +66,7 @@ export class Sim {
   readonly dt: number;
   readonly pickupRadius: number;
   readonly judgeWindow: number;
+  readonly pull: number;
 
   time = 0;
   x = 0;
@@ -63,6 +89,8 @@ export class Sim {
   fail: Extract<SimEvent, { type: 'fail' }> | null = null;
   lateInputClampSec = 0;
   private inputs: number[] = [];
+  /** An early tap whose turn is scheduled a little later (see applyTap). */
+  private deferred: { t: number; turnIndex: number; delta: number } | null = null;
   /** Anchor of the current straight leg: positions are always anchor + (distance - anchorDist), never accumulated. */
   private legX = 0;
   private legZ = 0;
@@ -74,6 +102,7 @@ export class Sim {
     this.dt = 1 / (opts.stepHz ?? 120);
     this.pickupRadius = opts.pickupRadius ?? 0.62;
     this.judgeWindow = opts.judgeWindow ?? 0.2;
+    this.pull = Math.min(1, Math.max(0, opts.pull ?? route.chart.meta.pull ?? DEFAULT_PULL));
     this.reset();
   }
 
@@ -104,6 +133,7 @@ export class Sim {
     if (this.firstUnjudged < 0) this.firstUnjudged = r.turnTimes.length;
     this.availablePickups = r.pickups.filter((pk) => pk.t >= start).length;
     this.inputs = [];
+    this.deferred = null;
     this.lastTapJudged = null;
     this.lateInputClampSec = 0;
   }
@@ -156,7 +186,17 @@ export class Sim {
     this.prevTime = this.time;
     while (this.alive && !this.cleared) {
       const nextInput = this.inputs.length ? this.inputs[0] : Infinity;
-      if (nextInput > stepEnd) break;
+      const nextTurn = this.deferred ? this.deferred.t : Infinity;
+      if (Math.min(nextInput, nextTurn) > stepEnd) break;
+      if (nextTurn <= nextInput) {
+        // the scheduled turn of an early tap
+        const d = this.deferred as { t: number; turnIndex: number; delta: number };
+        this.deferred = null;
+        this.moveTo(d.t, events);
+        if (!this.alive || this.cleared) break;
+        this.turn(d.t, d.turnIndex, d.delta, events, true);
+        continue;
+      }
       let ti = this.inputs.shift() as number;
       if (ti < this.time - 1e-6) {
         // Delivered late (e.g. the event was stuck behind a long frame): apply now.
@@ -176,11 +216,12 @@ export class Sim {
       events.push({ type: 'ignored', t, reason: 'not-moving' });
       return;
     }
-    this.axis = (1 - this.axis) as Axis;
-    this.legX = this.x;
-    this.legZ = this.z;
-    this.legDist = this.route.speed.distanceAt(Math.max(t, this.moveStart));
-    this.trail.push({ x: this.x, z: this.z, t });
+    // A second tap while an early turn is still pending: that turn happens first, right now.
+    if (this.deferred) {
+      const d = this.deferred;
+      this.deferred = null;
+      this.turn(t, d.turnIndex, d.delta, events, true);
+    }
     // Timing judgement: nearest not-yet-judged charted turn inside the window.
     const times = this.route.turnTimes;
     let best = -1;
@@ -200,7 +241,73 @@ export class Sim {
       this.firstUnjudged = best + 1;
     }
     this.lastTapJudged = { turnIndex: best, delta };
-    events.push({ type: 'turn', t, x: this.x, z: this.z, axis: this.axis, turnIndex: best, deltaSec: delta });
+    // Resonance pull, early half: a tap ahead of its note takes effect part of the way toward
+    // the note, so the turn lands closer to the charted corner. (The late half is the slide in turn().)
+    // Only a tap that would already be good on its own is helped: the head must be on the corner
+    // pad, where turning at once would land inside the next leg. The pull never rescues a miss.
+    const helped = this.pull > 0 && this.onPad(best);
+    if (helped && delta !== null && delta < 0) {
+      this.deferred = { t: t - this.pull * delta, turnIndex: best, delta };
+      return;
+    }
+    this.turn(t, best, delta, events, helped);
+  }
+
+  /**
+   * Turn the head at song time t.
+   *
+   * Resonance pull: the head always travels at the song's speed, so compared with a perfect run
+   * it is never ahead or behind, only displaced sideways (along the anti-diagonal). A turn that
+   * answers a charted corner slides the head a fraction of that displacement back toward the
+   * ideal track. Progress along the journey, and so the sync with the music, is untouched.
+   */
+  private turn(t: number, turnIndex: number, delta: number | null, events: SimEvent[], slide: boolean): void {
+    const r = this.route;
+    let pullX = 0;
+    let pullZ = 0;
+    const fromX = this.x;
+    const fromZ = this.z;
+    if (slide) {
+      const ideal = r.pointAtTime(t);
+      const hx = this.x + this.pull * (ideal.x - this.x);
+      const hz = this.z + this.pull * (ideal.z - this.z);
+      if (this.canStand(hx, hz)) {
+        pullX = hx - this.x;
+        pullZ = hz - this.z;
+        this.x = hx;
+        this.z = hz;
+      }
+    }
+    // The ribbon's corner: the old leg (on its own line) meets the new leg (on the pulled line).
+    const cornerX = this.axis === AXIS_X ? this.x : fromX;
+    const cornerZ = this.axis === AXIS_X ? fromZ : this.z;
+    this.axis = (1 - this.axis) as Axis;
+    this.legX = this.x;
+    this.legZ = this.z;
+    this.legDist = r.speed.distanceAt(Math.max(t, this.moveStart));
+    this.trail.push({ x: cornerX, z: cornerZ, t });
+    events.push({ type: 'turn', t, x: cornerX, z: cornerZ, axis: this.axis, turnIndex, deltaSec: delta, pullX, pullZ });
+  }
+
+  /** True if the head is on the pad of charted corner k, travelling toward it. */
+  private onPad(k: number): boolean {
+    if (k < 0) return false;
+    const r = this.route;
+    const c = r.corners[k];
+    if (c.axisAfter === this.axis) return false;
+    const off = this.axis === AXIS_X ? this.x - c.x : this.z - c.z;
+    return Math.abs(off) <= c.toleranceSec * r.speed.speedAt(c.t) + 1e-9;
+  }
+
+  /** True if the head may be placed at (x, z): on the path and clear of every solid obstacle. */
+  private canStand(x: number, z: number): boolean {
+    const r = this.route;
+    if (supportedDistance(r.rects, x, z, AXIS_X, 0) === 0) return false;
+    for (const o of r.obstacles) {
+      if (o.openTime !== undefined && this.time >= o.openTime) continue;
+      if (sweepObstacle(o, AXIS_X, x, z, 0, r.headRadius) !== Infinity) return false;
+    }
+    return true;
   }
 
   /** Sweep the head from the current time to `tEnd` along the current axis. */

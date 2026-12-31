@@ -1,47 +1,47 @@
 {
  "conservatory": {
-  "lufs": -15.00000002140154,
-  "truePeakDb": -1.1839050978346957,
-  "samplePeakDb": -1.2999999999999992,
+  "lufs": -15.000000255871264,
+  "truePeakDb": -1.4959912093526104,
+  "samplePeakDb": -1.6999999999999995,
   "m4aSyncShiftMs": 0.0,
-  "m4aBytes": 1515241,
+  "m4aBytes": 1513653,
   "mp3SyncShiftMs": 0.0,
-  "mp3Bytes": 1369838,
+  "mp3Bytes": 1428738,
   "durationSec": 82.8,
   "syncOnsetSec": 0.30002,
   "cueAlignMaxAbsMs": 1.27,
   "cueAlignMeanMs": 0.721,
-  "m4aSha256": "c70a987cc677442d9619ae76ad7ce68199b3d0d8fea3cc70bf46534da4df6f7f",
-  "mp3Sha256": "e670dfde4552ff3608fa41e011f33d403a7cf3e81cb14b9e3655d7a433a52e89"
+  "m4aSha256": "5dc8e0e43069c807b2669b424cc18c29490645eb4a9f68f2b4804d2ccff932b4",
+  "mp3Sha256": "23a0c6be18167021006d44652823d29f9b129cfa8ebac669a693d20d52472139"
  },
  "estuary": {
-  "lufs": -15.00000027121425,
-  "truePeakDb": -1.0108332461781826,
-  "samplePeakDb": -1.3000000000000003,
+  "lufs": -15.000005422829362,
+  "truePeakDb": -1.1428368247373437,
+  "samplePeakDb": -1.6999999999999995,
   "m4aSyncShiftMs": 0.0,
-  "m4aBytes": 1596970,
+  "m4aBytes": 1553627,
   "mp3SyncShiftMs": 0.0,
-  "mp3Bytes": 1550760,
+  "mp3Bytes": 1609828,
   "durationSec": 85.99,
   "syncOnsetSec": 0.30002,
   "cueAlignMaxAbsMs": 1.111,
   "cueAlignMeanMs": 0.496,
-  "m4aSha256": "cd5ba4ddf689c3500a250c0322c28e0e33acd44b10ed3dbff228c91f0311c434",
-  "mp3Sha256": "cd2151fbf0a769603131fa8c90885d55ed5f9a23e646b55a47b15c759b7ead2e"
+  "m4aSha256": "13702a7d5f0b002c2031834c96159bd7210e71ffeacf947380ec3196d87202d6",
+  "mp3Sha256": "1c6b214fe306ff195c27135ea3069caef7772d1fef3f919291b0b1e857650968"
  },
  "archive": {
-  "lufs": -15.000000001066544,
-  "truePeakDb": -1.2854572680930092,
-  "samplePeakDb": -1.3000000000000003,
+  "lufs": -15.000000000297979,
+  "truePeakDb": -1.5654232350595911,
+  "samplePeakDb": -1.6999999999999995,
   "m4aSyncShiftMs": 0.0,
-  "m4aBytes": 1753663,
+  "m4aBytes": 1753701,
   "mp3SyncShiftMs": 0.0,
-  "mp3Bytes": 1634487,
+  "mp3Bytes": 1714134,
   "durationSec": 94.891,
   "syncOnsetSec": 0.30002,
   "cueAlignMaxAbsMs": 1.315,
   "cueAlignMeanMs": 0.662,
-  "m4aSha256": "1db9718926777b318248ec56dcb957fe4f625ada63a9e1eedc5464406fbc4c83",
-  "mp3Sha256": "8ab1e36defcb5b89d3c17794b26496711916c08b14faa21e79127fda059717bb"
+  "m4aSha256": "c0bfa63c835a184aac853bea1ceaab40cbc5c533ec2cad9b752e841678e6cbb3",
+  "mp3Sha256": "df595a7ac8fcb65dda15ccdaa3e90d3c540cb446fe2e1c69c6f481e6200e83c7"
  }
 }

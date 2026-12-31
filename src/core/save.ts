@@ -23,6 +23,8 @@ export interface Settings {
   quality: 'auto' | 'low' | 'medium' | 'high';
   reducedMotion: boolean;
   routePreview: boolean;
+  /** Show the timing grade of each turn (perfect / good / ok, early or late). */
+  showJudge: boolean;
   freePlay: boolean;
   /** Calibrated audio latency: how much later the player hears/taps than scheduled (ms). */
   audioOffsetMs: number;
@@ -50,6 +52,7 @@ export function defaultSettings(): Settings {
     quality: 'auto',
     reducedMotion: false,
     routePreview: true,
+    showJudge: true,
     freePlay: false,
     audioOffsetMs: 0,
     inputOffsetMs: 0,
@@ -107,6 +110,7 @@ function sanitizeSettings(v: unknown): Settings {
     quality: oneOf(v.quality, ['auto', 'low', 'medium', 'high'] as const, d.quality),
     reducedMotion: bool(v.reducedMotion, d.reducedMotion),
     routePreview: bool(v.routePreview, d.routePreview),
+    showJudge: bool(v.showJudge, d.showJudge),
     freePlay: bool(v.freePlay, d.freePlay),
     audioOffsetMs: num(v.audioOffsetMs, 0, -300, 500),
     inputOffsetMs: num(v.inputOffsetMs, 0, -200, 200),

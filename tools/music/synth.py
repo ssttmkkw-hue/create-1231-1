@@ -536,6 +536,52 @@ def ping_pong(send, delay_sec, feedback=0.42, repeats=6, damp=3500.0):
     return out
 
 
+def _biquad(x, b, a):
+    if x.ndim == 1:
+        return signal.lfilter(b, a, x)
+    return np.stack([signal.lfilter(b, a, x[:, c]) for c in range(x.shape[1])], axis=1)
+
+
+def shelf(x, fc, gain_db, high=True, slope=0.8):
+    """Causal RBJ shelving filter (no pre-ringing, so the silence before the sync marker stays silent)."""
+    if abs(gain_db) < 1e-6:
+        return x
+    A = 10 ** (gain_db / 40)
+    w0 = 2 * np.pi * fc / SR
+    cs, sn = np.cos(w0), np.sin(w0)
+    alpha = sn / 2 * np.sqrt((A + 1 / A) * (1 / slope - 1) + 2)
+    k = 2 * np.sqrt(A) * alpha
+    if high:
+        b = [A * ((A + 1) + (A - 1) * cs + k), -2 * A * ((A - 1) + (A + 1) * cs), A * ((A + 1) + (A - 1) * cs - k)]
+        a = [(A + 1) - (A - 1) * cs + k, 2 * ((A - 1) - (A + 1) * cs), (A + 1) - (A - 1) * cs - k]
+    else:
+        b = [A * ((A + 1) - (A - 1) * cs + k), 2 * A * ((A - 1) - (A + 1) * cs), A * ((A + 1) - (A - 1) * cs - k)]
+        a = [(A + 1) + (A - 1) * cs + k, -2 * ((A - 1) + (A + 1) * cs), (A + 1) + (A - 1) * cs - k]
+    return _biquad(x, np.array(b) / a[0], np.array(a) / a[0])
+
+
+def bell(x, fc, gain_db, q=1.0):
+    """Causal RBJ peaking filter."""
+    if abs(gain_db) < 1e-6:
+        return x
+    A = 10 ** (gain_db / 40)
+    w0 = 2 * np.pi * fc / SR
+    alpha = np.sin(w0) / (2 * q)
+    b = [1 + alpha * A, -2 * np.cos(w0), 1 - alpha * A]
+    a = [1 + alpha / A, -2 * np.cos(w0), 1 - alpha / A]
+    return _biquad(x, np.array(b) / a[0], np.array(a) / a[0])
+
+
+def widen(x, amount, above=180.0):
+    """Scale the side signal above `above` Hz (bass stays mono-compatible). amount 1 = unchanged."""
+    if abs(amount - 1) < 1e-6:
+        return x
+    mid = (x[:, 0] + x[:, 1]) / 2
+    side = (x[:, 0] - x[:, 1]) / 2
+    side = side + (amount - 1) * hp(side, above)
+    return np.stack((mid + side, mid - side), axis=1)
+
+
 def true_peak_db(x):
     up = signal.resample_poly(x, 4, 1, axis=0)
     return 20 * np.log10(max(1e-12, np.max(np.abs(up))))
@@ -553,7 +599,7 @@ def limiter(x, ceiling_db=-1.3, look=0.004):
     return x * g[:, None]
 
 
-def master(x, target_lufs=-15.0, ceiling_db=-1.3):
+def master(x, target_lufs=-15.0, ceiling_db=-1.7):
     import pyloudnorm as pyln
     x = np.stack((hp(x[:, 0], 28), hp(x[:, 1], 28)), axis=1)
     meter = pyln.Meter(SR)

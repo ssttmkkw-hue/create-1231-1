@@ -224,7 +224,11 @@ CUES = [
 def main():
     song = build()
     ir = S.reverb_ir(rt60=3.0, predelay=0.025, damping=0.5, seed=9)
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85)
+    # Fader ride: the verse sits back, the break drops away, the build climbs into the drop.
+    rides = [(-4, -2.5), (16, -2.5), (17, -1.5), (48, -1.5), (49, 0.0), (80, 0.0), (81, -3.5), (108, -3.5),
+             (112, -2.5), (127.5, 0.5), (128, 3.0), (176, 3.0), (178, 0.5), (192, 0.0)]
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=7.0, air_hz=4500, mud_db=-3.0, mud_hz=400,
+                          width=1.2, rides=rides)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.3,

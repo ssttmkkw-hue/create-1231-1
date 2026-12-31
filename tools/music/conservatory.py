@@ -173,11 +173,12 @@ PICKUPS = [2, 5, 9, 13, 17, 23, 30, 34.5, 39, 46.75, 49, 57, 62.75, 68, 76, 83, 
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.4, predelay=0.02, damping=0.6, seed=3)
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.9)
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.9, air_db=6.0, air_hz=5000, width=1.15)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.75,
-        tolerance=[(0, 150), (32, 140), (64, 150), (80, 125), (108, 150)],
+        # The first world is the welcome mat: generous windows, tightening only for the climax.
+        tolerance=[(0, 160), (32, 150), (64, 160), (80, 140), (108, 160)],
         phrases=PHRASES, pickups=PICKUPS, cues=CUES, finish_beat=116,
         names={'zh': '晨露温室', 'en': 'Dewglass Conservatory'},
         meta={'key': 'D major', 'composer': 'Resonant Atlas project (original, procedurally rendered)',

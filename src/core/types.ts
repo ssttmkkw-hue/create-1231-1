@@ -50,6 +50,8 @@ export interface ChartV1 {
     difficulty?: number;
     headRadius?: number;
     finishPadBeats?: number;
+    /** Resonance pull override, 0..1 (see sim.ts DEFAULT_PULL). */
+    pull?: number;
     [k: string]: unknown;
   };
   audio: {

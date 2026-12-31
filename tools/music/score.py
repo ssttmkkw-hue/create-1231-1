@@ -176,7 +176,13 @@ def balance_report(song: Song):
 
 
 def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay_fb=0.4, rev_gain=1.0,
-           target_lufs=-15.0):
+           target_lufs=-15.0, air_db=0.0, air_hz=5500.0, mud_db=0.0, mud_hz=380.0, low_db=0.0, low_hz=90.0,
+           width=1.0, rides=None):
+    """Mix bus: reverb and delay returns, tone shaping, section rides, loudness master.
+
+    air/mud/low are gentle bus EQ moves, width scales the side signal, and `rides` is a list of
+    (beat, dB) points: a slow fader ride that gives the song its dynamic arc.
+    """
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(build_dir, exist_ok=True)
     m = song.mix
@@ -186,6 +192,15 @@ def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay
     x = m.dry + wet + dl + dl_rev
     # hard digital silence before the sync marker (first count-in tick)
     x[: int((song.lead_silence - 0.002) * SR)] = 0.0
+    x = synth.shelf(x, air_hz, air_db, high=True)
+    x = synth.bell(x, mud_hz, mud_db, q=0.9)
+    x = synth.shelf(x, low_hz, low_db, high=False)
+    x = synth.widen(x, width)
+    if rides:
+        tt = np.array([song.t(b) for b, _ in rides])
+        gg = np.array([g for _, g in rides], dtype=float)
+        ride = np.interp(np.arange(len(x)) / SR, tt, gg)
+        x = x * (10 ** (ride / 20))[:, None]
     x, stats = synth.master(x, target_lufs)
     fade = int(1.5 * SR)
     x[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2

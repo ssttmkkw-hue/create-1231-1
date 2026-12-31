@@ -14,6 +14,7 @@ export class Head {
   private fallDir = new THREE.Vector2();
   private fallSpeed = 0;
   private spin = 0;
+  private flashT = 0;
   readonly radius: number;
 
   constructor(radius: number, color: number) {
@@ -52,6 +53,11 @@ export class Head {
     this.halo.material.opacity = 0.55;
   }
 
+  /** Instant acknowledgement of a tap (cosmetic). */
+  flash(strength = 1): void {
+    this.flashT = Math.max(this.flashT, strength);
+  }
+
   /** Cosmetic only: the run is already over when this starts. */
   startFall(axis: number, speed: number, bump: boolean): void {
     this.falling = true;
@@ -64,9 +70,12 @@ export class Head {
   update(dt: number, beatPulse: number): void {
     this.spin += dt * 2.2;
     this.core.rotation.set(this.spin * 0.7, this.spin, 0);
-    const s = 1 + beatPulse * 0.12;
+    this.flashT = Math.max(0, this.flashT - dt * 5.5);
+    const f = this.flashT * this.flashT;
+    const s = 1 + beatPulse * 0.12 + f * 0.38;
     this.core.scale.setScalar(s);
-    this.halo.scale.setScalar(this.radius * (7 + beatPulse * 1.6));
+    this.halo.scale.setScalar(this.radius * (7 + beatPulse * 1.6 + f * 5));
+    if (!this.falling) this.halo.material.opacity = 0.55 + f * 0.4;
     if (this.falling) {
       this.vy -= 22 * dt;
       this.fallSpeed *= Math.exp(-dt * 0.8);
@@ -243,6 +252,64 @@ export class Markers {
     });
     this.rings[0].geometry.dispose();
     this.arrows[0].geometry.dispose();
+  }
+}
+
+/** Expanding rings on the path where the ribbon turned: bigger and brighter for cleaner timing. */
+export class Ripples {
+  readonly group = new THREE.Group();
+  private tex = ringTexture();
+  private rings: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; age: number; life: number; from: number; to: number }[] = [];
+  private next = 0;
+
+  constructor(count = 6) {
+    const geo = new THREE.PlaneGeometry(1, 1);
+    geo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, opacity: 0, toneMapped: false, blending: THREE.AdditiveBlending });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.visible = false;
+      mesh.renderOrder = 2;
+      this.rings.push({ mesh, mat, age: 0, life: 0, from: 1, to: 2 });
+      this.group.add(mesh);
+    }
+  }
+
+  spawn(x: number, z: number, color: number, strength: number): void {
+    const r = this.rings[this.next];
+    this.next = (this.next + 1) % this.rings.length;
+    r.mesh.position.set(x, 0.03, z);
+    r.mat.color.set(color);
+    r.age = 0;
+    r.life = 0.32 + strength * 0.26;
+    r.from = 0.5;
+    r.to = 1.3 + strength * 1.9;
+    r.mesh.visible = true;
+  }
+
+  update(dt: number): void {
+    for (const r of this.rings) {
+      if (!r.mesh.visible) continue;
+      r.age += dt;
+      const k = r.age / r.life;
+      if (k >= 1) {
+        r.mesh.visible = false;
+        continue;
+      }
+      const e = 1 - (1 - k) * (1 - k);
+      r.mesh.scale.setScalar(r.from + (r.to - r.from) * e);
+      r.mat.opacity = (1 - k) * 0.85;
+    }
+  }
+
+  clear(): void {
+    for (const r of this.rings) r.mesh.visible = false;
+  }
+
+  dispose(): void {
+    this.tex.dispose();
+    this.rings[0].mesh.geometry.dispose();
+    for (const r of this.rings) r.mat.dispose();
   }
 }
 
