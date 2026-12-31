@@ -1,0 +1,259 @@
+"""Score DSL, song timeline and chart/audio export for Resonant Atlas.
+
+A voice is written as a compact string:
+
+    "F#4:1 A4:1 D5:2! | E5:1! D5:1 B4:2!"
+
+  token   = pitches ':' beats [flags]
+  pitches = note name, chord 'D3+A3+F#4', or 'r' for a rest
+  beats   = duration in quarter-note beats (decimals allowed)
+  flags   = '!' this onset is a TURN in the chart
+            '>' accent, '<' soft, '~' legato (played 1.0 of its length)
+  '|'     = bar line (checked against the meter)
+
+The chart is derived from the score, never the other way round: every turn
+timestamp is the onset of a note that is really played in the mix.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from dataclasses import dataclass, field
+
+import numpy as np
+from scipy.io import wavfile
+
+import synth
+from synth import SR, Mix, note_to_midi, midi_to_name, hz
+
+
+@dataclass
+class Note:
+    beat: float
+    dur: float
+    pitches: list[int]
+    vel: float = 0.7
+    turn: bool = False
+    legato: bool = False
+
+
+def parse(text: str, start: float = 0.0, beats_per_bar: int = 4, vel: float = 0.7, check_bars=True) -> list[Note]:
+    notes: list[Note] = []
+    beat = start
+    bar_start = start
+    for tok in text.split():
+        if tok == '|':
+            if check_bars and abs((beat - bar_start) - beats_per_bar) > 1e-6:
+                raise ValueError(f'bar length {beat - bar_start} != {beats_per_bar} before beat {beat} in: {text[:60]}...')
+            bar_start = beat
+            continue
+        body, _, rest = tok.partition(':')
+        flags = ''
+        while rest and rest[-1] in '!><~':
+            flags = rest[-1] + flags
+            rest = rest[:-1]
+        dur = float(rest)
+        if body != 'r':
+            v = vel * (1.18 if '>' in flags else 1.0) * (0.78 if '<' in flags else 1.0)
+            notes.append(Note(beat, dur, [note_to_midi(p) for p in body.split('+')], min(v, 1.0), '!' in flags, '~' in flags))
+        beat += dur
+    return notes
+
+
+@dataclass
+class Song:
+    id: str
+    bpm: float
+    beats_per_bar: int = 4
+    countin_beats: int = 4
+    lead_silence: float = 0.30
+    total_beats: float = 0.0
+    tail_sec: float = 4.5
+    turns: dict = field(default_factory=dict)
+    score_dump: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        self.spb = 60.0 / self.bpm
+        self.beat_zero = self.lead_silence + self.countin_beats * self.spb
+        self.duration = self.beat_zero + self.total_beats * self.spb + self.tail_sec
+        self.mix = Mix(self.duration)
+        self._rng = np.random.default_rng(hash(self.id) % 10000 + 11)
+
+    def t(self, beat: float) -> float:
+        return self.beat_zero + beat * self.spb
+
+    def play(self, name, fn, notes, gain=1.0, pan=0.0, rev=0.2, dly=0.0, transpose=0, humanize=0.004,
+             vel_jitter=0.06, gate=0.92, spread=0.0, strum=0.0, stem=None, record=True):
+        """Render a parsed voice. Turn-flagged onsets are never humanised."""
+        if record:
+            self.score_dump.setdefault(name, [])
+        for nt in notes:
+            if record:
+                self.score_dump[name].append({
+                    'beat': round(nt.beat, 4), 'dur': nt.dur,
+                    'notes': [midi_to_name(p + transpose) for p in nt.pitches],
+                    'vel': round(nt.vel, 3), **({'turn': True} if nt.turn else {}),
+                })
+            if nt.turn:
+                key = round(nt.beat, 6)
+                top = max(nt.pitches) + transpose
+                prev = self.turns.get(key)
+                if prev is None or top > prev['midi']:
+                    self.turns[key] = {'beat': nt.beat, 'midi': top, 'voice': name}
+            dur_sec = nt.dur * self.spb * (1.0 if nt.legato else gate)
+            for j, p in enumerate(sorted(nt.pitches)):
+                off = 0.0 if nt.turn else float(self._rng.normal(0, humanize))
+                off += strum * j
+                v = float(np.clip(nt.vel * (1 + self._rng.normal(0, vel_jitter)), 0.05, 1.0))
+                x = fn(hz(p + transpose), dur_sec, v)
+                pn = pan + (spread * ((p % 12) / 11.0 - 0.5) * 2 if spread else 0.0)
+                self.mix.add(x, self.t(nt.beat) + off, gain, pn, rev, dly, stem or name)
+
+    def hit(self, fn_or_buf, beats, gain=1.0, pan=0.0, rev=0.1, dly=0.0, jitter=0.0, **kw):
+        for b in beats:
+            x = fn_or_buf(**kw) if callable(fn_or_buf) else fn_or_buf
+            g = gain * (1 + float(self._rng.normal(0, 0.05)))
+            self.mix.add(x, self.t(b) + (float(self._rng.normal(0, jitter)) if jitter else 0.0), g, pan, rev, dly, 'percussion')
+
+    def cues(self, fn, gain=0.5, pan=0.0, rev=0.25, transpose=12, lo=72, hi=96):
+        """One consistent, pitched accent on every turn onset (stem 'cue')."""
+        for key in sorted(self.turns):
+            tn = self.turns[key]
+            m = tn['midi'] + transpose
+            while m < lo:
+                m += 12
+            while m > hi:
+                m -= 12
+            self.mix.add(fn(hz(m), 0.3, 0.8), self.t(tn['beat']), gain, pan, rev, 0.0, 'cue')
+
+    def turn_list(self):
+        return [self.turns[k] for k in sorted(self.turns)]
+
+
+def first_onset(x, limit_sec=1.5, frac=0.25):
+    """Sync-marker detector shared (same algorithm) with the web runtime."""
+    mono = np.abs(x if x.ndim == 1 else x.mean(axis=1))
+    seg = mono[: int(limit_sec * SR)]
+    thr = frac * seg.max()
+    return int(np.argmax(seg >= thr)) / SR
+
+
+def cue_alignment(song: Song):
+    """Measure the cue-stem onset against every authored turn time (ms).
+
+    The cue stem is high-passed so the ringing tail of the previous cue does not
+    mask the attack; the onset is the steepest 2 ms energy rise in a +/-50 ms window.
+    """
+    stem = song.mix.stems.get('cue')
+    errs = []
+    if stem is None:
+        return errs
+    e = np.abs(synth.hp(stem, 1800, 4))
+    w = int(0.002 * SR)
+    e = np.convolve(e, np.ones(w) / w, mode='full')[: len(e)]  # causal 2 ms mean
+    rise = e - np.concatenate((np.zeros(w), e[:-w]))
+    for tn in song.turn_list():
+        i = int(round(song.t(tn['beat']) * SR))
+        a, b = max(0, i - int(0.05 * SR)), i + int(0.05 * SR)
+        idx = a + int(np.argmax(rise[a:b]))
+        # the causal mean peaks its rise ~w samples after the true onset
+        errs.append((idx - w - i) / SR * 1000.0)
+    return errs
+
+
+def balance_report(song: Song):
+    rows = []
+    for name, buf in sorted(song.mix.stems.items()):
+        active = np.abs(buf) > 1e-4
+        if active.sum() < 100:
+            continue
+        rms = np.sqrt(np.mean(buf[active] ** 2))
+        rows.append((name, round(20 * np.log10(rms), 1), round(20 * np.log10(np.max(np.abs(buf))), 1),
+                     round(active.mean() * 100)))
+    return rows
+
+
+def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay_fb=0.4, rev_gain=1.0,
+           target_lufs=-15.0):
+    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(build_dir, exist_ok=True)
+    m = song.mix
+    wet = synth.apply_reverb(m.rev, ir) * rev_gain
+    dl = synth.ping_pong(m.dly, delay_beats * song.spb, delay_fb)
+    dl_rev = synth.apply_reverb(dl * 0.25, ir)
+    x = m.dry + wet + dl + dl_rev
+    # hard digital silence before the sync marker (first count-in tick)
+    x[: int((song.lead_silence - 0.002) * SR)] = 0.0
+    x, stats = synth.master(x, target_lufs)
+    fade = int(1.5 * SR)
+    x[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2
+    sync = first_onset(x)
+    wav = os.path.join(build_dir, f'{song.id}.wav')
+    wavfile.write(wav, SR, np.round(np.clip(x, -1, 1) * 32767).astype(np.int16))
+    files = []
+    for ext, args in (('m4a', ['-c:a', 'aac', '-b:a', '144k', '-movflags', '+faststart']),
+                      ('mp3', ['-c:a', 'libmp3lame', '-q:a', '4'])):
+        dst = os.path.join(out_dir, f'track.{ext}')
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', wav, *args, dst], check=True)
+        files.append(f'track.{ext}')
+        # decode back and measure where the sync marker landed after the codec
+        tmp = os.path.join(build_dir, f'{song.id}.{ext}.wav')
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', dst, '-ar', str(SR), tmp], check=True)
+        _, dec = wavfile.read(tmp)
+        stats[f'{ext}SyncShiftMs'] = round((first_onset(dec.astype(float) / 32768) - sync) * 1000, 2)
+        stats[f'{ext}Bytes'] = os.path.getsize(dst)
+    errs = cue_alignment(song)
+    stats.update({
+        'durationSec': round(len(x) / SR, 3),
+        'syncOnsetSec': round(sync, 5),
+        'cueAlignMaxAbsMs': round(float(np.max(np.abs(errs))), 3) if errs else None,
+        'cueAlignMeanMs': round(float(np.mean(errs)), 3) if errs else None,
+    })
+    return files, stats
+
+
+def write_chart(song: Song, files, stats, out_dir, *, units_per_beat, tolerance, phrases, pickups, cues,
+                finish_beat, start_beat=0.0, initial_axis='x', obstacles=(), names=None, meta=None, widen=()):
+    turns = [{'beat': round(t['beat'], 6), 'note': midi_to_name(t['midi']), 'voice': t['voice']}
+             for t in song.turn_list()]
+    chart = {
+        'format': 'resonant-atlas-chart',
+        'version': 1,
+        'id': song.id,
+        'name': names or {},
+        'meta': meta or {},
+        'audio': {
+            'files': files,
+            'durationSec': stats['durationSec'],
+            'sampleRate': SR,
+            'syncOnsetSec': stats['syncOnsetSec'],
+            'lufs': round(stats['lufs'], 2),
+            'truePeakDb': round(stats['truePeakDb'], 2),
+        },
+        'meter': {'beatsPerBar': song.beats_per_bar, 'beatUnit': 4},
+        'tempoMap': [{'beat': 0, 'bpm': song.bpm}],
+        'beatZeroSec': round(song.beat_zero, 6),
+        'countInBeats': song.countin_beats,
+        'startBeat': start_beat,
+        'finishBeat': finish_beat,
+        'speedMap': [{'beat': start_beat, 'unitsPerSec': round(units_per_beat * song.bpm / 60.0, 6)}],
+        'initialAxis': initial_axis,
+        'turns': turns,
+        'tolerance': [{'beat': b, 'ms': ms} for b, ms in tolerance],
+        'phrases': phrases,
+        'pickups': [{'beat': b} for b in pickups],
+        'obstacles': list(obstacles),
+        'cues': cues,
+    }
+    with open(os.path.join(out_dir, 'chart.json'), 'w') as f:
+        json.dump(chart, f, indent=1, ensure_ascii=False)
+    return chart
+
+
+def write_score(song: Song, path, extra=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump({'id': song.id, 'bpm': song.bpm, 'meter': f'{song.beats_per_bar}/4',
+                   'note': 'beat 0 = first downbeat after the count-in; durations in quarter-note beats',
+                   **(extra or {}), 'voices': song.score_dump}, f, indent=None, separators=(',', ':'))

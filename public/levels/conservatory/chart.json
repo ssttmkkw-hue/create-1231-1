@@ -1,0 +1,634 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "conservatory",
+ "name": {
+  "zh": "晨露温室",
+  "en": "Dewglass Conservatory"
+ },
+ "meta": {
+  "key": "D major",
+  "composer": "Resonant Atlas project (original, procedurally rendered)",
+  "instruments": [
+   "felt piano",
+   "celesta",
+   "string ensemble",
+   "brushed percussion",
+   "pizzicato bass"
+  ],
+  "difficulty": 1,
+  "headRadius": 0.2,
+  "finishPadBeats": 3
+ },
+ "audio": {
+  "files": [
+   "track.m4a",
+   "track.mp3"
+  ],
+  "durationSec": 82.8,
+  "sampleRate": 44100,
+  "syncOnsetSec": 0.30002,
+  "lufs": -15.0,
+  "truePeakDb": -1.19
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 96
+  }
+ ],
+ "beatZeroSec": 2.8,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 116,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 6.0
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 6.0,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 8.0,
+   "note": "G4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 10.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "C#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 14.0,
+   "note": "A4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 16.0,
+   "note": "F#4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 18.0,
+   "note": "F#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "G5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 22.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 26.0,
+   "note": "C#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 27.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 28.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 32,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 33.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 35.0,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "A4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 38.0,
+   "note": "F#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 40.0,
+   "note": "G5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 41.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 43.0,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "C#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 45.5,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 48.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 50.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 51.0,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 52.0,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 53.0,
+   "note": "G5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 55.0,
+   "note": "D5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 58.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "C#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 61.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 62.0,
+   "note": "A5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 64,
+   "note": "F#5",
+   "voice": "celesta_call"
+  },
+  {
+   "beat": 66.0,
+   "note": "B4",
+   "voice": "celesta_call"
+  },
+  {
+   "beat": 70.0,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 72.0,
+   "note": "G5",
+   "voice": "celesta_call"
+  },
+  {
+   "beat": 74.0,
+   "note": "B4",
+   "voice": "celesta_call"
+  },
+  {
+   "beat": 78.0,
+   "note": "E5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 79.0,
+   "note": "A5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 80,
+   "note": "F#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 81.0,
+   "note": "A5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 82.0,
+   "note": "D6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 84.0,
+   "note": "E6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 85.0,
+   "note": "D6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 86.0,
+   "note": "B5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 88.0,
+   "note": "G5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 90.0,
+   "note": "D6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 91.5,
+   "note": "E6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 92.0,
+   "note": "C#6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 94.0,
+   "note": "A5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 96.0,
+   "note": "F#5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 97.0,
+   "note": "A5",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 98.0,
+   "note": "F#6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 100.0,
+   "note": "G6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 101.0,
+   "note": "F#6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 102.0,
+   "note": "D6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 104.0,
+   "note": "E6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 106.0,
+   "note": "C#6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 107.0,
+   "note": "E6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 108.0,
+   "note": "D6",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 112,
+   "note": "B4",
+   "voice": "piano_lead"
+  },
+  {
+   "beat": 114.0,
+   "note": "G5",
+   "voice": "piano_lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 150
+  },
+  {
+   "beat": 32,
+   "ms": 140
+  },
+  {
+   "beat": 64,
+   "ms": 150
+  },
+  {
+   "beat": 80,
+   "ms": 125
+  },
+  {
+   "beat": 108,
+   "ms": 150
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "A1",
+   "name": {
+    "zh": "晨光 · 主题",
+    "en": "First light · theme"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 16,
+   "id": "A2",
+   "name": {
+    "zh": "主题 · 应答",
+    "en": "Theme · answer"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 32,
+   "id": "B1",
+   "name": {
+    "zh": "蕨径 · 展开",
+    "en": "Fern walk · development"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 48,
+   "id": "B2",
+   "name": {
+    "zh": "展开 · 推进",
+    "en": "Development · lift"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 64,
+   "id": "C",
+   "name": {
+    "zh": "镜池 · 对答",
+    "en": "Mirror pool · call & response"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 80,
+   "id": "D1",
+   "name": {
+    "zh": "穹顶开启 · 高潮",
+    "en": "Roof opens · climax"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 96,
+   "id": "D2",
+   "name": {
+    "zh": "高潮 · 回归",
+    "en": "Climax · return"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 108,
+   "id": "CODA",
+   "name": {
+    "zh": "种子之桥 · 尾声",
+    "en": "Seed bridge · coda"
+   },
+   "checkpoint": true
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2
+  },
+  {
+   "beat": 5
+  },
+  {
+   "beat": 9
+  },
+  {
+   "beat": 13
+  },
+  {
+   "beat": 17
+  },
+  {
+   "beat": 23
+  },
+  {
+   "beat": 30
+  },
+  {
+   "beat": 34.5
+  },
+  {
+   "beat": 39
+  },
+  {
+   "beat": 46.75
+  },
+  {
+   "beat": 49
+  },
+  {
+   "beat": 57
+  },
+  {
+   "beat": 62.75
+  },
+  {
+   "beat": 68
+  },
+  {
+   "beat": 76
+  },
+  {
+   "beat": 83
+  },
+  {
+   "beat": 87
+  },
+  {
+   "beat": 93
+  },
+  {
+   "beat": 99
+  },
+  {
+   "beat": 103
+  },
+  {
+   "beat": 110
+  },
+  {
+   "beat": 115
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "light",
+   "value": 0.0
+  },
+  {
+   "beat": 0,
+   "type": "bloom",
+   "zone": 0
+  },
+  {
+   "beat": 16,
+   "type": "bloom",
+   "zone": 1
+  },
+  {
+   "beat": 16,
+   "type": "light",
+   "value": 0.2
+  },
+  {
+   "beat": 32,
+   "type": "bloom",
+   "zone": 2
+  },
+  {
+   "beat": 32,
+   "type": "light",
+   "value": 0.4
+  },
+  {
+   "beat": 48,
+   "type": "bloom",
+   "zone": 3
+  },
+  {
+   "beat": 64,
+   "type": "bloom",
+   "zone": 4
+  },
+  {
+   "beat": 64,
+   "type": "pool",
+   "value": 1
+  },
+  {
+   "beat": 64,
+   "type": "light",
+   "value": 0.55
+  },
+  {
+   "beat": 78,
+   "type": "roof",
+   "value": 1
+  },
+  {
+   "beat": 80,
+   "type": "bloom",
+   "zone": 5
+  },
+  {
+   "beat": 80,
+   "type": "light",
+   "value": 0.85
+  },
+  {
+   "beat": 96,
+   "type": "bloom",
+   "zone": 6
+  },
+  {
+   "beat": 108,
+   "type": "seed",
+   "value": 1
+  },
+  {
+   "beat": 108,
+   "type": "light",
+   "value": 1.0
+  },
+  {
+   "beat": 116,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}
