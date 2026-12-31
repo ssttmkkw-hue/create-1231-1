@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { fromUV, type RouteProfile } from '../core/profile';
 import type { Route } from '../core/route';
 import type { Chart } from '../core/types';
-import { InstanceSet, rng } from '../render/geo';
+import { InstanceSet, MeshBuilder, rng } from '../render/geo';
 
 export const S = Math.SQRT1_2;
 /** Rotation about Y that maps local +X to the sideways axis (+v) and local +Z to the journey axis (+u). */
@@ -227,3 +227,68 @@ export const smooth = (a: number, b: number, x: number): number => {
 };
 
 export const lerpColor = (a: THREE.Color, b: THREE.Color, t: number, out: THREE.Color): THREE.Color => out.copy(a).lerp(b, t);
+
+/** Static painted parts merged into one mesh per journey chunk (cheap to draw, cullable). */
+export class ChunkedBuilder {
+  private chunks = new Map<number, MeshBuilder>();
+
+  constructor(private chunk = 24) {}
+
+  at(u: number): MeshBuilder {
+    const key = Math.floor(u / this.chunk);
+    let b = this.chunks.get(key);
+    if (!b) {
+      b = new MeshBuilder();
+      this.chunks.set(key, b);
+    }
+    return b;
+  }
+
+  build(parent: THREE.Object3D, material: THREE.Material, castShadow = true, receiveShadow = true): void {
+    for (const b of this.chunks.values()) {
+      const mesh = new THREE.Mesh(b.build(), material);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = receiveShadow;
+      parent.add(mesh);
+    }
+  }
+}
+
+/**
+ * A toothed wheel lying in the XZ plane (axis = Y), centred on the origin, resting on y = 0.
+ * Tooth size is set by `module` so wheels with different tooth counts mesh: radius = teeth * module / 2.
+ */
+export function gearGeometry(teeth: number, module = 0.2, thickness = 0.18, spokes = 5): THREE.BufferGeometry {
+  const pitch = (teeth * module) / 2;
+  const tip = pitch + module * 0.55;
+  const root = pitch - module * 0.6;
+  const shape = new THREE.Shape();
+  const step = (Math.PI * 2) / teeth;
+  const pt = (r: number, a: number, first = false) => {
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (first) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  };
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    pt(root, a - step * 0.3, i === 0);
+    pt(tip, a - step * 0.16);
+    pt(tip, a + step * 0.16);
+    pt(root, a + step * 0.3);
+  }
+  shape.closePath();
+  if (spokes > 0 && root > 0.5) {
+    // lightening holes between the spokes
+    const rh = Math.min(root * 0.24, (root * 0.58 * Math.PI) / spokes * 0.62);
+    for (let i = 0; i < spokes; i++) {
+      const a = ((i + 0.5) / spokes) * Math.PI * 2;
+      const hole = new THREE.Path();
+      hole.absarc(Math.cos(a) * root * 0.58, Math.sin(a) * root * 0.58, rh, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+    }
+  }
+  const g = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 6 });
+  g.rotateX(-Math.PI / 2); // extrusion axis -> +Y
+  return g;
+}

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import zlib
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -78,7 +79,7 @@ class Song:
         self.beat_zero = self.lead_silence + self.countin_beats * self.spb
         self.duration = self.beat_zero + self.total_beats * self.spb + self.tail_sec
         self.mix = Mix(self.duration)
-        self._rng = np.random.default_rng(hash(self.id) % 10000 + 11)
+        self._rng = np.random.default_rng(zlib.crc32(self.id.encode()) % 10000 + 11)  # stable across runs
 
     def t(self, beat: float) -> float:
         return self.beat_zero + beat * self.spb
@@ -211,6 +212,21 @@ def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay
         'cueAlignMeanMs': round(float(np.mean(errs)), 3) if errs else None,
     })
     return files, stats
+
+
+def straights(song: "Song", finish_beat: float, min_len: float = 1.0, start_beat: float = 0.0):
+    """Stretches between consecutive turns (and the lead-in / run-out) at least min_len beats long."""
+    beats = [start_beat] + [t['beat'] for t in song.turn_list()] + [finish_beat]
+    return [(a, b) for a, b in zip(beats, beats[1:]) if b - a >= min_len - 1e-9]
+
+
+def auto_pickups(song: "Song", finish_beat: float, count: int, avoid=(), min_len: float = 1.0, clear: float = 0.9):
+    """Evenly spread pickups on the midpoints of straights, never near a turn or an avoided beat."""
+    mids = [round((a + b) / 2, 4) for a, b in straights(song, finish_beat, min_len)]
+    mids = [m for m in mids if 1.0 < m < finish_beat - 0.5 and all(abs(m - x) >= clear for x in avoid)]
+    if count >= len(mids):
+        return mids
+    return [mids[int(round(i * (len(mids) - 1) / (count - 1)))] for i in range(count)]
 
 
 def write_chart(song: Song, files, stats, out_dir, *, units_per_beat, tolerance, phrases, pickups, cues,

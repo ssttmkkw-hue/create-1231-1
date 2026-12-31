@@ -1,0 +1,829 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "estuary",
+ "name": {
+  "zh": "潮汐工坊",
+  "en": "Clockwork Estuary"
+ },
+ "meta": {
+  "key": "E dorian",
+  "composer": "Resonant Atlas project (original, procedurally rendered)",
+  "instruments": [
+   "marimba",
+   "plucked strings",
+   "analog bass",
+   "mechanical percussion",
+   "pad"
+  ],
+  "difficulty": 2,
+  "headRadius": 0.2,
+  "finishPadBeats": 3
+ },
+ "audio": {
+  "files": [
+   "track.m4a",
+   "track.mp3"
+  ],
+  "durationSec": 85.99,
+  "sampleRate": 44100,
+  "syncOnsetSec": 0.30002,
+  "lufs": -15.0,
+  "truePeakDb": -1.01
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 116
+  }
+ ],
+ "beatZeroSec": 2.368966,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 148,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 6.766667
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "D5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 6.0,
+   "note": "B4",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 10.0,
+   "note": "E5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "F#5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 15.0,
+   "note": "D5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 16,
+   "note": "E5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 17.5,
+   "note": "G5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 19.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "A5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 22.0,
+   "note": "E5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "D5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 25.5,
+   "note": "F#5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 27.0,
+   "note": "A5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 28.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 31.0,
+   "note": "B4",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 32.0,
+   "note": "E5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 33.5,
+   "note": "G5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 35.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "C#6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 38.0,
+   "note": "A5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 40.0,
+   "note": "G5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 41.0,
+   "note": "F#5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 43.0,
+   "note": "D5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "E5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 48,
+   "note": "C#5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 49.5,
+   "note": "A5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 51.0,
+   "note": "E5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 52.0,
+   "note": "B4",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 54.0,
+   "note": "G5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "A4",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 57.5,
+   "note": "F#5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 59.0,
+   "note": "D5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "E5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 63.0,
+   "note": "G4",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 64.0,
+   "note": "B4",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 65.5,
+   "note": "G5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 67.0,
+   "note": "B5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 68.0,
+   "note": "A5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 70.0,
+   "note": "C#5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 72.0,
+   "note": "D5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 73.0,
+   "note": "F#5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 75.0,
+   "note": "A5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 76.0,
+   "note": "F#5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 78.0,
+   "note": "B5",
+   "voice": "pluck_lead"
+  },
+  {
+   "beat": 80,
+   "note": "E5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 86.0,
+   "note": "B4",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 88.0,
+   "note": "C#5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 94.0,
+   "note": "D5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 95.0,
+   "note": "F#5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 96,
+   "note": "E6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 97.5,
+   "note": "G6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 99.0,
+   "note": "B6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 100.0,
+   "note": "A6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 102.0,
+   "note": "E6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 104.0,
+   "note": "D6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 105.5,
+   "note": "F#6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 107.0,
+   "note": "A6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 108.0,
+   "note": "B6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 111.0,
+   "note": "B5",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 112.0,
+   "note": "E6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 113.5,
+   "note": "G6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 115.0,
+   "note": "B6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 116.0,
+   "note": "C#7",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 118.0,
+   "note": "A6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 120.0,
+   "note": "G6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 121.0,
+   "note": "F#6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 122.0,
+   "note": "E6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 123.0,
+   "note": "D6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 124.0,
+   "note": "E6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 126.0,
+   "note": "B6",
+   "voice": "marimba_high"
+  },
+  {
+   "beat": 128,
+   "note": "E6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 129.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 130.0,
+   "note": "G5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 131.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 132.0,
+   "note": "A5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 133.5,
+   "note": "C#6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 135.0,
+   "note": "E6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 136.0,
+   "note": "D6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 137.0,
+   "note": "A5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 138.0,
+   "note": "F#5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 139.0,
+   "note": "A5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 140.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 141.5,
+   "note": "D6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 143.0,
+   "note": "F#6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 144,
+   "note": "E6",
+   "voice": "marimba_lead"
+  },
+  {
+   "beat": 146.0,
+   "note": "B5",
+   "voice": "marimba_lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 135
+  },
+  {
+   "beat": 48,
+   "ms": 122
+  },
+  {
+   "beat": 80,
+   "ms": 135
+  },
+  {
+   "beat": 96,
+   "ms": 115
+  },
+  {
+   "beat": 128,
+   "ms": 110
+  },
+  {
+   "beat": 144,
+   "ms": 130
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "启动 · 擒纵",
+    "en": "Wind-up · escapement"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 16,
+   "id": "A1",
+   "name": {
+    "zh": "码头 · 主题",
+    "en": "Quay · theme"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 32,
+   "id": "A2",
+   "name": {
+    "zh": "主题 · 应答",
+    "en": "Theme · answer"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 48,
+   "id": "B1",
+   "name": {
+    "zh": "齿轮廊 · 拨弦",
+    "en": "Gear arcade · plucked"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 64,
+   "id": "B2",
+   "name": {
+    "zh": "拨弦 · 攀升",
+    "en": "Plucked · climb"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 80,
+   "id": "BRIDGE",
+   "name": {
+    "zh": "潮闸",
+    "en": "Tide gates"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 96,
+   "id": "A3",
+   "name": {
+    "zh": "全速 · 再现",
+    "en": "Full steam · reprise"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 112,
+   "id": "A4",
+   "name": {
+    "zh": "再现 · 推进",
+    "en": "Reprise · drive"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 128,
+   "id": "C",
+   "name": {
+    "zh": "机芯疾走",
+    "en": "Clockwork run"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 144,
+   "id": "CODA",
+   "name": {
+    "zh": "潮汐雕塑 · 尾声",
+    "en": "Tidal sculpture · coda"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 11.0
+  },
+  {
+   "beat": 16.75
+  },
+  {
+   "beat": 21.0
+  },
+  {
+   "beat": 26.25
+  },
+  {
+   "beat": 31.5
+  },
+  {
+   "beat": 35.5
+  },
+  {
+   "beat": 40.5
+  },
+  {
+   "beat": 48.75
+  },
+  {
+   "beat": 53.0
+  },
+  {
+   "beat": 58.25
+  },
+  {
+   "beat": 64.75
+  },
+  {
+   "beat": 69.0
+  },
+  {
+   "beat": 75.5
+  },
+  {
+   "beat": 79.0
+  },
+  {
+   "beat": 95.5
+  },
+  {
+   "beat": 99.5
+  },
+  {
+   "beat": 104.75
+  },
+  {
+   "beat": 111.5
+  },
+  {
+   "beat": 115.5
+  },
+  {
+   "beat": 120.5
+  },
+  {
+   "beat": 123.5
+  },
+  {
+   "beat": 129.5
+  },
+  {
+   "beat": 131.5
+  },
+  {
+   "beat": 135.5
+  },
+  {
+   "beat": 138.5
+  },
+  {
+   "beat": 142.25
+  },
+  {
+   "beat": 147.0
+  }
+ ],
+ "obstacles": [
+  {
+   "beat": 83.0,
+   "lateral": 0.0,
+   "radius": 0.0,
+   "kind": "gate",
+   "opensAtBeat": 80.0,
+   "halfDepth": 0.16,
+   "halfSpan": 1.4
+  },
+  {
+   "beat": 91.0,
+   "lateral": 0.0,
+   "radius": 0.0,
+   "kind": "gate",
+   "opensAtBeat": 88.0,
+   "halfDepth": 0.16,
+   "halfSpan": 1.4
+  },
+  {
+   "beat": 29.5,
+   "lateral": 0.863,
+   "radius": 0.12,
+   "kind": "bollard"
+  },
+  {
+   "beat": 46.0,
+   "lateral": -0.863,
+   "radius": 0.12,
+   "kind": "bollard"
+  },
+  {
+   "beat": 61.5,
+   "lateral": 0.776,
+   "radius": 0.12,
+   "kind": "bollard"
+  },
+  {
+   "beat": 74.0,
+   "lateral": -0.776,
+   "radius": 0.12,
+   "kind": "bollard"
+  },
+  {
+   "beat": 109.5,
+   "lateral": 0.728,
+   "radius": 0.12,
+   "kind": "bollard"
+  },
+  {
+   "beat": 125.0,
+   "lateral": -0.728,
+   "radius": 0.12,
+   "kind": "bollard"
+  }
+ ],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "steam",
+   "value": 0.0
+  },
+  {
+   "beat": 0,
+   "type": "power",
+   "value": 0.25
+  },
+  {
+   "beat": 16,
+   "type": "power",
+   "value": 0.5
+  },
+  {
+   "beat": 16,
+   "type": "lamps",
+   "zone": 0
+  },
+  {
+   "beat": 48,
+   "type": "lamps",
+   "zone": 1
+  },
+  {
+   "beat": 48,
+   "type": "power",
+   "value": 0.65
+  },
+  {
+   "beat": 80,
+   "type": "gate",
+   "zone": 0
+  },
+  {
+   "beat": 80,
+   "type": "tide",
+   "value": 0.0
+  },
+  {
+   "beat": 88,
+   "type": "gate",
+   "zone": 1
+  },
+  {
+   "beat": 96,
+   "type": "tide",
+   "value": 1.0
+  },
+  {
+   "beat": 96,
+   "type": "lamps",
+   "zone": 2
+  },
+  {
+   "beat": 96,
+   "type": "power",
+   "value": 0.85
+  },
+  {
+   "beat": 128,
+   "type": "power",
+   "value": 1.0
+  },
+  {
+   "beat": 128,
+   "type": "lamps",
+   "zone": 3
+  },
+  {
+   "beat": 144,
+   "type": "sculpture",
+   "value": 1
+  },
+  {
+   "beat": 148,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}
