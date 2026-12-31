@@ -67,8 +67,8 @@ Settings → Pages → Source to "GitHub Actions" once. Asset URLs are relative,
 npm test
 ```
 
-75 项单元测试（Vitest）：谱面校验、路线几何、节拍/速度换算、扫掠碰撞与模拟、输入去重、计分、
-能量、存档迁移与损坏恢复、状态机，以及每个关卡的"完美回放在 30/60/120 帧与卡顿下通关、
+87 项单元测试（Vitest）：谱面校验、路线几何、节拍/速度换算、扫掠碰撞与模拟、输入去重、计分、
+能量、存档迁移与损坏恢复、状态机、相机稳定性，以及每个关卡的"完美回放在 30/60/120 帧与卡顿下通关、
 每个转角漏点/早点/晚点必然失败、练习检查点可通关、障碍公平性"。
 
 ```bash
@@ -76,8 +76,10 @@ npm run test:e2e
 ```
 
 真实浏览器端到端测试（Playwright + Chromium，需先 `npm run build`）：竖屏 390×844、横屏、桌面三种视口，
-自动演奏通关三关、真实按键、失败与重试、暂停/切后台、练习、存档、反复重试与切关的资源泄漏检查。
-结果写入 `docs/qa/e2e-report.json`，截图在 `docs/qa/screens/`。实测结论见 [`docs/qa-report.md`](docs/qa-report.md)。
+自动演奏通关三关、真实按键、失败与重试、暂停/切后台、练习、延迟校准、存档、子路径部署、反复重试与切关的资源泄漏检查。
+结果写入 `docs/qa/e2e-report.json`，截图在 `docs/qa/screens/`；`python3 tools/qa/report.py` 据此生成 [`docs/qa-report.md`](docs/qa-report.md)。
+
+注意：以上都在无显卡的容器里用 Chromium 软件渲染完成，**尚未在真实手机上测试**，音乐也只做了仪表测量、没有人工试听——详见 QA 报告末尾的“Not verified”。
 
 开发者模式（仅用于测试，正常游玩没有自动演奏）：在地址后加 `?dev` 显示调试面板（歌曲时间、小节/拍、
 下一转角、输入偏差、音频漂移等）；`?dev&auto=1` 自动完美回放；`?dev&click=1` 叠加节拍器。

@@ -404,6 +404,46 @@ const tests = {
     await context.close();
   },
 
+  // ------------------------------------------------------------------ project sub-path (GitHub Pages layout)
+  async subpath() {
+    // A project site is served from /<repository>/, never from the root: serve dist/ that way.
+    const http = await import('node:http');
+    const fs = await import('node:fs');
+    const PREFIX = '/create-1231-1/';
+    const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', m4a: 'audio/mp4', mp3: 'audio/mpeg', svg: 'image/svg+xml' };
+    const dist = join(ROOT, 'dist');
+    const outside = [];
+    const srv = http.createServer((req, res) => {
+      const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      const file = join(dist, path.startsWith(PREFIX) ? path.slice(PREFIX.length) || 'index.html' : '\0');
+      if (!path.startsWith(PREFIX) || !file.startsWith(dist) || !fs.existsSync(file)) {
+        outside.push(path);
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, { 'content-type': TYPES[file.split('.').pop()] ?? 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    });
+    await new Promise((r) => srv.listen(4175, '127.0.0.1', r));
+    try {
+      const context = await browser.newContext({ viewport: VIEWPORTS.portrait, deviceScaleFactor: 1, hasTouch: true });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      await page.goto(`http://127.0.0.1:4175${PREFIX}?dev&auto=1&q=low&overlay=0`);
+      await page.waitForFunction(() => window.__atlas && document.querySelector('[data-play]'));
+      await loadLevel(page, 'estuary');
+      await page.click('#begin');
+      const s = await waitSong(page, 8);
+      check('subpath: the build loads and plays from /create-1231-1/', s.state === 'playing' && s.alive && s.turns >= 2, `state=${s.state} turns=${s.turns}`);
+      check('subpath: no request left the project path and none failed', outside.length === 0 && errors.length === 0, [...outside, ...errors].slice(0, 3).join(' | '));
+      await context.close();
+    } finally {
+      srv.close();
+    }
+  },
+
   // ------------------------------------------------------------------ saves
   async saves() {
     const { page, context, errors } = await open(VIEWPORTS.portrait, '', '{"version":3,"energy":{"cha');
