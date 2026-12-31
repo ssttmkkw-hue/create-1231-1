@@ -1,0 +1,628 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "farewell",
+ "name": {
+  "zh": "长亭晚照",
+  "en": "Pavilion at Dusk"
+ },
+ "meta": {
+  "key": "C major",
+  "melody": "Dreaming of Home and Mother (John P. Ordway, 1851), public domain; known as 送别",
+  "composer": "J. P. Ordway (melody); arranged by the Resonant Atlas project",
+  "difficulty": 2,
+  "headRadius": 0.2,
+  "finishPadBeats": 3,
+  "instruments": [
+   "kalimba",
+   "harp",
+   "soft bass"
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "durationSec": 96.729,
+  "syncOnsetSec": 0.3
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 84
+  }
+ ],
+ "beatZeroSec": 3.157143,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 108,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 5.46
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 6.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 8,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 9.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 10.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 13.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 14.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 16.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 17.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 18.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 19.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 25.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 26.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 28.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 29.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 30.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 32.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 33.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 34.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 40,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 41.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 42.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 45.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 46.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 48.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 49.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 50.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 51.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 52.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 57.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 58.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 61.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 62.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 64.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 65.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 66.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 68.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 72,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 73.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 74.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 76.0,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 77.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 77.5,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 78.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 80.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 80.5,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 81.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 82.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 82.5,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 83.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 84.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 88.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 89.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 89.5,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 90.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 92.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 93.0,
+   "note": "C6",
+   "voice": "lead"
+  },
+  {
+   "beat": 94.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 96.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 97.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 97.5,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 98.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 99.5,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 100.0,
+   "note": "C5",
+   "voice": "lead"
+  },
+  {
+   "beat": 104,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 106.0,
+   "note": "G5",
+   "voice": "lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 150
+  },
+  {
+   "beat": 40,
+   "ms": 145
+  },
+  {
+   "beat": 72,
+   "ms": 135
+  },
+  {
+   "beat": 104,
+   "ms": 150
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "日头偏西",
+    "en": "Late afternoon"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 8,
+   "id": "A1",
+   "name": {
+    "zh": "长亭外",
+    "en": "Beyond the pavilion"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 24,
+   "id": "A2",
+   "name": {
+    "zh": "晚风拂柳",
+    "en": "Evening wind"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 40,
+   "id": "B1",
+   "name": {
+    "zh": "天之涯",
+    "en": "The far horizon"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 56,
+   "id": "A3",
+   "name": {
+    "zh": "一壶浊酒",
+    "en": "One last cup"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 72,
+   "id": "B2",
+   "name": {
+    "zh": "地之角",
+    "en": "The far shore"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 88,
+   "id": "A4",
+   "name": {
+    "zh": "今宵别梦",
+    "en": "Tonight"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 104,
+   "id": "CODA",
+   "name": {
+    "zh": "夕阳山外山",
+    "en": "Hills beyond hills"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 8.5
+  },
+  {
+   "beat": 12.5
+  },
+  {
+   "beat": 16.5
+  },
+  {
+   "beat": 19.5
+  },
+  {
+   "beat": 25.5
+  },
+  {
+   "beat": 29.5
+  },
+  {
+   "beat": 33.5
+  },
+  {
+   "beat": 40.5
+  },
+  {
+   "beat": 44.5
+  },
+  {
+   "beat": 48.5
+  },
+  {
+   "beat": 50.5
+  },
+  {
+   "beat": 56.5
+  },
+  {
+   "beat": 60.5
+  },
+  {
+   "beat": 64.5
+  },
+  {
+   "beat": 70.0
+  },
+  {
+   "beat": 75.0
+  },
+  {
+   "beat": 81.5
+  },
+  {
+   "beat": 88.5
+  },
+  {
+   "beat": 93.5
+  },
+  {
+   "beat": 98.75
+  },
+  {
+   "beat": 107.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "light",
+   "value": 1.0
+  },
+  {
+   "beat": 0,
+   "type": "lamps",
+   "zone": 0
+  },
+  {
+   "beat": 24,
+   "type": "light",
+   "value": 0.8
+  },
+  {
+   "beat": 40,
+   "type": "lamps",
+   "zone": 1
+  },
+  {
+   "beat": 40,
+   "type": "light",
+   "value": 0.55
+  },
+  {
+   "beat": 72,
+   "type": "lamps",
+   "zone": 2
+  },
+  {
+   "beat": 72,
+   "type": "light",
+   "value": 0.3
+  },
+  {
+   "beat": 88,
+   "type": "lamps",
+   "zone": 3
+  },
+  {
+   "beat": 100,
+   "type": "light",
+   "value": 0.0
+  },
+  {
+   "beat": 104,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}

@@ -1,0 +1,724 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "ode",
+ "name": {
+  "zh": "晨歌原野",
+  "en": "Morning Fields"
+ },
+ "meta": {
+  "key": "D major",
+  "melody": "Ode to Joy, from Symphony No. 9 (Ludwig van Beethoven, 1824), public domain",
+  "composer": "L. van Beethoven (melody); arranged by the Resonant Atlas project",
+  "difficulty": 1,
+  "headRadius": 0.2,
+  "finishPadBeats": 3,
+  "instruments": [
+   "celesta",
+   "harp",
+   "soft bass"
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "durationSec": 86.229,
+  "syncOnsetSec": 0.3
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 112
+  }
+ ],
+ "beatZeroSec": 2.442857,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 140,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 6.533333
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 6.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 8,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 10.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 14.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 16.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 18.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 22.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 26.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 28.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 30.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 32.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 34.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 38.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 40.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 42.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 46.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 48.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 50.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 52.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 54.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 58.0,
+   "note": "G5",
+   "voice": "lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 62.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 64.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 66.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 68.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 70.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 72,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 73.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 74.0,
+   "note": "G6",
+   "voice": "lead"
+  },
+  {
+   "beat": 75.0,
+   "note": "A6",
+   "voice": "lead"
+  },
+  {
+   "beat": 76.0,
+   "note": "A6",
+   "voice": "lead"
+  },
+  {
+   "beat": 77.0,
+   "note": "G6",
+   "voice": "lead"
+  },
+  {
+   "beat": 78.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 79.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 80.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 82.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 84.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 86.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 88.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 89.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 90.0,
+   "note": "G6",
+   "voice": "lead"
+  },
+  {
+   "beat": 91.0,
+   "note": "A6",
+   "voice": "lead"
+  },
+  {
+   "beat": 92.0,
+   "note": "A6",
+   "voice": "lead"
+  },
+  {
+   "beat": 93.0,
+   "note": "G6",
+   "voice": "lead"
+  },
+  {
+   "beat": 94.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 95.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 96.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 98.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 100.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 102.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 104.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 105.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 106.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 107.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 108.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 110.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 111.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 112.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 114.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 115.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 116.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 117.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 118.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 120.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 121.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 122.0,
+   "note": "G6",
+   "voice": "lead"
+  },
+  {
+   "beat": 123.0,
+   "note": "A6",
+   "voice": "lead"
+  },
+  {
+   "beat": 124.0,
+   "note": "A6",
+   "voice": "lead"
+  },
+  {
+   "beat": 125.0,
+   "note": "G6",
+   "voice": "lead"
+  },
+  {
+   "beat": 126.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 127.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 128.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 129.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 130.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 131.0,
+   "note": "F#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 132.0,
+   "note": "E6",
+   "voice": "lead"
+  },
+  {
+   "beat": 134.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 136,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 138.0,
+   "note": "F#5",
+   "voice": "lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 165
+  },
+  {
+   "beat": 72,
+   "ms": 150
+  },
+  {
+   "beat": 136,
+   "ms": 165
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "天亮了",
+    "en": "First light"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 8,
+   "id": "A1",
+   "name": {
+    "zh": "欢乐女神",
+    "en": "The theme"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 24,
+   "id": "A2",
+   "name": {
+    "zh": "再唱一遍",
+    "en": "Once more"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 40,
+   "id": "B1",
+   "name": {
+    "zh": "田埂上",
+    "en": "Across the fields"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 56,
+   "id": "A3",
+   "name": {
+    "zh": "回到主题",
+    "en": "Home again"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 72,
+   "id": "A4",
+   "name": {
+    "zh": "高八度",
+    "en": "An octave up"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 88,
+   "id": "A5",
+   "name": {
+    "zh": "步步踩点",
+    "en": "Every beat"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 104,
+   "id": "B2",
+   "name": {
+    "zh": "麦浪",
+    "en": "Waves of wheat"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 120,
+   "id": "A6",
+   "name": {
+    "zh": "太阳升起",
+    "en": "Sunrise"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 136,
+   "id": "CODA",
+   "name": {
+    "zh": "早安",
+    "en": "Good morning"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 9.0
+  },
+  {
+   "beat": 17.0
+  },
+  {
+   "beat": 23.0
+  },
+  {
+   "beat": 31.0
+  },
+  {
+   "beat": 37.0
+  },
+  {
+   "beat": 45.0
+  },
+  {
+   "beat": 51.0
+  },
+  {
+   "beat": 59.0
+  },
+  {
+   "beat": 65.0
+  },
+  {
+   "beat": 72.5
+  },
+  {
+   "beat": 75.5
+  },
+  {
+   "beat": 79.5
+  },
+  {
+   "beat": 85.0
+  },
+  {
+   "beat": 90.5
+  },
+  {
+   "beat": 93.5
+  },
+  {
+   "beat": 99.0
+  },
+  {
+   "beat": 104.5
+  },
+  {
+   "beat": 109.0
+  },
+  {
+   "beat": 113.0
+  },
+  {
+   "beat": 117.5
+  },
+  {
+   "beat": 121.5
+  },
+  {
+   "beat": 125.5
+  },
+  {
+   "beat": 128.5
+  },
+  {
+   "beat": 133.0
+  },
+  {
+   "beat": 139.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "light",
+   "value": 0.0
+  },
+  {
+   "beat": 0,
+   "type": "lamps",
+   "zone": 0
+  },
+  {
+   "beat": 24,
+   "type": "light",
+   "value": 0.25
+  },
+  {
+   "beat": 40,
+   "type": "lamps",
+   "zone": 1
+  },
+  {
+   "beat": 56,
+   "type": "light",
+   "value": 0.45
+  },
+  {
+   "beat": 72,
+   "type": "lamps",
+   "zone": 2
+  },
+  {
+   "beat": 72,
+   "type": "light",
+   "value": 0.7
+  },
+  {
+   "beat": 104,
+   "type": "lamps",
+   "zone": 3
+  },
+  {
+   "beat": 120,
+   "type": "light",
+   "value": 1.0
+  },
+  {
+   "beat": 136,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}

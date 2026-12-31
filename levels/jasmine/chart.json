@@ -12,25 +12,17 @@
   "composer": "Traditional melody; arranged and procedurally rendered by the Resonant Atlas project",
   "instruments": [
    "zither",
-   "bamboo flute",
    "harp",
-   "string ensemble",
-   "wood blocks"
+   "soft bass"
   ],
   "difficulty": 2,
   "headRadius": 0.2,
   "finishPadBeats": 3
  },
  "audio": {
-  "files": [
-   "track.m4a",
-   "track.mp3"
-  ],
+  "score": "score.json",
   "durationSec": 90.345,
-  "sampleRate": 44100,
-  "syncOnsetSec": 0.30002,
-  "lufs": -15.0,
-  "truePeakDb": -1.06
+  "syncOnsetSec": 0.3
  },
  "meter": {
   "beatsPerBar": 4,

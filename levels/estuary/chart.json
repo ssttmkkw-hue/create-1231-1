@@ -11,25 +11,18 @@
   "composer": "Resonant Atlas project (original, procedurally rendered)",
   "instruments": [
    "marimba",
-   "plucked strings",
-   "analog bass",
-   "mechanical percussion",
-   "pad"
+   "soft bass",
+   "harp",
+   "kalimba"
   ],
   "difficulty": 2,
   "headRadius": 0.2,
   "finishPadBeats": 3
  },
  "audio": {
-  "files": [
-   "track.m4a",
-   "track.mp3"
-  ],
+  "score": "score.json",
   "durationSec": 85.99,
-  "sampleRate": 44100,
-  "syncOnsetSec": 0.30002,
-  "lufs": -15.0,
-  "truePeakDb": -1.03
+  "syncOnsetSec": 0.3
  },
  "meter": {
   "beatsPerBar": 4,
