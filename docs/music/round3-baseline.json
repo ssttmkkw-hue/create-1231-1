@@ -1,0 +1,326 @@
+{
+ "conservatory": {
+  "durationSec": 82.8,
+  "integratedLufs": -15.0,
+  "truePeakDbTP": -1.5,
+  "samplePeakDbFS": -1.7,
+  "clippedSamples": 0,
+  "shortTermLufsMin": -31.6,
+  "shortTermLufsMax": -10.3,
+  "bandEnergyDbRelTotal": {
+   "20-120Hz": -9.3,
+   "120-500Hz": -4.8,
+   "500-2000Hz": -3.2,
+   "2000-6000Hz": -14.0,
+   "6000-16000Hz": -26.6
+  },
+  "stereoCorrelation": 0.645,
+  "octaveBandsDbRel1k": {
+   "63Hz": -6.6,
+   "125Hz": -3.3,
+   "250Hz": -1.8,
+   "500Hz": -1.2,
+   "1000Hz": 0.0,
+   "2000Hz": -2.9,
+   "4000Hz": -12.2,
+   "8000Hz": -19.2,
+   "12500Hz": -28.9
+  },
+  "sideToMidDb": {
+   "125Hz": -10.0,
+   "500Hz": -5.4,
+   "2000Hz": -6.1,
+   "8000Hz": -9.8
+  },
+  "phraseLufs": {
+   "A1": -20.0,
+   "A2": -19.4,
+   "B1": -16.0,
+   "B2": -14.8,
+   "C": -16.9,
+   "D1": -12.5,
+   "D2": -11.4,
+   "CODA": -14.4
+  },
+  "cueOnsetStrength": {
+   "turnsMedian": 3.29,
+   "turns10thPct": 2.07,
+   "otherSixteenthsMedian": 0.89,
+   "otherSixteenths90thPct": 2.36,
+   "otherSlotsAsStrongAsMedianTurn": 11,
+   "otherSlots": 399
+  }
+ },
+ "estuary": {
+  "durationSec": 85.99,
+  "integratedLufs": -15.0,
+  "truePeakDbTP": -1.14,
+  "samplePeakDbFS": -1.7,
+  "clippedSamples": 0,
+  "shortTermLufsMin": -47.6,
+  "shortTermLufsMax": -12.3,
+  "bandEnergyDbRelTotal": {
+   "20-120Hz": -5.6,
+   "120-500Hz": -6.7,
+   "500-2000Hz": -3.7,
+   "2000-6000Hz": -12.9,
+   "6000-16000Hz": -23.0
+  },
+  "stereoCorrelation": 0.807,
+  "octaveBandsDbRel1k": {
+   "63Hz": -1.2,
+   "125Hz": -4.5,
+   "250Hz": -4.4,
+   "500Hz": -1.3,
+   "1000Hz": 0.0,
+   "2000Hz": -5.0,
+   "4000Hz": -9.5,
+   "8000Hz": -16.4,
+   "12500Hz": -22.7
+  },
+  "sideToMidDb": {
+   "125Hz": -16.3,
+   "500Hz": -7.2,
+   "2000Hz": -8.8,
+   "8000Hz": -8.8
+  },
+  "phraseLufs": {
+   "INTRO": -17.5,
+   "A1": -15.7,
+   "A2": -16.0,
+   "B1": -15.8,
+   "B2": -16.8,
+   "BRIDGE": -16.6,
+   "A3": -13.5,
+   "A4": -13.3,
+   "C": -12.9,
+   "CODA": -16.6
+  },
+  "cueOnsetStrength": {
+   "turnsMedian": 11.18,
+   "turns10thPct": 5.16,
+   "otherSixteenthsMedian": 0.86,
+   "otherSixteenths90thPct": 6.39,
+   "otherSlotsAsStrongAsMedianTurn": 8,
+   "otherSlots": 506
+  }
+ },
+ "archive": {
+  "durationSec": 94.89,
+  "integratedLufs": -15.0,
+  "truePeakDbTP": -1.57,
+  "samplePeakDbFS": -1.7,
+  "clippedSamples": 0,
+  "shortTermLufsMin": -35.8,
+  "shortTermLufsMax": -10.9,
+  "bandEnergyDbRelTotal": {
+   "20-120Hz": -4.6,
+   "120-500Hz": -6.0,
+   "500-2000Hz": -4.6,
+   "2000-6000Hz": -12.9,
+   "6000-16000Hz": -26.3
+  },
+  "stereoCorrelation": 0.738,
+  "octaveBandsDbRel1k": {
+   "63Hz": 1.6,
+   "125Hz": -2.6,
+   "250Hz": -1.1,
+   "500Hz": 1.1,
+   "1000Hz": 0.0,
+   "2000Hz": -2.8,
+   "4000Hz": -11.5,
+   "8000Hz": -18.4,
+   "12500Hz": -21.9
+  },
+  "sideToMidDb": {
+   "125Hz": -6.2,
+   "500Hz": -7.1,
+   "2000Hz": -8.7,
+   "8000Hz": -11.8
+  },
+  "phraseLufs": {
+   "INTRO": -19.8,
+   "A1": -17.6,
+   "A2": -18.0,
+   "B1": -16.5,
+   "B2": -16.4,
+   "C1": -19.0,
+   "C2": -18.4,
+   "BUILD": -17.6,
+   "D1": -12.0,
+   "D2": -11.8,
+   "D3": -12.0,
+   "CODA": -15.1
+  },
+  "cueOnsetStrength": {
+   "turnsMedian": 4.57,
+   "turns10thPct": 2.02,
+   "otherSixteenthsMedian": 0.68,
+   "otherSixteenths90thPct": 1.9,
+   "otherSlotsAsStrongAsMedianTurn": 3,
+   "otherSlots": 622
+  }
+ },
+ "starlight": {
+  "durationSec": 81.45,
+  "integratedLufs": -15.0,
+  "truePeakDbTP": -1.7,
+  "samplePeakDbFS": -1.71,
+  "clippedSamples": 0,
+  "shortTermLufsMin": -42.9,
+  "shortTermLufsMax": -11.7,
+  "bandEnergyDbRelTotal": {
+   "20-120Hz": -16.1,
+   "120-500Hz": -8.6,
+   "500-2000Hz": -1.0,
+   "2000-6000Hz": -15.0,
+   "6000-16000Hz": -27.9
+  },
+  "stereoCorrelation": 0.668,
+  "octaveBandsDbRel1k": {
+   "63Hz": -14.1,
+   "125Hz": -9.9,
+   "250Hz": -8.6,
+   "500Hz": -2.0,
+   "1000Hz": 0.0,
+   "2000Hz": -5.1,
+   "4000Hz": -16.8,
+   "8000Hz": -24.1,
+   "12500Hz": -32.2
+  },
+  "sideToMidDb": {
+   "125Hz": -11.4,
+   "500Hz": -5.7,
+   "2000Hz": -3.1,
+   "8000Hz": -10.1
+  },
+  "phraseLufs": {
+   "INTRO": -21.5,
+   "A1": -17.2,
+   "B1": -16.1,
+   "A2": -15.3,
+   "DREAM": -21.7,
+   "A3": -13.0,
+   "B2": -12.3,
+   "A4": -12.7,
+   "CODA": -18.6
+  },
+  "cueOnsetStrength": {
+   "turnsMedian": 4.38,
+   "turns10thPct": 2.14,
+   "otherSixteenthsMedian": 0.59,
+   "otherSixteenths90thPct": 1.46,
+   "otherSlotsAsStrongAsMedianTurn": 0,
+   "otherSlots": 411
+  }
+ },
+ "jasmine": {
+  "durationSec": 90.35,
+  "integratedLufs": -15.0,
+  "truePeakDbTP": -1.4,
+  "samplePeakDbFS": -1.7,
+  "clippedSamples": 0,
+  "shortTermLufsMin": -40.2,
+  "shortTermLufsMax": -11.0,
+  "bandEnergyDbRelTotal": {
+   "20-120Hz": -11.2,
+   "120-500Hz": -4.8,
+   "500-2000Hz": -3.1,
+   "2000-6000Hz": -10.1,
+   "6000-16000Hz": -22.8
+  },
+  "stereoCorrelation": 0.603,
+  "octaveBandsDbRel1k": {
+   "63Hz": -7.8,
+   "125Hz": -9.5,
+   "250Hz": -2.0,
+   "500Hz": -2.1,
+   "1000Hz": 0.0,
+   "2000Hz": -4.3,
+   "4000Hz": -10.3,
+   "8000Hz": -17.4,
+   "12500Hz": -24.6
+  },
+  "sideToMidDb": {
+   "125Hz": -10.8,
+   "500Hz": -5.5,
+   "2000Hz": -5.9,
+   "8000Hz": -10.2
+  },
+  "phraseLufs": {
+   "INTRO": -23.1,
+   "A1": -21.5,
+   "A2": -16.4,
+   "A3": -16.5,
+   "A4": -17.8,
+   "INTER": -18.0,
+   "B1": -11.8,
+   "B2": -12.0,
+   "B3": -12.8,
+   "CODA": -15.9
+  },
+  "cueOnsetStrength": {
+   "turnsMedian": 11.72,
+   "turns10thPct": 7.73,
+   "otherSixteenthsMedian": 1.38,
+   "otherSixteenths90thPct": 8.34,
+   "otherSlotsAsStrongAsMedianTurn": 12,
+   "otherSlots": 384
+  }
+ },
+ "sleighbell": {
+  "durationSec": 87.2,
+  "integratedLufs": -15.0,
+  "truePeakDbTP": -1.49,
+  "samplePeakDbFS": -1.7,
+  "clippedSamples": 0,
+  "shortTermLufsMin": -36.4,
+  "shortTermLufsMax": -11.3,
+  "bandEnergyDbRelTotal": {
+   "20-120Hz": -10.8,
+   "120-500Hz": -7.0,
+   "500-2000Hz": -2.1,
+   "2000-6000Hz": -12.2,
+   "6000-16000Hz": -19.7
+  },
+  "stereoCorrelation": 0.721,
+  "octaveBandsDbRel1k": {
+   "63Hz": -8.4,
+   "125Hz": -16.2,
+   "250Hz": -7.6,
+   "500Hz": -2.5,
+   "1000Hz": 0.0,
+   "2000Hz": -6.8,
+   "4000Hz": -11.4,
+   "8000Hz": -15.5,
+   "12500Hz": -20.4
+  },
+  "sideToMidDb": {
+   "125Hz": -11.0,
+   "500Hz": -6.7,
+   "2000Hz": -9.1,
+   "8000Hz": -10.5
+  },
+  "phraseLufs": {
+   "INTRO": -19.5,
+   "V1": -20.2,
+   "V2": -19.4,
+   "C1": -16.1,
+   "C2": -15.5,
+   "C3": -15.1,
+   "C4": -14.8,
+   "BREAK": -17.1,
+   "D1": -12.3,
+   "D2": -11.6,
+   "CODA": -13.2
+  },
+  "cueOnsetStrength": {
+   "turnsMedian": 8.19,
+   "turns10thPct": 3.28,
+   "otherSixteenthsMedian": 0.97,
+   "otherSixteenths90thPct": 3.06,
+   "otherSlotsAsStrongAsMedianTurn": 1,
+   "otherSlots": 536
+  }
+ }
+}

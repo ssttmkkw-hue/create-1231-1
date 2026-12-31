@@ -49,7 +49,7 @@ export const build: WorldFactory = (ctx) => {
   // ------------------------------------------------------------ water
   const normal = waterNormalTexture();
   disposables.push(normal);
-  const waterMat = new THREE.MeshStandardMaterial({ color: 0x5f9a92, roughness: 0.16, metalness: 0.3, normalMap: normal, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 1.2 });
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x5f9a92, roughness: 0.62, metalness: 0.3, normalMap: normal, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 1.2 });
   enhanceWater(waterMat, uniforms.uTime, { glint: new THREE.Color(0.05, 0.06, 0.05), deep: new THREE.Color(0.7, 0.84, 0.84), scale: 0.6 });
   {
     const w = new THREE.Mesh(groundStrip(f, profile.uMin - 50, uEnd + 170, 130, 10, () => WATER_Y, (_u, _l, out) => out.set(0xffffff)), waterMat);
@@ -120,6 +120,7 @@ export const build: WorldFactory = (ctx) => {
     if (rand() < 0.6) {
       const lz = face * (d / 2 + 0.5);
       const lx = (rand() - 0.5) * w * 0.7;
+      lamps.reflect(x + lx * cr + lz * sr, WATER_Y + 0.02, z - lx * sr + lz * cr, { length: 5, color: 0xff9a60 });
       lamps.add(x + lx * cr + lz * sr, h - 0.75, z - lx * sr + lz * cr, { halo: 1.9, size: 1.3, color: 0xffffff });
     }
     blobs.add(x, WATER_Y + 0.01, z, Math.max(w, d) * 2);
@@ -250,6 +251,7 @@ export const build: WorldFactory = (ctx) => {
     g.position.set(x, WATER_Y, z);
     group.add(g);
     blobs.add(x, WATER_Y + 0.012, z, 4.6);
+    lamps.reflect(x, WATER_Y + 0.02, z, { length: 3.6, color: 0xff9a60 });
     boats.push({ mesh: g, x, z, phase: rand() * 6 });
   }
 
@@ -344,7 +346,7 @@ export const build: WorldFactory = (ctx) => {
   const hor = [c(0xc9d3cc), c(0xffe0bc)];
   const sun = [c(0xe6ead8), c(0xffd9a0)];
   stage.setSunAngles(42, 32);
-  stage.setBackdrop({ style: 'hills', near: 0x4f7a78, back: 0xa6bdb8, height: 0.24, freq: 1.5, clouds: 0.5, cloudColor: 0xf6ecdc, disc: { az: 9, el: 6.5, radius: 1.9, color: 0xfff2d4 } });
+  stage.setBackdrop({ style: 'hills', near: 0x4f7a78, back: 0xa6bdb8, height: 0.085, freq: 2.2, clouds: 0.5, cloudColor: 0xf6ecdc, disc: { az: 9, el: 4.4, radius: 1.7, color: 0xfff2d4 } });
   atmosphere.glow.set(0xffb878);
   atmosphere.rim.set(0xfff0d0);
   atmosphere.mid.set(0x9fbab6);
@@ -358,12 +360,12 @@ export const build: WorldFactory = (ctx) => {
     stage.hemi.groundColor.set(0x587068);
     stage.hemi.intensity = 1.0 - 0.1 * L;
     const fog = stage.scene.fog as THREE.Fog;
-    fog.near = 24 + 8 * L;
-    fog.far = 95 + 35 * L;
+    fog.near = 36 + 6 * L;
+    fog.far = 112 + 32 * L;
     atmosphere.glowAmount = 0.1 + 0.4 * L;
     atmosphere.rimAmount = 0.3 + 0.3 * L;
     atmosphere.midAmount = 0.55;
-    atmosphere.ground = 0.5 - 0.15 * L;
+    atmosphere.ground = 0.3 - 0.08 * L;
     atmosphere.baseY = WATER_Y;
     atmosphere.falloff = 0.32;
     atmosphere.patches = 0.24;

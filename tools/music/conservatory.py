@@ -131,6 +131,10 @@ def build():
     song.hit(S.brush_swish, [108 - 0.12], gain=0.34, pan=0.15, rev=0.4, length=0.3)
     song.hit(S.soft_kick, [116], gain=0.3, rev=0.2)
 
+    # a quiet warm layer fills the space under the climax
+    song.play('warmth', S.pad, parse("D3+A3:4 | B2+F#3:4 | G2+D3:4 | A2+E3:4 | F#2+D3:4 | G2+D3:4 | E2+B2:2 A2+E3:2 | D3+A3:4 |", 80, vel=0.5),
+              gain=0.2, rev=0.4, humanize=0.0, gate=1.0, record=False)
+
     # turn cue: one dew-drop tap on every authored turn
     song.cues(S.glass_cue, gain=0.3, pan=0.1, rev=0.3, transpose=12, lo=74, hi=98)
     return song
@@ -173,7 +177,8 @@ PICKUPS = [2, 5, 9, 13, 17, 23, 30, 34.5, 39, 46.75, 49, 57, 62.75, 68, 76, 83, 
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.4, predelay=0.02, damping=0.6, seed=3)
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.9, air_db=6.0, air_hz=5000, width=1.15)
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.9, air_db=6.5, air_hz=5000, width=1.15, presence_db=1.0,
+                          rides=[(-4, 2.6), (28, 2.6), (32, 1.0), (62, 0.8), (66, 1.6), (78, 1.0), (80, 0.0), (106, 0.0), (110, 1.0)])
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.75,

@@ -146,6 +146,9 @@ def build():
                      A4+D5+F5:4 | A#4+D5+F5:4 | G4+C5+E5:4 | A4+D5+F5:4 |""", 128, vel=0.7), 0.3)
     strings(parse("A#3+D4+F4:4 | A3+D4+F4:4 | A3+D4+F4+A4:8", 176, vel=0.55), 0.3)
 
+    # the last ascent opens upwards: the string chords again, an octave higher and very light
+    strings(parse("A5+D6:4 | A#5+D6:4 | G5+C6:4 | A5+D6:4 |", 160, vel=0.5), 0.13)
+
     # ------------------------------------------------------------------- kit
     song.hit(S.count_tick, [-4, -3, -2], gain=0.22, rev=0.3, pitch=1175.0)
     song.hit(S.count_tick, [-1], gain=0.24, rev=0.3, pitch=1568.0)
@@ -228,7 +231,7 @@ def main():
     rides = [(-4, -2.5), (16, -2.5), (17, -1.5), (48, -1.5), (49, 0.0), (80, 0.0), (81, -3.5), (108, -3.5),
              (112, -2.5), (127.5, 0.5), (128, 3.0), (176, 3.0), (178, 0.5), (192, 0.0)]
     files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=7.0, air_hz=4500, mud_db=-3.0, mud_hz=400,
-                          width=1.2, rides=rides)
+                          width=1.2, rides=rides, presence_db=1.5)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.3,

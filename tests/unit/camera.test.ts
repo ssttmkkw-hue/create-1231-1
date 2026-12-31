@@ -1,7 +1,8 @@
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildProfile, toUV } from '../../src/core/profile';
 import { buildRoute } from '../../src/core/route';
-import { CameraRig } from '../../src/render/camera';
+import { CameraRig, FRAMING } from '../../src/render/camera';
 import { loadChart, shippedLevels } from './helpers';
 
 /**
@@ -35,6 +36,7 @@ describe('camera rig stability', () => {
 
 /** Round 2: framing follows the sections of the music, slowly, and never jumps. */
 describe('camera shots', () => {
+  const P = FRAMING.portrait.pitch;
   const id = shippedLevels()[0];
   const make = (w = 390, h = 844) => {
     const route = buildRoute(loadChart(id));
@@ -65,7 +67,7 @@ describe('camera shots', () => {
     const { rig, profile } = make();
     rig.setShots([{ beat: 0, pitch: -10 }, { beat: 8, pitch: -20 }], (b) => b);
     rig.update(1 / 60, profile.uMin + 5, 'play', false, 9);
-    expect(pitchOf(rig)).toBeCloseTo(53 - 20, 1);
+    expect(pitchOf(rig)).toBeCloseTo(P - 20, 1);
   });
 
   it('eases to the next shot over seconds, at the same pace at any frame rate', () => {
@@ -75,7 +77,7 @@ describe('camera shots', () => {
       const u = profile.uMin + 5;
       rig.setShots([{ beat: 0, pitch: 0 }, { beat: 2, pitch: -16 }], (b) => b);
       rig.update(1 / fps, u, 'play', false, 0);
-      expect(pitchOf(rig)).toBeCloseTo(53, 1);
+      expect(pitchOf(rig)).toBeCloseTo(P, 1);
       const speed = run(rig, u, 0, 4, fps);
       // never faster than 16 degrees per second: a crane move, not a cut
       expect(speed).toBeLessThan(16);
@@ -83,8 +85,8 @@ describe('camera shots', () => {
     }
     // two seconds after the cue most of the move is done, and equally so at 120, 30 and 12 fps
     for (const p of results) {
-      expect(p).toBeLessThan(53 - 16 * 0.75);
-      expect(p).toBeGreaterThan(53 - 16);
+      expect(p).toBeLessThan(P - 16 * 0.75);
+      expect(p).toBeGreaterThan(P - 16);
       expect(Math.abs(p - results[0])).toBeLessThan(0.6);
     }
   });
@@ -93,7 +95,7 @@ describe('camera shots', () => {
     const wide = make(1280, 800);
     wide.rig.setShots([{ beat: 0, pitch: -20, yaw: 10 }], (b) => b);
     wide.rig.update(1 / 60, wide.profile.uMin + 5, 'play', false, 1);
-    expect(pitchOf(wide.rig)).toBeCloseTo(44 - 20 * 0.55, 1);
+    expect(pitchOf(wide.rig)).toBeCloseTo(FRAMING.wide.pitch - 20 * 0.55, 1);
 
     const yawOf = (rig: CameraRig) => {
       const d = rig.camera.position.clone().sub(rig.focus);
@@ -120,13 +122,55 @@ describe('camera shots', () => {
       expect(keys.length, lv).toBeGreaterThanOrEqual(6);
       for (const [, pitch, dist, yaw] of keys) {
         expect(pitch, lv).toBeLessThanOrEqual(0);
-        expect(pitch, lv).toBeGreaterThanOrEqual(-18);
+        expect(pitch, lv).toBeGreaterThanOrEqual(-9);
+        // the path must never be seen edge-on, and the horizon must come into view somewhere
+        expect(FRAMING.portrait.pitch + pitch, lv).toBeGreaterThanOrEqual(20);
         expect(dist, lv).toBeGreaterThanOrEqual(0.95);
         expect(dist, lv).toBeLessThanOrEqual(1.15);
         expect(Math.abs(yaw), lv).toBeLessThanOrEqual(10);
       }
+      expect(Math.min(...keys.map((k) => k[1])) + FRAMING.portrait.pitch, lv).toBeLessThan(FRAMING.portrait.fov / 2);
       // beats ascend
       expect(keys.map((k) => k[0])).toEqual([...keys.map((k) => k[0])].sort((x, y) => x - y));
+    }
+  });
+
+  it('keeps the head and the next two corners in the picture for the whole of every level', async () => {
+    const { readFileSync } = await import('node:fs');
+    const v = new Vector3();
+    for (const lv of shippedLevels()) {
+      const src = readFileSync(new URL(`../../src/worlds/${lv}.ts`, import.meta.url), 'utf8');
+      const block = src.slice(src.indexOf('camera: ['), src.indexOf('],', src.indexOf('camera: [')));
+      const keys = [...block.matchAll(/\{ beat: (-?[\d.]+), pitch: (-?[\d.]+), dist: ([\d.]+), yaw: (-?[\d.]+) \}/g)].map(([, beat, pitch, dist, yaw]) => ({ beat: +beat, pitch: +pitch, dist: +dist, yaw: +yaw }));
+      const route = buildRoute(loadChart(lv));
+      const profile = buildProfile(route);
+      for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
+        const rig = new CameraRig(profile);
+        rig.setAspect(w, h);
+        rig.setShots(keys, (b) => route.tempo.beatToSec(b));
+        const worst = { headX: 0, headLow: 1, headHigh: -1, cornerX: 0, cornerLow: 1 };
+        for (let t = route.startTime; t <= route.finishTime; t += 1 / 30) {
+          rig.update(1 / 30, profile.uAtTime(t), 'play', false, t);
+          rig.camera.updateMatrixWorld();
+          const p = route.pointAtTime(t);
+          v.set(p.x, 0.3, p.z).project(rig.camera);
+          worst.headX = Math.max(worst.headX, Math.abs(v.x));
+          worst.headLow = Math.min(worst.headLow, v.y);
+          worst.headHigh = Math.max(worst.headHigh, v.y);
+          const k = route.turnTimes.findIndex((tt) => tt > t);
+          for (const c of k < 0 ? [] : route.corners.slice(k, k + 2)) {
+            v.set(c.x, 0, c.z).project(rig.camera);
+            worst.cornerX = Math.max(worst.cornerX, Math.abs(v.x));
+            worst.cornerLow = Math.min(worst.cornerLow, v.y);
+          }
+        }
+        const label = `${lv} ${w}x${h} ${JSON.stringify(worst)}`;
+        expect(worst.headX, label).toBeLessThan(0.93);
+        expect(worst.headLow, label).toBeGreaterThan(-0.7);
+        expect(worst.headHigh, label).toBeLessThan(0.3);
+        expect(worst.cornerX, label).toBeLessThan(1);
+        expect(worst.cornerLow, label).toBeGreaterThan(-0.8);
+      }
     }
   });
 });

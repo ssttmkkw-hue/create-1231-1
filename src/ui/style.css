@@ -215,3 +215,6 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
   .title::before, .t-rise, .t-sway, .t-sway2, .t-ribbon, .t-pulse, .t-spin, .t-spin-r, .t-wave, .t-wave2, .t-tw, .t-tw2, .t-aur, .t-aur2 { animation: none; }
 }
 body.reduced .title::before, body.reduced .thumb * { animation: none !important; }
+
+/* Lens falloff over the 3D picture: free on the GPU and the same on every quality tier. */
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 48%, transparent 55%, rgba(6, 8, 20, 0.34) 100%), linear-gradient(180deg, rgba(6, 8, 20, 0.26), transparent 14%); }

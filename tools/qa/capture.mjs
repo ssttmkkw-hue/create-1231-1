@@ -19,7 +19,7 @@ const BASE = `http://127.0.0.1:${PORT}/`;
 const ALL = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell'];
 mkdirSync(join(ROOT, outDir), { recursive: true });
 
-const srv = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', PORT, '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
+const srv = spawn('npx', ['vite', 'preview', ...(process.env.DIST ? ['--outDir', process.env.DIST] : []), '--host', '127.0.0.1', '--port', PORT, '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   for (let i = 0; i < 60; i++) {
@@ -28,7 +28,8 @@ try {
   }
   await Promise.all((which === 'all' ? ALL : which.split(',')).map(async (id) => {
     const page = await (await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1 })).newPage();
-    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text()) && console.log(id, m.type(), m.text().slice(0, 600)));
+    let shown = 0; // one broken shader repeats on every frame: the first messages say it all
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text()) && shown++ < 2 && console.log(id, m.type(), m.text().slice(0, 600)));
     page.on('pageerror', (e) => console.log(id, 'pageerror', e.message));
     await page.goto(`${BASE}?dev&overlay=0&nostall&${query}`);
     await page.click(`[data-play=${id}]`);
@@ -67,5 +68,9 @@ try {
   }));
 } finally {
   await browser.close();
-  process.kill(-srv.pid);
+  try {
+    process.kill(-srv.pid);
+  } catch {
+    /* the server had already stopped */
+  }
 }

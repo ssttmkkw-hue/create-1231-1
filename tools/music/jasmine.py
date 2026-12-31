@@ -153,8 +153,8 @@ CUES = [
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.8, predelay=0.025, damping=0.55, seed=17)
-    rides = [(-4, -1.0), (8, -1.0), (24, 0.0), (60, 0.0), (64, -1.5), (70, -1.0), (72, 1.0), (100, 1.5), (112, 0.5), (118, 0.0)]
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=3.5, air_hz=6000, mud_db=-2.0, mud_hz=320, width=1.2, rides=rides)
+    rides = [(-4, 2.5), (8, 2.8), (22, 2.8), (24, 1.0), (60, 1.2), (64, 0.8), (70, 0.5), (72, 0.0), (100, 0.8), (112, 0.8), (118, 0.0)]
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=5.0, air_hz=5500, mud_db=-1.0, mud_hz=320, low_db=2.0, low_hz=130, presence_db=0.8, width=1.2, rides=rides)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=4.0,

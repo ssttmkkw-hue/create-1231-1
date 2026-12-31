@@ -114,6 +114,10 @@ def build():
     song.play('cello', S.strings, parse("E2:4 | C2:4 | G2:4 | D2:4 |", 112, vel=0.5), gain=0.4, pan=-0.05, rev=0.4, humanize=0.0, gate=1.0)
     song.play('cello', S.strings, parse("G2:4 | G2:6", 160, vel=0.6), gain=0.4, rev=0.4, humanize=0.0, gate=1.0)
 
+    # cellos walk with the bass in the choruses: the octave above the plucked roots was empty
+    walk = lambda prog: ' '.join(f'{CH[c][0]}:2 {CH[c][1]}:2' for c in prog)
+    song.play('cello', S.strings, parse(walk(full), 48, vel=0.5, check_bars=False), gain=0.42, pan=-0.05, rev=0.25, humanize=0.0, gate=0.9, record=False)
+    song.play('cello', S.strings, parse(walk(CHORUS_B), 128, vel=0.62, check_bars=False), gain=0.5, pan=-0.05, rev=0.25, humanize=0.0, gate=0.9, record=False)
     song.hit(S.count_tick, [-4, -3, -2], gain=0.2, rev=0.2, pitch=1174.7)
     song.hit(S.count_tick, [-1], gain=0.22, rev=0.2, pitch=1568.0)
 
@@ -177,8 +181,8 @@ CUES = [
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.0, predelay=0.018, damping=0.5, seed=21)
-    rides = [(-4, -1.5), (16, -1.5), (46, -1.0), (48, 0.5), (80, 1.0), (111, 1.0), (113, -2.0), (124, -1.5), (128, 1.8), (160, 1.8), (166, 0.0)]
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=2.0, air_hz=6500, mud_db=-1.5, mud_hz=350, width=1.2, rides=rides)
+    rides = [(-4, 1.0), (16, 1.4), (46, 1.4), (48, 0.6), (80, 0.8), (111, 0.8), (113, -0.5), (124, -0.5), (128, 1.0), (160, 1.2), (166, 0.0)]
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=3.0, air_hz=6500, low_db=3.0, low_hz=140, presence_db=0.8, width=1.2, rides=rides)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.4,

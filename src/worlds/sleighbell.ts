@@ -262,7 +262,7 @@ export const build: WorldFactory = (ctx) => {
   const farBack = [c(0xd6a8b4), c(0x5c5c9c)];
   const capC = [c(0xffe6d0), c(0x9fb0e8)];
   stage.setSunAngles(58, 26);
-  stage.setBackdrop({ style: 'ridges', near: 0x7f8cc4, back: 0xd6a8b4, cap: 0xffffff, height: 0.27, freq: 1.25, clouds: 0.4, cloudColor: 0xffd8c0, stars: 0, disc: { az: 15, el: 4.5, radius: 1.8, color: 0xffe8c0 } });
+  stage.setBackdrop({ style: 'ridges', near: 0x7f8cc4, back: 0xd6a8b4, cap: 0xffffff, height: 0.1, freq: 1.9, clouds: 0.4, cloudColor: 0xffd8c0, stars: 0, disc: { az: 15, el: 3.4, radius: 1.8, color: 0xffe8c0 } });
   const sky = stage.skyUniforms;
   const applyLight = (D: number) => {
     stage.skyColors.top.copy(top[0]).lerp(top[1], D);
@@ -281,15 +281,15 @@ export const build: WorldFactory = (ctx) => {
     // the sun slips behind the ridge as dusk deepens
     (sky.uDisc.value as THREE.Vector4).w = THREE.MathUtils.degToRad(1.8) * (1 - smooth(0.4, 0.7, D));
     const fog = stage.scene.fog as THREE.Fog;
-    fog.near = 34 - 6 * D;
-    fog.far = 135 - 10 * D;
+    fog.near = 44 - 4 * D;
+    fog.far = 145 - 8 * D;
     atmosphere.glow.set(0xff9a58);
     atmosphere.glowAmount = 0.5 - 0.3 * D;
     atmosphere.rim.copy(sunC[0]).lerp(sunC[1], D);
     atmosphere.rimAmount = 0.5;
     atmosphere.mid.set(0x8a9ad8).lerp(top[1], D * 0.5);
     atmosphere.midAmount = 0.5;
-    atmosphere.ground = 0.25;
+    atmosphere.ground = 0.1;
     atmosphere.baseY = GROUND;
     atmosphere.falloff = 0.35;
     atmosphere.patches = 0.22;

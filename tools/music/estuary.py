@@ -194,6 +194,11 @@ def build():
     song.hit(S.sub_boom, [148], gain=0.5, rev=0.1)
     song.hit(S.steam, [148.1], gain=0.22, rev=0.45, seconds=1.6)
 
+    # the harbour fills out when the theme returns: low warmth and a light shaker
+    song.play('warmth', S.pad, parse("E3+B3:4 | E3+A3:4 | D3+A3:4 | D3+B3:4 | E3+B3:4 | E3+A3:4 | D3+G3:2 D3+A3:2 | E3+B3:4 | E3+B3:4 | E3+A3:4 | D3+A3:4 | D3+B3:4 |", 96, vel=0.5),
+              gain=0.17, rev=0.4, humanize=0.0, gate=1.0, record=False)
+    song.hit(S.shaker, [96 + i * 0.5 for i in range(96)], gain=0.05, pan=-0.34, rev=0.15, jitter=0.003)
+
     # turn cue: one dry wooden knock on every authored turn
     song.cues(S.wood_cue, gain=0.3, pan=0.05, rev=0.16, transpose=12, lo=76, hi=100)
     return song
@@ -267,7 +272,8 @@ def obstacles():
 def main():
     song = build()
     ir = S.reverb_ir(rt60=1.5, predelay=0.012, damping=0.45, seed=5)
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=5.5, air_hz=5000, low_db=-2.0, low_hz=90, width=1.6)
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.8, air_db=5.5, air_hz=5000, low_db=-2.0, low_hz=90, width=1.6, presence_db=1.2,
+                          rides=[(-4, -0.5), (16, 0.0), (48, 0.4), (64, 1.0), (79, 1.0), (81, -1.0), (94, -0.5), (96, 0.6), (128, 1.2), (144, 1.2), (150, 0.5)])
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.5,

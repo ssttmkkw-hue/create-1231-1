@@ -1,56 +1,97 @@
 import * as THREE from 'three';
 import type { Route } from '../core/route';
 import { AXIS_X } from '../core/types';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { keepWhole } from '../render/atmosphere';
 import { glowTexture, ringTexture } from '../render/textures';
 
-/** The luminous head: a faceted core with a soft halo and a pool of light on the path. */
+/**
+ * The head: a small block of light that rides on the road. It is lit like everything else, so its
+ * three visible faces read as a solid; a dark contact patch and a real shadow pin it to the ground,
+ * and a bright inlay on top keeps it easy to find.
+ */
 export class Head {
   readonly group = new THREE.Group();
-  private core: THREE.Mesh;
+  private core = new THREE.Group();
   private halo: THREE.Sprite;
   private pool: THREE.Mesh;
+  private contact: THREE.Mesh;
   private vy = 0;
   private falling = false;
   private fallDir = new THREE.Vector2();
   private fallSpeed = 0;
-  private spin = 0;
   private flashT = 0;
+  /** 1 just after a turn, easing to 0: drives the quarter-turn flourish. */
+  private turnT = 0;
+  private tumble = 0;
+  private bodyMat: THREE.MeshStandardMaterial;
+  private owned: { dispose(): void }[] = [];
   readonly radius: number;
+  /** Edge length of the block. */
+  readonly size: number;
 
-  constructor(radius: number, color: number) {
+  constructor(radius: number, color: number, trail: number, shade: THREE.Vector3) {
     this.radius = radius;
+    this.size = radius * 3;
     const tint = new THREE.Color(color);
-    this.core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(radius * 1.02, 1),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1.3).lerp(tint, 0.25), toneMapped: false }),
+    // the walls lean towards the ribbon's colour, so block and line read as one thing
+    const wall = tint.clone().lerp(new THREE.Color(trail), 0.3);
+    const own = <T extends { dispose(): void }>(x: T): T => {
+      this.owned.push(x);
+      return x;
+    };
+    this.bodyMat = own(keepWhole(new THREE.MeshStandardMaterial({ color: wall, emissive: wall, emissiveIntensity: 0.12, roughness: 0.32, metalness: 0.05 })));
+    this.bodyMat.defines = { ...this.bodyMat.defines, ATMOS_SELF: '' }; // it is the lamp: its own light must not wash out its faces
+    const body = new THREE.Mesh(own(new RoundedBoxGeometry(this.size, this.size, this.size, 3, this.size * 0.11)), this.bodyMat);
+    body.castShadow = true;
+    const inlay = new THREE.Mesh(
+      own(new RoundedBoxGeometry(this.size * 0.56, this.size * 0.06, this.size * 0.56, 2, this.size * 0.028)),
+      own(keepWhole(new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.85, 1.7).multiply(tint.clone().lerp(new THREE.Color(0xffffff), 0.5)), toneMapped: false }))),
     );
-    this.core.position.y = radius + 0.06;
-    const glow = glowTexture();
+    inlay.position.y = this.size * 0.5;
+    this.core.add(body, inlay);
+    this.core.position.y = this.restY;
+    const glow = own(glowTexture());
     this.halo = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: glow, color: tint.clone().lerp(new THREE.Color(0xffffff), 0.5), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
+      own(new THREE.SpriteMaterial({ map: glow, color: tint.clone().lerp(new THREE.Color(0xffffff), 0.4), transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })),
     );
-    this.halo.scale.setScalar(radius * 7);
-    this.halo.position.y = radius + 0.06;
-    this.pool = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: glow, color: tint, transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending }),
-    );
-    this.pool.rotation.x = -Math.PI / 2;
-    this.pool.scale.setScalar(radius * 11);
+    this.halo.position.y = this.restY;
+    const flat = own(new THREE.PlaneGeometry(1, 1));
+    flat.rotateX(-Math.PI / 2);
+    this.pool = new THREE.Mesh(flat, own(new THREE.MeshBasicMaterial({ map: glow, color: tint, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })));
+    this.pool.scale.setScalar(radius * 12);
     this.pool.position.y = 0.03;
     this.pool.renderOrder = 3;
-    this.group.add(this.pool, this.halo, this.core);
+    // contact shade: darkest at the foot of the block, stretched a little away from the light
+    this.contact = new THREE.Mesh(flat, own(new THREE.MeshBasicMaterial({ map: glow, color: 0x05060c, transparent: true, opacity: 1, depthWrite: false })));
+    this.contact.scale.set(this.size * 3.1, 1, this.size * 3.1);
+    this.contact.position.set(-shade.x * this.size * 0.35, 0.034, -shade.z * this.size * 0.35);
+    this.contact.renderOrder = 4;
+    this.group.add(this.pool, this.contact, this.halo, this.core);
+  }
+
+  private get restY(): number {
+    return this.size / 2 + 0.03;
   }
 
   place(x: number, z: number): void {
     this.group.position.set(x, 0, z);
     this.falling = false;
     this.vy = 0;
-    this.core.position.y = this.radius + 0.06;
-    this.halo.position.y = this.radius + 0.06;
+    this.core.position.y = this.restY;
+    this.core.rotation.set(0, 0, 0);
+    this.halo.position.y = this.restY;
     this.core.visible = true;
     this.pool.visible = true;
-    this.halo.material.opacity = 0.55;
+    this.contact.visible = true;
+    this.halo.material.opacity = 0.16;
+    this.turnT = 0;
+    this.tumble = 0;
+  }
+
+  /** The block swings a quarter turn into the new direction (cosmetic). */
+  turn(): void {
+    this.turnT = 1;
   }
 
   /** Instant acknowledgement of a tap (cosmetic). */
@@ -65,23 +106,34 @@ export class Head {
     this.fallDir.set(axis === AXIS_X ? 1 : 0, axis === AXIS_X ? 0 : 1);
     this.fallSpeed = bump ? -speed * 0.25 : speed;
     this.pool.visible = false;
+    this.contact.visible = false;
   }
 
   update(dt: number, beatPulse: number): void {
-    this.spin += dt * 2.2;
-    this.core.rotation.set(this.spin * 0.7, this.spin, 0);
     this.flashT = Math.max(0, this.flashT - dt * 5.5);
+    this.turnT = Math.max(0, this.turnT - dt * 6.5);
     const f = this.flashT * this.flashT;
-    const s = 1 + beatPulse * 0.12 + f * 0.38;
-    this.core.scale.setScalar(s);
-    this.halo.scale.setScalar(this.radius * (7 + beatPulse * 1.6 + f * 5));
-    if (!this.falling) this.halo.material.opacity = 0.55 + f * 0.4;
+    const t = this.turnT * this.turnT;
+    if (!this.falling) {
+      // squash on the beat, stretch on a turn; the foot stays on the ground
+      const sy = 1 - beatPulse * 0.07 + t * 0.16;
+      const sxz = 1 + beatPulse * 0.035 + f * 0.1;
+      this.core.scale.set(sxz, sy, sxz);
+      this.core.position.y = this.restY * sy + t * (1 - t) * 0.35;
+      this.core.rotation.y = -t * Math.PI * 0.5;
+      this.halo.material.opacity = 0.16 + f * 0.45;
+    }
+    this.bodyMat.emissiveIntensity = 0.12 + beatPulse * 0.12 + f * 0.6;
+    this.halo.scale.setScalar(this.radius * (8 + beatPulse * 1.4 + f * 5));
     if (this.falling) {
       this.vy -= 22 * dt;
       this.fallSpeed *= Math.exp(-dt * 0.8);
       this.group.position.x += this.fallDir.x * this.fallSpeed * dt;
       this.group.position.z += this.fallDir.y * this.fallSpeed * dt;
       this.core.position.y += this.vy * dt;
+      this.tumble += dt * 7;
+      // roll forward over the edge it left
+      this.core.rotation.set(this.fallDir.y * this.tumble, 0, -this.fallDir.x * this.tumble);
       this.halo.position.y = this.core.position.y;
       this.halo.material.opacity = Math.max(0, this.halo.material.opacity - dt * 0.5);
       if (this.core.position.y < -14) this.core.visible = false;
@@ -89,12 +141,7 @@ export class Head {
   }
 
   dispose(): void {
-    this.core.geometry.dispose();
-    (this.core.material as THREE.Material).dispose();
-    this.halo.material.map?.dispose();
-    this.halo.material.dispose();
-    this.pool.geometry.dispose();
-    (this.pool.material as THREE.Material).dispose();
+    for (const o of this.owned) o.dispose();
   }
 }
 

@@ -579,8 +579,10 @@ class Mix:
         self.rev = np.zeros((self.n, 2))
         self.dly = np.zeros((self.n, 2))
         self.stems: dict[str, np.ndarray] = {}
+        # accompaniment is kept apart so it can make room for the tune (see score.duck_gain)
+        self.bed = {k: np.zeros((self.n, 2)) for k in ('dry', 'rev', 'dly')}
 
-    def add(self, x, t, gain=1.0, pan=0.0, rev=0.0, dly=0.0, stem=None):
+    def add(self, x, t, gain=1.0, pan=0.0, rev=0.0, dly=0.0, stem=None, bed=False):
         i = int(round(t * SR))
         if i >= self.n or i + len(x) <= 0:
             return
@@ -591,11 +593,12 @@ class Mix:
         a = (np.clip(pan, -1, 1) + 1) * np.pi / 4
         st = np.stack((x * np.cos(a), x * np.sin(a)), axis=1) * gain
         j = i + len(x)
-        self.dry[i:j] += st
+        dry, wet, echo = (self.bed['dry'], self.bed['rev'], self.bed['dly']) if bed else (self.dry, self.rev, self.dly)
+        dry[i:j] += st
         if rev:
-            self.rev[i:j] += st * rev
+            wet[i:j] += st * rev
         if dly:
-            self.dly[i:j] += st * dly
+            echo[i:j] += st * dly
         if stem:
             buf = self.stems.setdefault(stem, np.zeros(self.n))
             buf[i:j] += x * gain

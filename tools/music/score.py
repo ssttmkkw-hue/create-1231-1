@@ -62,6 +62,48 @@ def parse(text: str, start: float = 0.0, beats_per_bar: int = 4, vel: float = 0.
     return notes
 
 
+# Voices that carry the harmony, not the tune: they step back a little while the tune sounds.
+BED = {'piano_left', 'strings', 'cello', 'pad', 'arp', 'harp', 'pluck_comp', 'marimba_machine', 'pizz_chords',
+       'strings_run', 'pizz_bass', 'violins', 'zither_low', 'warmth'}
+
+
+def shaped(nt, notes, group=8.0):
+    """Small, musical velocity differences: downbeats lean in, off-beats step back, and a line swells
+    towards its highest note. At most about +/-10 %, and never a change of timing."""
+    near = [max(m.pitches) for m in notes if int(m.beat // group) == int(nt.beat // group)]
+    lo, hi = min(near), max(near)
+    k = 1.0
+    if abs(nt.beat % 4) < 1e-6:
+        k += 0.05
+    elif abs(nt.beat % 1) > 1e-6:
+        k -= 0.06
+    if hi > lo:
+        k += 0.08 * ((max(nt.pitches) - lo) / (hi - lo) - 0.5)
+    return k
+
+
+def duck_gain(mix, depth_db):
+    """Gain curve for the accompaniment, driven by how loud the tune and the turn cue are."""
+    lead = np.zeros(mix.n)
+    for name, buf in mix.stems.items():
+        if name not in BED and name != 'percussion':
+            lead += buf
+    step = 64
+    n = mix.n // step
+    e = np.sqrt(np.mean(lead[: n * step].reshape(n, step) ** 2, axis=1))
+    # fast up (12 ms), slow down (220 ms), so the bed breathes instead of pumping
+    up, down = 1 - np.exp(-step / SR / 0.012), 1 - np.exp(-step / SR / 0.22)
+    out = np.empty(n)
+    y = 0.0
+    for i, v in enumerate(e):
+        y += (v - y) * (up if v > y else down)
+        out[i] = y
+    active = out[out > 1e-4]
+    ref = np.percentile(active, 70) if len(active) else 1.0
+    db = -depth_db * np.clip(out / ref, 0, 1)
+    return 10 ** (np.interp(np.arange(mix.n), np.arange(n) * step, db) / 20)
+
+
 @dataclass
 class Song:
     id: str
@@ -106,10 +148,10 @@ class Song:
             for j, p in enumerate(sorted(nt.pitches)):
                 off = 0.0 if nt.turn else float(self._rng.normal(0, humanize))
                 off += strum * j
-                v = float(np.clip(nt.vel * (1 + self._rng.normal(0, vel_jitter)), 0.05, 1.0))
+                v = float(np.clip(nt.vel * (1.0 if name in BED else shaped(nt, notes)) * (1 + self._rng.normal(0, vel_jitter)), 0.05, 1.0))
                 x = fn(hz(p + transpose), dur_sec, v)
                 pn = pan + (spread * ((p % 12) / 11.0 - 0.5) * 2 if spread else 0.0)
-                self.mix.add(x, self.t(nt.beat) + off, gain, pn, rev, dly, stem or name)
+                self.mix.add(x, self.t(nt.beat) + off, gain, pn, rev, dly, stem or name, bed=name in BED)
 
     def hit(self, fn_or_buf, beats, gain=1.0, pan=0.0, rev=0.1, dly=0.0, jitter=0.0, **kw):
         for b in beats:
@@ -177,7 +219,7 @@ def balance_report(song: Song):
 
 def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay_fb=0.4, rev_gain=1.0,
            target_lufs=-15.0, air_db=0.0, air_hz=5500.0, mud_db=0.0, mud_hz=380.0, low_db=0.0, low_hz=90.0,
-           width=1.0, rides=None):
+           width=1.0, rides=None, duck_db=2.0, presence_db=0.0, presence_hz=3200.0):
     """Mix bus: reverb and delay returns, tone shaping, section rides, loudness master.
 
     air/mud/low are gentle bus EQ moves, width scales the side signal, and `rides` is a list of
@@ -186,6 +228,9 @@ def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(build_dir, exist_ok=True)
     m = song.mix
+    g = duck_gain(m, duck_db)[:, None]
+    for bus, part in m.bed.items():
+        getattr(m, bus)[:] += part * g
     wet = synth.apply_reverb(m.rev, ir) * rev_gain
     dl = synth.ping_pong(m.dly, delay_beats * song.spb, delay_fb)
     dl_rev = synth.apply_reverb(dl * 0.25, ir)
@@ -194,6 +239,7 @@ def render(song: Song, ir, out_dir: str, build_dir: str, delay_beats=0.75, delay
     x[: int((song.lead_silence - 0.002) * SR)] = 0.0
     x = synth.shelf(x, air_hz, air_db, high=True)
     x = synth.bell(x, mud_hz, mud_db, q=0.9)
+    x = synth.bell(x, presence_hz, presence_db, q=0.7)
     x = synth.shelf(x, low_hz, low_db, high=False)
     x = synth.widen(x, width)
     if rides:

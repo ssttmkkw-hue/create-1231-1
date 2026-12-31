@@ -94,6 +94,9 @@ def build():
     song.play('pizz_bass', pizz, roots(MIDDLE + VERSE, 24, 0.6), gain=0.62, rev=0.12)
     song.play('pizz_bass', pizz, roots(v2, 72, 0.74), gain=0.8, rev=0.12)
 
+    # a round low octave under the last verse, where the plucked bass alone was thin
+    song.play('warmth', S.pad, roots(v2, 72, 0.6), gain=0.3, rev=0.2, humanize=0.0, gate=1.0, transpose=12, record=False)
+    song.play('warmth', S.pad, roots(MIDDLE + VERSE, 24, 0.5), gain=0.2, rev=0.2, humanize=0.0, gate=1.0, transpose=12, record=False)
     song.hit(S.count_tick, [-4, -3, -2], gain=0.2, rev=0.25, pitch=1046.5)
     song.hit(S.count_tick, [-1], gain=0.22, rev=0.25, pitch=1568.0)
     stars = (1046.5, 1318.5, 1568.0, 2093.0, 2637.0)
@@ -143,8 +146,8 @@ CUES = [
 def main():
     song = build()
     ir = S.reverb_ir(rt60=2.6, predelay=0.02, damping=0.5, seed=13)
-    rides = [(-4, -1.5), (8, -1.5), (24, -0.5), (54, 0.0), (57, -2.5), (69, -2.0), (72, 1.0), (104, 1.5), (120, 1.0), (126, 0.0)]
-    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=3.0, air_hz=6500, mud_db=-1.5, mud_hz=330, width=1.2, rides=rides)
+    rides = [(-4, 0.5), (8, 0.0), (24, 0.0), (54, 0.0), (57, 0.0), (69, 0.0), (72, 0.6), (104, 1.2), (120, 1.6), (126, 0.0)]
+    files, stats = render(song, ir, OUT, BUILD, rev_gain=0.85, air_db=7.0, air_hz=5500, low_db=3.5, low_hz=170, presence_db=1.5, width=1.2, rides=rides)
     write_chart(
         song, files, stats, OUT,
         units_per_beat=3.6,

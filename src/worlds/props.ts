@@ -94,6 +94,14 @@ export class Lamps {
     return u < cur.u ? cur.t : cur.t + (u - cur.u) / this.wave;
   }
 
+  /** A lamp's broken reflection: a long soft streak on the water, drawn out towards the viewer. */
+  reflect(x: number, y: number, z: number, opts: { length?: number; width?: number; color?: THREE.ColorRepresentation } = {}): void {
+    const u = (x + z) * Math.SQRT1_2;
+    const len = opts.length ?? 4.5;
+    const k = len * 0.42 * Math.SQRT1_2;
+    this.pools.add(u, matrix({ p: [x - k, y, z - k], r: [0, Math.PI / 4, 0], s: [opts.width ?? 0.9, 1, len] }, this.m), opts.color ?? 0xffffff, this.timeAt(u));
+  }
+
   add(x: number, y: number, z: number, opts: { color?: THREE.ColorRepresentation; size?: number; halo?: number; poolY?: number; pool?: number; at?: number; rot?: number } = {}): void {
     const u = (x + z) * Math.SQRT1_2;
     const t = opts.at ?? this.timeAt(u);
@@ -187,6 +195,7 @@ export class Drift {
           vec3 transformed = mod(w - uCentre, uBox) - uBox * 0.5 + uCentre;
           transformed.y = mod(w.y, uBox.y) + ${o.y0.toFixed(2)};`,
         )
+        .replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min(gl_PointSize, 11.0);\n#include <logdepthbuf_vertex>')
         .replace('gl_PointSize = size;', `gl_PointSize = size * (0.5 + position.z) * (1.0 - ${(o.twinkle ?? 0).toFixed(2)} * (0.5 + 0.5 * sin(uDT * 2.3 + position.x * 90.0)));`);
     };
     this.material.customProgramCacheKey = () => `drift-${o.sway ?? 0}-${o.y0}-${o.twinkle ?? 0}`;

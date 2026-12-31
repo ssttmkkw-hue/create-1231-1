@@ -10,12 +10,13 @@ import * as THREE from 'three';
  *   - scattering: the haze lights up in the direction of the sun or moon,
  *   - a rim light on lit surfaces, strongest on the side facing the light,
  *   - slow, broad patches of light and shade across the ground,
+ *   - the head's own light: a small warm lamp that travels with it and touches whatever it passes,
  *   - a cutaway: anything tall that would stand between the camera and the head dissolves.
  *
  * All values live in one Float32Array. three.js clones vectors and colours when it copies uniform
  * tables into a material but keeps typed arrays by reference, so every material reads this array.
  */
-const SLOTS = 9;
+const SLOTS = 10;
 const data = new Float32Array(SLOTS * 4);
 
 export interface AtmosphereState {
@@ -43,7 +44,7 @@ export interface AtmosphereState {
 }
 
 /** Live state: worlds write it every frame, `syncAtmosphere` uploads it. */
-export const atmosphere: AtmosphereState & { cutU: number; drift: number } = {
+export const atmosphere: AtmosphereState & { cutU: number; cutV: number; drift: number; lamp: THREE.Vector3; lampColor: THREE.Color; lampPower: number } = {
   dir: new THREE.Vector3(0.5, 0.6, 0.5).normalize(),
   near: 40,
   far: 150,
@@ -60,12 +61,16 @@ export const atmosphere: AtmosphereState & { cutU: number; drift: number } = {
   patches: 0,
   patchSize: 16,
   cutU: -1e6,
+  cutV: 0,
   drift: 0,
+  lamp: new THREE.Vector3(),
+  lampColor: new THREE.Color(1, 1, 1),
+  lampPower: 0,
 };
 
 /** Back to neutral before a world is built, so nothing leaks from the previous one. */
 export function resetAtmosphere(): void {
-  Object.assign(atmosphere, { near: 40, far: 150, midAmount: 0, glowAmount: 0, rimAmount: 0, baseY: -1, falloff: 0.3, ground: 0, patches: 0, patchSize: 16, cutU: -1e6, drift: 0 });
+  Object.assign(atmosphere, { near: 40, far: 150, midAmount: 0, glowAmount: 0, rimAmount: 0, baseY: -1, falloff: 0.3, ground: 0, patches: 0, patchSize: 16, cutU: -1e6, drift: 0, lampPower: 0 });
 }
 
 export function syncAtmosphere(): void {
@@ -77,17 +82,22 @@ export function syncAtmosphere(): void {
   data.set([a.baseY, a.falloff, a.ground, a.patches], 16);
   data.set([1 / a.patchSize, a.drift, a.drift * 0.6, a.cutU], 20);
   data.set([a.mid.r, a.mid.g, a.mid.b, a.midAmount], 24);
+  // horizontal direction of the light, normalised once here instead of in every fragment
+  const hl = Math.hypot(a.dir.x, a.dir.z) || 1;
+  data.set([a.cutV, a.dir.x / hl, a.dir.z / hl, 0], 28);
+  data.set([a.lamp.x, a.lamp.y, a.lamp.z, a.lampPower], 32);
+  data.set([a.lampColor.r, a.lampColor.g, a.lampColor.b, 0], 36);
 }
 
 /** Colour of the air in a direction; shared with the sky shader. */
 export const AIR_GLSL = /* glsl */ `
   uniform vec4 uAtmos[${SLOTS}];
   vec3 airColor(vec3 dir) {
-    vec2 h = normalize(dir.xz + vec2(1e-5));
-    vec2 s = normalize(uAtmos[0].xz + vec2(1e-5));
-    float k = max(dot(h, s), 0.0);
+    float k = max(dot(dir.xz, uAtmos[7].yz), 0.0) * inversesqrt(dot(dir.xz, dir.xz) + 1e-8);
+    float k2 = k * k;
+    float k4 = k2 * k2;
     float low = 1.0 - smoothstep(0.0, 0.55, abs(dir.y));
-    return uAtmos[1].rgb + uAtmos[2].rgb * uAtmos[0].w * (pow(k, 10.0) * 0.75 + pow(k, 2.5) * 0.25) * low;
+    return uAtmos[1].rgb + uAtmos[2].rgb * uAtmos[0].w * (k4 * k4 * k2 * 0.75 + k2 * 0.25) * low;
   }`;
 
 export const atmosphereUniform = { value: data };
@@ -132,7 +142,9 @@ export function installAtmosphere(): void {
     #ifndef ATMOS_KEEP
     // cutaway: tall things on the camera's side of the head dissolve in an ordered pattern
     float cutD = (vAir.x + vAir.z) * 0.70710678 - uAtmos[5].w;
-    float cut = smoothstep(1.4, 2.6, vAir.y) * (1.0 - smoothstep(1.0, 6.0, cutD));
+    // only the middle of the picture: scenery at the sides hides nothing and stays whole
+    float cutS = abs((vAir.x - vAir.z) * 0.70710678 - uAtmos[7].x);
+    float cut = smoothstep(1.4, 2.6, vAir.y) * (1.0 - smoothstep(1.0, 6.0, cutD)) * (1.0 - smoothstep(6.5, 9.0, cutS));
     if (cut > 0.0) {
       float bayer = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) * 0.97 + 0.02;
       #ifdef ATMOS_ADD
@@ -155,6 +167,17 @@ export function installAtmosphere(): void {
         float n = airNoise(q) * 0.65 + airNoise(q * 2.3 + 7.1) * 0.35;
         outgoingLight *= 1.0 - uAtmos[4].w * (1.0 - smoothstep(0.3, 0.62, n));
       }
+    #endif
+    #if defined(STANDARD) && !defined(ATMOS_SELF)
+    {
+      vec3 toLamp = uAtmos[8].xyz - vAir;
+      float d2 = dot(toLamp, toLamp);
+      if (d2 < 49.0) {
+        float fall = 1.0 - d2 / 49.0;
+        vec3 ln = (viewMatrix * vec4(toLamp * inversesqrt(d2 + 1e-4), 0.0)).xyz;
+        outgoingLight += diffuseColor.rgb * uAtmos[9].rgb * uAtmos[8].w * (0.25 + 0.75 * max(dot(normal, ln), 0.0)) * fall * fall / (0.7 + d2);
+      }
+    }
     #endif
     vec3 airD = vAir - cameraPosition;
     float airDist = length(airD);

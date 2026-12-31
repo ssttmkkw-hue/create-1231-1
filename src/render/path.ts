@@ -7,6 +7,8 @@ export interface PathStyle {
   side: THREE.Material;
   thickness: number;
   bevel: number;
+  /** Brightness of the side just under the chamfer (glowing edges use less, so only the lip shines). */
+  sideTop?: number;
   /** World-space UV scale for the top texture. */
   uvScale: number;
 }
@@ -60,7 +62,8 @@ export function buildPathSlab(route: Route, tA: number, tB: number, style: PathS
     for (const v of p) {
       pos.push(v[0], v[1], v[2]);
       nor.push(...normal);
-      const g = 1 - 0.72 * Math.min(1, Math.max(0, (yTop - b - v[1]) / Math.max(1e-6, style.thickness - b)));
+      const wall = normal[1] === 0 ? (style.sideTop ?? 1) : 1;
+      const g = wall * (1 - 0.72 * Math.min(1, Math.max(0, (yTop - b - v[1]) / Math.max(1e-6, style.thickness - b))));
       col.push(g, g, g);
       uv.push(v[0] * style.uvScale, v[2] * style.uvScale);
     }

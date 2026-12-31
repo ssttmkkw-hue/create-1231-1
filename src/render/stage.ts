@@ -44,7 +44,7 @@ export interface Backdrop {
 const SKY_FRAGMENT = /* glsl */ `
   varying vec3 vDir;
   uniform vec3 uTop, uHorizon, uBottom, uSunDir, uSunColor, uFarNear, uFarBack, uFarCap, uCloudCol, uDiscCol;
-  uniform float uSunSize, uFar, uFarH, uFarFreq, uStars, uClouds, uLit, uTime;
+  uniform float uSunSize, uFar, uFarH, uFarFreq, uStars, uClouds, uLit, uAurora, uTime;
   uniform vec2 uPar;
   uniform vec4 uDisc;
   ${AIR_GLSL}
@@ -90,6 +90,28 @@ const SKY_FRAGMENT = /* glsl */ `
     float e = h / max(length(dir.xz), 1e-3);
     // angle from the direction of the journey (+x+z), so the seam is behind the camera
     float az = atan(dir.x - dir.z, dir.x + dir.z);
+    if (uAurora > 0.0) {
+      // below the horizon the same curtains return as a fainter reflection in the void
+      float ae = e > 0.0 ? e : -e * 1.2;
+      float dim = e > 0.0 ? 1.0 : 0.42 * (1.0 - smoothstep(0.2, 0.42, ae));
+      // curtains hanging over the horizon: a wandering foot, rays rising from it, green into violet
+      for (int i = 0; i < 3; i++) {
+        float k = float(i);
+        float foot = 0.012 + k * 0.03 + 0.018 * sin(az * (2.3 + k) + uTime * 0.05 + k * 2.0) + 0.008 * sin(az * 9.0 - uTime * 0.09 + k);
+        float up = ae - foot;
+        float rays = 0.45 + 0.55 * n2(vec2(az * (26.0 + k * 9.0) + 0.4 * sin(ae * 9.0), uTime * 0.12 + k * 5.0));
+        float body = smoothstep(-0.012, 0.012, up) * exp(-max(up, 0.0) * (5.5 - k)) * rays;
+        float gap = smoothstep(0.25, 0.7, n1(az * 1.7 + k * 4.0 + uTime * 0.02));
+        vec3 col = mix(vec3(0.12, 0.95, 0.58), vec3(0.5, 0.24, 0.95), clamp(up * 4.5 + k * 0.2, 0.0, 1.0));
+        c += col * body * gap * uAurora * dim * (0.75 - 0.15 * k);
+      }
+    }
+    if (e < -0.13) { // well under the horizon there is only haze
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return;
+    }
     if (uStars > 0.0 && h > -0.05) {
       vec2 sp = vec2(az * 60.0, e * 60.0);
       vec2 cell = floor(sp);
@@ -127,15 +149,16 @@ const SKY_FRAGMENT = /* glsl */ `
           float side = smoothstep(-0.05, 0.05, slope * -sign(uAtmos[0].x - uAtmos[0].z));
           lc = mix(lc, uFarCap, (0.25 + 0.6 * side) * smoothstep(0.08, 0.0, top - e - 0.03 * n1(x * 40.0)));
         } else if (uFar > 2.5 && uFar < 3.5) {
-          lc = mix(lc, uFarCap, smoothstep(0.045, 0.0, top - e) * 0.8);
+          lc = mix(lc, uFarCap, smoothstep(0.02, 0.0, top - e) * 0.55);
         } else if (uFar > 3.5 && uFar < 4.5) {
-          vec2 wq = vec2(x * 90.0, e * 260.0);
-          float lit = step(0.8, h2(floor(wq))) * step(0.25, fract(wq.x)) * step(0.3, fract(wq.y)) * step(e, top - 0.006);
+          vec2 wq = vec2(x * 130.0, e * 420.0);
+          float lit = step(0.86, h2(floor(wq))) * step(0.25, fract(wq.x)) * step(0.3, fract(wq.y)) * step(e, top - 0.006);
           lc += uFarCap * lit * uLit * step(0.004, e);
         }
         // mist collects at the foot of every layer
-        float mist = smoothstep(uFarH * (0.6 - 0.25 * k), -0.03, e);
-        lc = mix(lc, haze, mist * 0.85 + 0.15 * (1.0 - k));
+        float mist = smoothstep(uFarH * (0.5 - 0.2 * k), -0.012, e);
+        lc = mix(lc, haze, mist * 0.8 + 0.12 * (1.0 - k));
+        lc = mix(lc, haze, smoothstep(0.004, -0.012, e)); // nothing shows below the horizon line
         c = mix(c, lc, m);
       }
     }
@@ -221,6 +244,7 @@ export class Stage {
         uDisc: { value: new THREE.Vector4(0, 0, 1, 0) },
         uDiscCol: { value: new THREE.Color(0xffffff) },
         uLit: { value: 0 },
+        uAurora: { value: 0 },
         uTime: { value: 0 },
       },
       vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
@@ -229,7 +253,8 @@ export class Stage {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skyMat);
     this.sky.scale.setScalar(300);
     this.sky.frustumCulled = false;
-    this.sky.renderOrder = -10;
+    // drawn after the solid scene: the depth test then skips every pixel the scene already covers
+    this.sky.renderOrder = 1000;
     this.scene.add(this.sky);
   }
 
@@ -250,6 +275,7 @@ export class Stage {
     u.uClouds.value = b.clouds ?? 0;
     (u.uCloudCol.value as THREE.Color).set(b.cloudColor ?? 0xffffff);
     u.uLit.value = 0;
+    u.uAurora.value = 0;
     const disc = u.uDisc.value as THREE.Vector4;
     if (b.disc) {
       const az = THREE.MathUtils.degToRad(b.disc.az);
@@ -257,7 +283,7 @@ export class Stage {
       const f = Math.cos(el) * Math.cos(az) * Math.SQRT1_2;
       const r = Math.cos(el) * Math.sin(az) * Math.SQRT1_2;
       disc.set(f + r, Math.sin(el), f - r, THREE.MathUtils.degToRad(b.disc.radius));
-      (u.uDiscCol.value as THREE.Color).set(b.disc.color);
+      (u.uDiscCol.value as THREE.Color).set(b.disc.color).multiplyScalar(1.25); // always brighter than the sky behind it
     } else disc.w = 0;
   }
 
@@ -450,6 +476,14 @@ export class Stage {
     atmosphere.haze.copy(this.skyColors.horizon);
     atmosphere.near = fog.near;
     atmosphere.far = fog.far;
+    // haze is complete at its far distance, so anything beyond it need not be drawn at all
+    const cam3 = this.camera as THREE.PerspectiveCamera;
+    const far = Math.ceil(fog.far / 4) * 4 + 4;
+    if (cam3.far !== far) {
+      cam3.far = far;
+      cam3.updateProjectionMatrix();
+    }
+    if (this.quality === 'low') atmosphere.patches = 0;
     syncAtmosphere();
     // the far layers answer the camera's sideways position and height
     (this.skyUniforms.uPar.value as THREE.Vector2).set((cam.x - cam.z) * 0.0035, (cam.y - 14) * 0.0012);

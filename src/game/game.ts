@@ -303,8 +303,8 @@ export class Game {
       this.ui.onLoading(def, 0.9, 'warmup');
       const transport = new Transport(this.engine, buffer, chart.audio.syncOnsetSec);
       transport.latencyComp = this.latencyComp();
-      const ribbon = new Ribbon({ colorA: world.ribbonColors[0], colorB: world.ribbonColors[1], halfWidth: route.headRadius * 0.85 });
-      const head = new Head(route.headRadius, world.headColor);
+      const ribbon = new Ribbon({ colorA: world.ribbonColors[0], colorB: world.ribbonColors[1], halfWidth: route.headRadius * 0.8, light: stage.sunDir });
+      const head = new Head(route.headRadius, world.headColor, world.ribbonColors[0], stage.sunDir);
       const pickups = new Pickups(route, world.pickupColor);
       const markers = new Markers(route, world.markerColor);
       const sparks = new Sparks();
@@ -582,6 +582,7 @@ export class Game {
           lv.ripples.spawn(ev.x, ev.z, tint, strength);
           lv.sparks.burst(ev.x, 0.2, ev.z, tint, Math.round(3 + strength * 9), 1.3 + strength * 0.9);
           lv.head.flash(0.4 + strength * 0.6);
+          lv.head.turn();
         }
         break;
       case 'pickup': {
@@ -746,7 +747,7 @@ export class Game {
     lv.head.update(dt, pulse);
     if (state !== 'failed') lv.ribbon.update(lv.sim.trail, { x: hx, z: hz }, lv.sim.axis);
 
-    const [headU] = toUV(hx, hz);
+    const [headU, headV] = toUV(hx, hz);
     const mode: CameraMode = state === 'cleared' ? 'outro' : state === 'failed' ? 'fail' : state === 'ready' ? 'preview' : 'play';
     // The camera follows the journey distance, which is a function of song time only.
     const camU = state === 'failed' || state === 'cleared' ? headU : lv.profile.uAtTime(Math.max(song, lv.sim.moveStart));
@@ -755,6 +756,7 @@ export class Game {
 
     // tall scenery on the near side of the head dissolves; the closing vista shows everything
     atmosphere.cutU = state === 'cleared' ? -1e6 : headU;
+    atmosphere.cutV = headV;
     stage.skyUniforms.uTime.value = this.clockTime;
     lv.uniforms.uSong.value = song;
     lv.uniforms.uTime.value = this.clockTime;
@@ -771,6 +773,21 @@ export class Game {
       reducedMotion: s.reducedMotion,
       cleared: state === 'cleared',
     });
+    // the head is a lamp: brighter on the beat, out when it falls
+    atmosphere.lamp.set(hx, 0.75, hz);
+    atmosphere.lampColor.set(lv.world.headColor);
+    atmosphere.lampPower = state === 'failed' ? 0 : 1.5 + pulse * 0.7;
+    // light surges through the air as a new phrase begins, then settles over a couple of seconds
+    if (!s.reducedMotion) {
+      let since = Infinity;
+      for (const ph of lv.chart.phrases) {
+        const t = tempo.beatToSec(ph.beat);
+        if (t <= song) since = song - t;
+      }
+      const surge = Math.min(1, since * 6) * Math.exp(-since * 1.1);
+      atmosphere.glowAmount *= 1 + 0.45 * surge;
+      atmosphere.rimAmount *= 1 + 0.35 * surge;
+    }
     lv.pickups.update(this.clockTime, hx, hz);
     const showMarkers = state === 'playing' || state === 'countdown' || state === 'ready' || state === 'paused';
     const guide = this.practice || this.tutorialActive;

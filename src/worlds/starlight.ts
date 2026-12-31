@@ -89,7 +89,7 @@ export const build: WorldFactory = (ctx) => {
   // ------------------------------------------------------------ lanterns
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
   const statics = new ChunkedBuilder(26);
-  const lamps = new Lamps(f, uniforms, { cue: 'lanterns', core: new THREE.Color(1.7, 1.25, 0.72), halo: 0.42, pool: 0.34, bulb: lathe([[0.001, -0.24], [0.14, -0.2], [0.22, 0], [0.14, 0.2], [0.001, 0.24]], 10) });
+  const lamps = new Lamps(f, uniforms, { cue: 'lanterns', core: new THREE.Color(1.7, 1.25, 0.72), halo: 0.3, pool: 0.34, bulb: lathe([[0.001, -0.24], [0.14, -0.2], [0.22, 0], [0.14, 0.2], [0.001, 0.24]], 10) });
   disposables.push(lamps);
   const warm = [0xffffff, 0xffd8c8, 0xfff0c0];
   route.corners.forEach((c, i) => {
@@ -250,7 +250,7 @@ export const build: WorldFactory = (ctx) => {
   const top = [c(0x0a0e30), c(0x182058)];
   const hor = [c(0x3c3578), c(0x8f6aa6)];
   stage.setSunAngles(-52, 38);
-  stage.setBackdrop({ style: 'clouds', near: 0x574f9c, back: 0x7a68b4, cap: 0xd8c0e6, height: 0.15, freq: 1, stars: 1, clouds: 0.35, cloudColor: 0x7466b0, disc: { az: -9, el: 7.5, radius: 4.6, color: 0xfff0cc } });
+  stage.setBackdrop({ style: 'clouds', near: 0x574f9c, back: 0x7a68b4, cap: 0xd8c0e6, height: 0.055, freq: 1.7, stars: 1, clouds: 0.35, cloudColor: 0x7466b0, disc: { az: -9, el: 4.6, radius: 3.4, color: 0xfff0cc } });
   atmosphere.glow.set(0xffc9a0);
   atmosphere.rim.set(0xb9c4ff);
   atmosphere.mid.set(0x5a50a8);
@@ -264,12 +264,12 @@ export const build: WorldFactory = (ctx) => {
     stage.hemi.groundColor.set(0x5a3f78);
     stage.hemi.intensity = 0.75 + 0.35 * L;
     const fog = stage.scene.fog as THREE.Fog;
-    fog.near = 30;
-    fog.far = 118 + 20 * L;
+    fog.near = 42;
+    fog.far = 132 + 16 * L;
     atmosphere.glowAmount = 0.22 + 0.3 * L;
     atmosphere.rimAmount = 0.55;
     atmosphere.midAmount = 0.5;
-    atmosphere.ground = 0.4;
+    atmosphere.ground = 0.2;
     atmosphere.baseY = CLOUD_Y;
     atmosphere.falloff = 0.4;
     atmosphere.patches = 0.3;

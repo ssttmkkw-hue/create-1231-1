@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { AXIS_X } from '../core/types';
 import { MeshBuilder, growMaterial, lathe, matrix, rng, tube } from '../render/geo';
+import { atmosphere } from '../render/atmosphere';
 import { buildPathSlab, type PathStyle } from '../render/path';
 import { glowTexture } from '../render/textures';
 import { ChunkedInstances, Frame, YAW, groundStrip, scatter, smooth } from './kit';
+import { Drift } from './props';
 import type { WorldFactory } from './types';
 
 /**
@@ -115,8 +117,9 @@ export const build: WorldFactory = (ctx) => {
   const style: PathStyle = {
     top: new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.2, metalness: 0.6, envMapIntensity: 1.1, emissive: 0xffffff, emissiveMap: latticeTex, emissiveIntensity: 0.9 }),
     side: rimMat,
-    thickness: 0.22,
+    thickness: 0.55,
     bevel: 0.05,
+    sideTop: 0.2,
     uvScale: 0.36,
   };
   const pathMesh = buildPathSlab(route, -Infinity, Infinity, style);
@@ -129,7 +132,7 @@ export const build: WorldFactory = (ctx) => {
     const cv = document.createElement('canvas');
     cv.width = cv.height = size;
     const g = cv.getContext('2d')!;
-    g.fillStyle = '#04050f';
+    g.fillStyle = '#000000'; // added onto the sky, so only the stars themselves show
     g.fillRect(0, 0, size, size);
     const r = rng(77);
     for (let i = 0; i < 520; i++) {
@@ -152,12 +155,12 @@ export const build: WorldFactory = (ctx) => {
     const g = groundStrip(f, profile.uMin - 80, uEnd + 120, 130, 26, () => -95, (_u, _l, out) => out.set(0xffffff));
     const uv = g.getAttribute('uv') as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.55, uv.getY(i) * 0.55);
-    const stars = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: starTex, fog: false, toneMapped: false }));
+    const stars = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: starTex, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     group.add(stars);
     const g2 = groundStrip(f, profile.uMin - 80, uEnd + 120, 130, 26, () => -60, (_u, _l, out) => out.set(0xffffff));
     const uv2 = g2.getAttribute('uv') as THREE.BufferAttribute;
     for (let i = 0; i < uv2.count; i++) uv2.setXY(i, uv2.getX(i) * 0.9 + 0.37, uv2.getY(i) * 0.9 + 0.11);
-    const near = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ map: starTex, fog: false, toneMapped: false, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const near = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ map: starTex, toneMapped: false, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
     group.add(near);
   }
   const auroraUniforms = {
@@ -176,13 +179,17 @@ export const build: WorldFactory = (ctx) => {
     vertexShader: /* glsl */ `
       attribute vec3 color;
       varying vec2 vUL;
+      varying float vFar;
       void main() {
         vUL = color.xy * 400.0 - 200.0; // (journey distance, lateral) packed by the builder
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vFar = length(mv.xyz);
+        gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
       precision highp float;
       varying vec2 vUL;
+      varying float vFar;
       uniform float uTime;
       uniform float uIntensity;
       uniform float uPulse;
@@ -212,6 +219,7 @@ export const build: WorldFactory = (ctx) => {
         // a soft wave of light travelling with the ribbon on every beat
         float near = exp(-pow((u - uHeadU - 6.0) / 26.0, 2.0));
         col *= uIntensity * (1.0 + uPulse * 0.6 * near);
+        col *= 1.0 - smoothstep(60.0, 150.0, vFar); // dissolves before its own edge comes into view
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -513,7 +521,15 @@ export const build: WorldFactory = (ctx) => {
   stage.skyColors.top.set(0x060a22);
   stage.skyColors.horizon.set(0x0c1438);
   stage.skyColors.bottom.set(0x04050f);
-  stage.sunDir.set(-0.35, 0.86, 0.3).normalize();
+  // the light of the aurora itself: high, ahead and to the right, with a cold rim on everything
+  stage.setSunAngles(40, 40);
+  stage.setBackdrop({ style: 'ridges', near: 0x060a20, back: 0x16244c, cap: 0x5f8fc0, height: 0.06, freq: 2, stars: 1.2 });
+  atmosphere.glow.set(0x2fd0a8);
+  atmosphere.rim.set(0x66c8ff);
+  atmosphere.mid.set(0x101a4a);
+  const dust = new Drift({ count: Math.round(240 * density), box: [44, 14, 44], y0: -5, velocity: [0.1, 0.22, 0.06], size: 0.17, color: 0x9fe8ff, opacity: 0.8, sway: 0.4, additive: true, twinkle: 0.85 }, 9);
+  disposables.push(dust);
+  group.add(dust.points);
   stage.sun.color.set(0xc4d4ff);
   stage.hemi.color.set(0x6f84ff);
   stage.hemi.groundColor.set(0x1c6a70);
@@ -524,8 +540,8 @@ export const build: WorldFactory = (ctx) => {
   stage.skyColors.bottom.set(0x1a6a8a);
   stage.bakeEnvironment();
   stage.skyColors.top.set(0x060a22);
-  stage.skyColors.horizon.set(0x0c1438);
-  stage.skyColors.bottom.set(0x04050f);
+  stage.skyColors.horizon.set(0x0a1236);
+  stage.skyColors.bottom.set(0x0a1236); // the star floor dissolves into the same colour
   const fog = stage.scene.fog as THREE.Fog;
   const rimBase = new THREE.Color(0.55, 0.95, 1.9);
   const rimHot = new THREE.Color(1.6, 1.1, 2.4);
@@ -541,17 +557,17 @@ export const build: WorldFactory = (ctx) => {
     // The fastest world keeps its shots closest to the plan view; the break looks straight down
     // into the light, and the drop swings out to its widest.
     camera: [
-      { beat: -8, pitch: -6, dist: 1.0, yaw: 0 },
-      { beat: 14, pitch: -9, dist: 1.0, yaw: -5 },
-      { beat: 30, pitch: -11, dist: 1.03, yaw: 5 },
-      { beat: 46, pitch: -8, dist: 1.0, yaw: -6 },
-      { beat: 62, pitch: -12, dist: 1.04, yaw: 6 },
-      { beat: 78, pitch: -3, dist: 1.1, yaw: 0 },
-      { beat: 110, pitch: -8, dist: 1.04, yaw: -4 },
-      { beat: 126, pitch: -15, dist: 1.1, yaw: 8 },
-      { beat: 142, pitch: -12, dist: 1.08, yaw: -8 },
-      { beat: 158, pitch: -16, dist: 1.12, yaw: 6 },
-      { beat: 174, pitch: -10, dist: 1.05, yaw: 0 },
+      { beat: -8, pitch: -2, dist: 1.0, yaw: 0 },
+      { beat: 14, pitch: -4, dist: 1.0, yaw: -5 },
+      { beat: 30, pitch: -4, dist: 1.03, yaw: 5 },
+      { beat: 46, pitch: -3, dist: 1.0, yaw: -6 },
+      { beat: 62, pitch: -5, dist: 1.04, yaw: 6 },
+      { beat: 78, pitch: -1, dist: 1.1, yaw: 0 },
+      { beat: 110, pitch: -3, dist: 1.04, yaw: -4 },
+      { beat: 126, pitch: -6, dist: 1.1, yaw: 8 },
+      { beat: 142, pitch: -5, dist: 1.08, yaw: -8 },
+      { beat: 158, pitch: -6, dist: 1.12, yaw: 6 },
+      { beat: 174, pitch: -4, dist: 1.05, yaw: 0 },
     ],
     hero: { x: island.x, z: island.z, radius: OBS_R + 1.5, height: 10 },
     update(fr) {
@@ -567,8 +583,13 @@ export const build: WorldFactory = (ctx) => {
 
       stage.sun.intensity = 1.1 + 0.5 * A;
       stage.hemi.intensity = 0.55 + 0.5 * A + 0.25 * finale;
-      fog.near = 50;
+      fog.near = 46;
       fog.far = 150;
+      atmosphere.glowAmount = 0.12 + 0.3 * A + 0.15 * drop;
+      atmosphere.rimAmount = 0.6 + 0.4 * A;
+      atmosphere.midAmount = 0.5;
+      dust.update(fr.headX + 6, fr.headZ + 6, fr.time);
+      stage.skyUniforms.uAurora.value = 0.45 + 0.9 * A + 0.5 * drop + 0.3 * finale;
       stage.renderer.toneMappingExposure = 1.05 + 0.1 * A;
 
       auroraUniforms.uTime.value = fr.time;

@@ -31,6 +31,12 @@ interface Shot {
   ahead: number;
 }
 
+/** Base framing. Low enough that the road stands up as a solid and the horizon is in the picture. */
+export const FRAMING = {
+  portrait: { fov: 55, pitch: 27.5, dist: 28, ahead: 5.6 },
+  wide: { fov: 43, pitch: 21.5, dist: 25.5, ahead: 4.6 },
+} as const;
+
 /**
  * Elevated three-quarter follow camera. It is driven by the song position and the
  * pre-computed smooth spine of the route, not by the player's taps, so it never
@@ -86,12 +92,12 @@ export class CameraRig {
   setAspect(w: number, h: number): void {
     this.aspect = w / Math.max(1, h);
     const portrait = this.aspect < 1;
-    // Portrait: steeper and further, so 2-4 upcoming corners fit the tall frame.
-    // Landscape: flatter, longer look-ahead.
-    this.camera.fov = portrait ? 46 : 36;
-    this.pitch = THREE.MathUtils.degToRad(portrait ? 53 : 44);
-    this.dist = portrait ? 31 : 27;
-    this.ahead = portrait ? 6.5 : 5;
+    // Portrait: a little steeper, so 3-4 upcoming corners fit the tall frame. Wide: flatter.
+    const f = portrait ? FRAMING.portrait : FRAMING.wide;
+    this.camera.fov = f.fov;
+    this.pitch = THREE.MathUtils.degToRad(f.pitch);
+    this.dist = f.dist;
+    this.ahead = f.ahead;
     this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
   }
@@ -173,10 +179,10 @@ export class CameraRig {
       const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
       const hHalf = Math.atan(Math.tan(vHalf) * this.aspect);
       const fit = Math.max((h.radius * 1.25) / Math.tan(hHalf), (h.height * 0.8) / Math.tan(vHalf));
-      this.heroFocus.set(h.x, h.height * 0.42, h.z);
+      this.heroFocus.set(h.x, h.height * 0.46, h.z);
       this.focus.lerp(this.heroFocus, e);
       dist = dist + (Math.min(fit, 60) - dist) * e;
-      pitch = pitch + (THREE.MathUtils.degToRad(31) - pitch) * e;
+      pitch = pitch + (THREE.MathUtils.degToRad(17) - pitch) * e;
       shift = (this.aspect < 1 ? 0.17 : 0.06) * e;
     }
     if (shift > 0.001) this.camera.setViewOffset(1000 * this.aspect, 1000, 0, shift * 1000, 1000 * this.aspect, 1000);
