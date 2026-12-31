@@ -205,7 +205,10 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2
   .foot { display: none; }
 }
 @media (min-width: 900px) {
-  .cards { justify-content: center; }
+  /* auto margins centre a short row but never push the first card out of reach of a long one */
+  .card:first-child { margin-left: auto; }
+  .card:last-child { margin-right: auto; }
+  .cards { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; scroll-snap-type: x proximity; }
   .card { flex-basis: 340px; }
 }
 @media (prefers-reduced-motion: reduce) {
