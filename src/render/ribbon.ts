@@ -5,14 +5,17 @@ interface P2 {
   z: number;
 }
 
-/** Cross-section of the ribbon: (sideways -1..1, height, brightness). A low bevelled band. */
+/**
+ * Cross-section of the ribbon: (sideways -1..1, height 0..1, brightness). A low square bar with a
+ * chamfer: dim walls, bright top, so it reads as a solid line laid on the road.
+ */
 const PROFILE: [number, number, number][] = [
-  [-1, 0, 0.55],
-  [-0.62, 1, 0.8],
-  [-0.2, 1, 1.9],
-  [0.2, 1, 1.9],
-  [0.62, 1, 0.8],
-  [1, 0, 0.55],
+  [-1, 0, 0.34],
+  [-1, 0.8, 0.6],
+  [-0.76, 1, 1.3],
+  [0.76, 1, 1.3],
+  [1, 0.8, 0.6],
+  [1, 0, 0.34],
 ];
 const BEND_STEPS = 6;
 const MAX_CORNERS = 140;
@@ -39,10 +42,12 @@ export class Ribbon {
   private colA = new THREE.Color();
   private colB = new THREE.Color();
   private tmp = new THREE.Color();
+  private light: THREE.Vector3;
 
-  constructor(opts: { halfWidth?: number; height?: number; y?: number; colorA: THREE.ColorRepresentation; colorB: THREE.ColorRepresentation }) {
+  constructor(opts: { halfWidth?: number; height?: number; y?: number; colorA: THREE.ColorRepresentation; colorB: THREE.ColorRepresentation; light?: THREE.Vector3 }) {
+    this.light = opts.light ?? new THREE.Vector3(0, 1, 0);
     this.halfWidth = opts.halfWidth ?? 0.17;
-    this.height = opts.height ?? 0.05;
+    this.height = opts.height ?? 0.2;
     this.y = opts.y ?? 0.012;
     this.colA.set(opts.colorA);
     this.colB.set(opts.colorB);
@@ -65,6 +70,7 @@ export class Ribbon {
       const m = new THREE.Mesh(g, mat);
       m.frustumCulled = false;
       m.renderOrder = 2;
+      m.castShadow = true;
       this.group.add(m);
     }
     this.staticGeo.setDrawRange(0, 0);
@@ -89,7 +95,13 @@ export class Ribbon {
     distA: number,
     distB: number,
   ): number {
+    // the wall on the light's side is brighter than the one in shade
+    const last = PROFILE.length - 1;
+    const wx = a[last][0] - a[0][0];
+    const wz = a[last][2] - a[0][2];
+    const side = ((wx * this.light.x + wz * this.light.z) / (Math.hypot(wx, wz) || 1)) * 0.55;
     for (let i = 0; i < PROFILE.length - 1; i++) {
+      const lit = i === 0 ? 1 - side : i === last - 1 ? 1 + side : 1;
       const quad: [[number, number, number], number, number][] = [
         [a[i], distA, PROFILE[i][2]],
         [a[i + 1], distA, PROFILE[i + 1][2]],
@@ -102,7 +114,7 @@ export class Ribbon {
         pos[v * 3] = p[0];
         pos[v * 3 + 1] = p[1];
         pos[v * 3 + 2] = p[2];
-        this.colorAt(d, br, col, v * 3);
+        this.colorAt(d, br * lit, col, v * 3);
         v++;
       }
     }

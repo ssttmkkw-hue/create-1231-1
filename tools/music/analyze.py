@@ -109,8 +109,9 @@ def analyze(path):
 
 
 def main():
-    out = {}
-    for lvl in ('conservatory', 'estuary', 'archive'):
+    dst = os.path.join(ROOT, 'docs', 'music', 'measurements.json')
+    out = json.load(open(dst)) if os.path.exists(dst) else {}  # levels not rebuilt keep their figures
+    for lvl in ('conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell'):
         path = os.path.join(ROOT, 'build', 'audio', f'{lvl}.wav')
         if os.path.exists(path):
             out[lvl] = analyze(path)

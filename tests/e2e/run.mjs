@@ -20,7 +20,7 @@ const BASE = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
 const OUT = join(ROOT, 'docs', 'qa');
 const SHOTS = join(OUT, 'screens');
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const LEVELS = ['conservatory', 'estuary', 'archive'];
+const LEVELS = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell'];
 const VIEWPORTS = {
   portrait: { width: 390, height: 844 },
   landscape: { width: 844, height: 390 },
@@ -151,9 +151,22 @@ const tests = {
         scrollW: document.documentElement.scrollWidth,
         innerW: window.innerWidth,
       }));
-      check(`title/${name}: three playable worlds listed`, info.cards === 3, `cards=${info.cards}`);
+      check(`title/${name}: all ${LEVELS.length} worlds listed`, info.cards === LEVELS.length, `cards=${info.cards}`);
       check(`title/${name}: Chinese by default`, info.lang === 'zh-CN' && /音律旅迹/.test(info.h1 ?? ''), `${info.lang} "${info.h1}"`);
       check(`title/${name}: no audio before interaction`, info.audio === 'none' || info.audio === 'suspended', info.audio);
+      // every card can be scrolled fully into view
+      const reach = await page.evaluate(() => {
+        const row = document.querySelector('.cards');
+        const cards = [...row.children];
+        row.style.scrollBehavior = 'auto';
+        row.scrollLeft = 0;
+        const first = cards[0].getBoundingClientRect().left;
+        row.scrollLeft = 1e6;
+        const last = cards[cards.length - 1].getBoundingClientRect().right;
+        row.scrollLeft = 0;
+        return { first, last, w: window.innerWidth };
+      });
+      check(`title/${name}: first and last card can be reached`, reach.first >= -1 && reach.last <= reach.w + 1, JSON.stringify(reach));
       check(`title/${name}: no horizontal page overflow`, info.scrollW <= info.innerW + 1, `${info.scrollW} vs ${info.innerW}`);
       await shot(page, `title-${name}`);
       if (name === 'portrait') {
@@ -184,7 +197,7 @@ const tests = {
       const drift = [];
       const frame = [];
       let s;
-      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70] }[id];
+      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70], starlight: [17, 42, 62], jasmine: [18, 45, 66], sleighbell: [18, 50, 70] }[id];
       let nextShot = 0;
       for (;;) {
         s = await snap(page);
@@ -543,7 +556,8 @@ const tests = {
     check('endurance: every retry under one second', Math.max(...retryTimes) < 1000, `max ${Math.max(...retryTimes)} ms`);
     // level switches dispose the previous world
     const counts = [];
-    for (const id of ['estuary', 'archive', 'conservatory', 'estuary', 'archive', 'conservatory', 'estuary', 'archive', 'conservatory']) {
+    const round = ['estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'conservatory'];
+    for (const id of [...round, ...round, ...round]) {
       await page.evaluate(() => window.__atlas.exitToTitle());
       await page.waitForSelector(`[data-play=${id}]`);
       await loadLevel(page, id);
@@ -558,8 +572,8 @@ const tests = {
     const last = (id) => [...counts].reverse().find((c) => c.id === id);
     const stable = LEVELS.every((id) => last(id).geometries <= first(id).geometries + 2 && last(id).textures <= first(id).textures + 2);
     check('endurance: switching levels releases the previous world', stable, counts.map((c) => `${c.id}:${c.geometries}g/${c.textures}t`).join(' '));
-    const cycle2 = counts.slice(3, 6);
-    const cycle3 = counts.slice(6, 9);
+    const cycle2 = counts.slice(round.length, round.length * 2);
+    const cycle3 = counts.slice(round.length * 2);
     const heapGrowth = Math.max(...cycle3.map((c, i) => (c.heapMB ?? 0) - (cycle2[i].heapMB ?? 0)));
     check('endurance: retained JS heap is flat between the 2nd and 3rd visit of each level', heapGrowth < 5, `largest growth ${heapGrowth.toFixed(1)} MB (after forced GC)`);
     check('endurance: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));

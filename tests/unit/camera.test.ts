@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildProfile, toUV } from '../../src/core/profile';
 import { buildRoute } from '../../src/core/route';
-import { CameraRig } from '../../src/render/camera';
+import { CameraRig, FRAMING } from '../../src/render/camera';
 import { loadChart, shippedLevels } from './helpers';
 
 /**
@@ -35,6 +35,7 @@ describe('camera rig stability', () => {
 
 /** Round 2: framing follows the sections of the music, slowly, and never jumps. */
 describe('camera shots', () => {
+  const P = FRAMING.portrait.pitch;
   const id = shippedLevels()[0];
   const make = (w = 390, h = 844) => {
     const route = buildRoute(loadChart(id));
@@ -65,7 +66,7 @@ describe('camera shots', () => {
     const { rig, profile } = make();
     rig.setShots([{ beat: 0, pitch: -10 }, { beat: 8, pitch: -20 }], (b) => b);
     rig.update(1 / 60, profile.uMin + 5, 'play', false, 9);
-    expect(pitchOf(rig)).toBeCloseTo(53 - 20, 1);
+    expect(pitchOf(rig)).toBeCloseTo(P - 20, 1);
   });
 
   it('eases to the next shot over seconds, at the same pace at any frame rate', () => {
@@ -75,7 +76,7 @@ describe('camera shots', () => {
       const u = profile.uMin + 5;
       rig.setShots([{ beat: 0, pitch: 0 }, { beat: 2, pitch: -16 }], (b) => b);
       rig.update(1 / fps, u, 'play', false, 0);
-      expect(pitchOf(rig)).toBeCloseTo(53, 1);
+      expect(pitchOf(rig)).toBeCloseTo(P, 1);
       const speed = run(rig, u, 0, 4, fps);
       // never faster than 16 degrees per second: a crane move, not a cut
       expect(speed).toBeLessThan(16);
@@ -83,8 +84,8 @@ describe('camera shots', () => {
     }
     // two seconds after the cue most of the move is done, and equally so at 120, 30 and 12 fps
     for (const p of results) {
-      expect(p).toBeLessThan(53 - 16 * 0.75);
-      expect(p).toBeGreaterThan(53 - 16);
+      expect(p).toBeLessThan(P - 16 * 0.75);
+      expect(p).toBeGreaterThan(P - 16);
       expect(Math.abs(p - results[0])).toBeLessThan(0.6);
     }
   });
@@ -93,7 +94,7 @@ describe('camera shots', () => {
     const wide = make(1280, 800);
     wide.rig.setShots([{ beat: 0, pitch: -20, yaw: 10 }], (b) => b);
     wide.rig.update(1 / 60, wide.profile.uMin + 5, 'play', false, 1);
-    expect(pitchOf(wide.rig)).toBeCloseTo(44 - 20 * 0.55, 1);
+    expect(pitchOf(wide.rig)).toBeCloseTo(FRAMING.wide.pitch - 20 * 0.55, 1);
 
     const yawOf = (rig: CameraRig) => {
       const d = rig.camera.position.clone().sub(rig.focus);
@@ -120,11 +121,14 @@ describe('camera shots', () => {
       expect(keys.length, lv).toBeGreaterThanOrEqual(6);
       for (const [, pitch, dist, yaw] of keys) {
         expect(pitch, lv).toBeLessThanOrEqual(0);
-        expect(pitch, lv).toBeGreaterThanOrEqual(-18);
+        expect(pitch, lv).toBeGreaterThanOrEqual(-9);
+        // the path must never be seen edge-on, and the horizon must come into view somewhere
+        expect(FRAMING.portrait.pitch + pitch, lv).toBeGreaterThanOrEqual(20);
         expect(dist, lv).toBeGreaterThanOrEqual(0.95);
         expect(dist, lv).toBeLessThanOrEqual(1.15);
         expect(Math.abs(yaw), lv).toBeLessThanOrEqual(10);
       }
+      expect(Math.min(...keys.map((k) => k[1])) + FRAMING.portrait.pitch, lv).toBeLessThan(FRAMING.portrait.fov / 2);
       // beats ascend
       expect(keys.map((k) => k[0])).toEqual([...keys.map((k) => k[0])].sort((x, y) => x - y));
     }

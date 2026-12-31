@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { AXIS_X } from '../core/types';
 import { MeshBuilder, bevelBox, blade, growMaterial, lathe, matrix, tube } from '../render/geo';
-import { buildPathSlab, safeCutTime, type PathStyle } from '../render/path';
+import { atmosphere } from '../render/atmosphere';
+import { buildPathSkirt, buildPathSlab, safeCutTime, type PathStyle } from '../render/path';
 import { mosaicTexture, noiseTexture, glowTexture } from '../render/textures';
 import { ChunkedInstances, Frame, YAW, enhanceWater, groundStrip, scatter, smooth, waterNormalTexture } from './kit';
+import { Blobs, Drift, lightShafts } from './props';
 import type { WorldFactory } from './types';
 
 /**
@@ -68,6 +70,13 @@ export const build: WorldFactory = (ctx) => {
       group.add(base);
     }
   }
+  // contact shade where the walk meets the beds and where the causeway hangs over the water
+  group.add(buildPathSkirt(route, -Infinity, cutPool0, -1.2, { opacity: 0.6, outer: 1.6, color: 0x0c1a10 }));
+  group.add(buildPathSkirt(route, cutPool0, cutPool1, -0.765, { opacity: 0.4, outer: 1.7, color: 0x05262c }));
+  group.add(buildPathSkirt(route, cutPool1, cutLake, -1.2, { opacity: 0.6, outer: 1.6, color: 0x0c1a10 }));
+  group.add(buildPathSkirt(route, cutLake, Infinity, -0.765, { opacity: 0.4, outer: 1.7, color: 0x05262c }));
+  const blobs = new Blobs(0x0a160c, 0.5);
+  disposables.push(blobs);
   // piers under the causeways (water sections)
   {
     const piers = new MeshBuilder();
@@ -257,6 +266,7 @@ export const build: WorldFactory = (ctx) => {
     const r = p.rand;
     // beds thin out away from the walk: full planting by the path, sparse big shapes beyond
     if (r() > density * (p.d < 6 ? 1 : p.d < 12 ? 0.42 : 0.26)) return;
+    if (p.d > 2 && p.d < 14) blobs.add(p.x, yBed + 0.06, p.z, 2.6 + r() * 1.2);
     const rot = r() * Math.PI * 2;
     const col = greens[Math.floor(r() * greens.length)];
     // Keep tall things away from the path so nothing can sit between camera and head.
@@ -289,6 +299,7 @@ export const build: WorldFactory = (ctx) => {
       else if (k < 0.78 && !far) ferns.add(p.u, matrix({ p: [p.x, yBed, p.z], r: [0, rot, 0], s: 1.8 + r() * 1.0 }, m4), col);
     }
   });
+  blobs.build(group);
   ferns.build(group);
   broads.build(group);
   flowers.build(group, false, true);
@@ -415,7 +426,8 @@ export const build: WorldFactory = (ctx) => {
   };
   const gallery = arches.filter((a) => a.zone === 'gallery');
   const nave = arches.filter((a) => a.zone === 'nave');
-  tieRuns(gallery, [Math.PI / 2, 0.62, Math.PI - 0.62], 0.06);
+  // no ridge bar: from the low camera it would run straight up the middle of the road
+  tieRuns(gallery, [0.62, Math.PI - 0.62], 0.06);
   tieRuns(nave, [0.5, Math.PI - 0.5], 0.08);
   {
     const m = new THREE.Mesh(iron.build(), ironMat);
@@ -647,21 +659,48 @@ export const build: WorldFactory = (ctx) => {
   const sunCol = [c(0xffb48a), c(0xfff0d0)];
   const hemiSky = [c(0x8ea4cc), c(0xfff3dc)];
   const hemiGround = [c(0x1e2c36), c(0x5a6a4a)];
-  stage.sunDir.set(-0.52, 0.72, 0.2).normalize();
+  // dawn light comes over the far end of the house from the left, so ribs and leaves are lit from
+  // behind and shadows fall towards the viewer
+  stage.setSunAngles(-48, 33);
+  stage.setBackdrop({ style: 'canopy', near: 0x2c5a4c, back: 0x9fb0a8, height: 0.2, freq: 1.2, clouds: 0.5, cloudColor: 0xffd9b8, disc: { az: -13, el: 6, radius: 2.1, color: 0xfff0cc } });
+  atmosphere.glow.set(0xffa862);
+  atmosphere.rim.set(0xffe2b0);
+  atmosphere.mid.set(0x7fa694);
+  const shaftSpots: { x: number; y: number; z: number; h: number; w: number }[] = [];
+  arches.forEach((ar, i) => {
+    for (const side of [-1, 1]) {
+      const [x, z] = f.at(ar.u + 1.5, side * (ar.R * 0.45 + (i % 3) * 0.7));
+      shaftSpots.push({ x, y: -1.2, z, h: ar.H, w: 1.5 + (i % 2) * 0.8 });
+    }
+  });
+  const rays = lightShafts(shaftSpots, stage.sunDir, 0xffdca0);
+  group.add(rays);
+  const pollen = new Drift({ count: Math.round(200 * density), box: [40, 9, 40], y0: -1, velocity: [0.18, 0.1, -0.12], size: 0.15, color: 0xffe9b0, opacity: 0.75, sway: 0.5, additive: true, twinkle: 0.7 }, 3);
+  disposables.push(pollen);
+  group.add(pollen.points);
   const applyLight = (L: number) => {
     stage.skyColors.top.copy(skyTop[0]).lerp(skyTop[1], L);
     stage.skyColors.horizon.copy(skyHor[0]).lerp(skyHor[1], L);
     stage.skyColors.bottom.copy(skyBot[0]).lerp(skyBot[1], L);
     stage.sun.color.copy(sunCol[0]).lerp(sunCol[1], L);
-    stage.sun.intensity = 1.0 + 2.0 * L;
+    stage.sun.intensity = 1.5 + 2.3 * L;
     stage.hemi.color.copy(hemiSky[0]).lerp(hemiSky[1], L);
     stage.hemi.groundColor.copy(hemiGround[0]).lerp(hemiGround[1], L);
-    stage.hemi.intensity = 0.75 + 0.35 * L;
+    stage.hemi.intensity = 0.68 + 0.22 * L;
     stage.skyUniforms.uSunSize.value = 0.25 + 0.75 * L;
     const fog = stage.scene.fog as THREE.Fog;
-    fog.near = 46 + 16 * L;
-    fog.far = 135 + 50 * L;
-    stage.renderer.toneMappingExposure = 0.95 + 0.12 * L;
+    fog.near = 26 + 10 * L;
+    fog.far = 112 + 34 * L;
+    atmosphere.glowAmount = 0.22 + 0.36 * L;
+    atmosphere.rimAmount = 0.35 + 0.35 * L;
+    atmosphere.midAmount = 0.5;
+    atmosphere.ground = 0.42 - 0.14 * L;
+    atmosphere.baseY = -1.2;
+    atmosphere.falloff = 0.3;
+    atmosphere.patches = 0.34;
+    atmosphere.patchSize = 10;
+    (rays.material as THREE.MeshBasicMaterial).opacity = 0.05 + 0.13 * L;
+    stage.renderer.toneMappingExposure = 0.92 + 0.06 * L;
   };
   applyLight(0.6);
   stage.bakeEnvironment();
@@ -677,18 +716,20 @@ export const build: WorldFactory = (ctx) => {
     cameraScale: 1,
     // Close and steep while the player learns; flatter and wider as the house wakes, widest when the roof opens.
     camera: [
-      { beat: -8, pitch: -5, dist: 0.97, yaw: 0 },
-      { beat: 14, pitch: -10, dist: 1.0, yaw: 5 },
-      { beat: 30, pitch: -13, dist: 1.04, yaw: -5 },
-      { beat: 46, pitch: -9, dist: 1.0, yaw: 4 },
-      { beat: 62, pitch: -4, dist: 1.06, yaw: 0 },
-      { beat: 78, pitch: -15, dist: 1.1, yaw: -7 },
-      { beat: 94, pitch: -18, dist: 1.14, yaw: 7 },
-      { beat: 106, pitch: -11, dist: 1.05, yaw: 0 },
+      { beat: -8, pitch: -2, dist: 0.97, yaw: 0 },
+      { beat: 14, pitch: -4, dist: 1.0, yaw: 5 },
+      { beat: 30, pitch: -5, dist: 1.04, yaw: -5 },
+      { beat: 46, pitch: -4, dist: 1.0, yaw: 4 },
+      { beat: 62, pitch: -2, dist: 1.06, yaw: 0 },
+      { beat: 78, pitch: -6, dist: 1.1, yaw: -7 },
+      { beat: 94, pitch: -7, dist: 1.14, yaw: 7 },
+      { beat: 106, pitch: -4, dist: 1.05, yaw: 0 },
     ],
     hero: { x: island.x, z: island.z, radius: ISLAND_R + 1.2, height: 12.5 },
     update(fr) {
       const t = fr.songTime;
+      atmosphere.drift = fr.time * 0.012;
+      pollen.update(fr.headX + 6, fr.headZ + 6, fr.time);
       applyLight(Math.min(1, Math.max(0, f.cue('light', t))));
       // water drifts; the surface never affects collision
       waterNormal.offset.set(fr.time * 0.012, fr.time * 0.008);

@@ -1,0 +1,937 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "sleighbell",
+ "name": {
+  "zh": "雪谷铃程",
+  "en": "Sleighbell Valley"
+ },
+ "meta": {
+  "key": "G major",
+  "melody": "Jingle Bells (James Lord Pierpont, 1857), public domain",
+  "composer": "J. L. Pierpont (melody); arranged and procedurally rendered by the Resonant Atlas project",
+  "instruments": [
+   "glockenspiel",
+   "horn section",
+   "pizzicato strings",
+   "string ensemble",
+   "sleigh bells"
+  ],
+  "difficulty": 2,
+  "headRadius": 0.2,
+  "finishPadBeats": 3
+ },
+ "audio": {
+  "files": [
+   "track.m4a",
+   "track.mp3"
+  ],
+  "durationSec": 87.205,
+  "sampleRate": 44100,
+  "syncOnsetSec": 0.30002,
+  "lufs": -15.0,
+  "truePeakDb": -1.49
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 126
+  }
+ ],
+ "beatZeroSec": 2.204762,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 164,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 7.14
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 5.0,
+   "note": "B4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 6.0,
+   "note": "G4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 8.0,
+   "note": "G5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 12.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 13.0,
+   "note": "E5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 14.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 16,
+   "note": "D5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 17.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 18.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 19.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 20.0,
+   "note": "D5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 22,
+   "note": "B5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 23.0,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 24.0,
+   "note": "D5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 25.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 26.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 27.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 28.0,
+   "note": "E5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 30,
+   "note": "G5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 31.0,
+   "note": "C6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 32.0,
+   "note": "E5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 33.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 34.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 35.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 36.0,
+   "note": "F#5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 38,
+   "note": "A5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 39.0,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 40.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 41.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 42.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 43.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 44.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 46,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 47.0,
+   "note": "B5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 48,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 49.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 50.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 52.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 53.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 54.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 56.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 57.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 58.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 60.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 62,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 63.0,
+   "note": "G6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 64.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 65.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 66.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 68.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 69.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 70.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 72.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 73.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 74.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 75.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 76.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 78.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 80,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 81.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 82.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 84.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 85.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 86.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 88.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 89.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 90.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 92.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 94,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 95.0,
+   "note": "B5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 96.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 97.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 98.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 100.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 101.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 102.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 104.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 105.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 106.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 107.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 108.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 110,
+   "note": "B5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 111.0,
+   "note": "G5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 112,
+   "note": "B4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 114.0,
+   "note": "B4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 116.0,
+   "note": "B4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 118,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 119.0,
+   "note": "B5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 120.0,
+   "note": "B4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 122.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 124.0,
+   "note": "G4",
+   "voice": "music_box"
+  },
+  {
+   "beat": 126.0,
+   "note": "D5",
+   "voice": "music_box"
+  },
+  {
+   "beat": 128,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 129.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 130.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 132.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 133.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 134.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 136.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 137.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 138.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 140.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 142,
+   "note": "G6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 143.0,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 144.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 145.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 146.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 148.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 149.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 150.0,
+   "note": "B5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 152.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 153.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 154.0,
+   "note": "C6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 155.0,
+   "note": "A5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 156.0,
+   "note": "G5",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 158,
+   "note": "B5",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 159.0,
+   "note": "D6",
+   "voice": "fill_bells"
+  },
+  {
+   "beat": 160,
+   "note": "G6",
+   "voice": "glockenspiel"
+  },
+  {
+   "beat": 162.0,
+   "note": "D6",
+   "voice": "glockenspiel"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 145
+  },
+  {
+   "beat": 48,
+   "ms": 132
+  },
+  {
+   "beat": 112,
+   "ms": 140
+  },
+  {
+   "beat": 128,
+   "ms": 122
+  },
+  {
+   "beat": 160,
+   "ms": 140
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "套上雪橇",
+    "en": "Harness up"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 16,
+   "id": "V1",
+   "name": {
+    "zh": "冲过大雪",
+    "en": "Dashing through the snow"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 32,
+   "id": "V2",
+   "name": {
+    "zh": "松林坡",
+    "en": "Pine slope"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 48,
+   "id": "C1",
+   "name": {
+    "zh": "叮叮当",
+    "en": "Jingle bells"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 64,
+   "id": "C2",
+   "name": {
+    "zh": "铃儿响",
+    "en": "Jingle all the way"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 80,
+   "id": "C3",
+   "name": {
+    "zh": "村庄灯火",
+    "en": "Village lights"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 96,
+   "id": "C4",
+   "name": {
+    "zh": "下坡",
+    "en": "Downhill"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 112,
+   "id": "BREAK",
+   "name": {
+    "zh": "静雪",
+    "en": "Hush of snow"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 128,
+   "id": "D1",
+   "name": {
+    "zh": "全速铃声",
+    "en": "Full jingle"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 144,
+   "id": "D2",
+   "name": {
+    "zh": "最后一段路",
+    "en": "Home stretch"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 160,
+   "id": "CODA",
+   "name": {
+    "zh": "归家",
+    "en": "Home"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 10.0
+  },
+  {
+   "beat": 16.5
+  },
+  {
+   "beat": 21.0
+  },
+  {
+   "beat": 24.5
+  },
+  {
+   "beat": 29.0
+  },
+  {
+   "beat": 33.5
+  },
+  {
+   "beat": 38.5
+  },
+  {
+   "beat": 42.5
+  },
+  {
+   "beat": 47.5
+  },
+  {
+   "beat": 52.5
+  },
+  {
+   "beat": 57.5
+  },
+  {
+   "beat": 62.5
+  },
+  {
+   "beat": 67.0
+  },
+  {
+   "beat": 72.5
+  },
+  {
+   "beat": 77.0
+  },
+  {
+   "beat": 83.0
+  },
+  {
+   "beat": 88.5
+  },
+  {
+   "beat": 94.5
+  },
+  {
+   "beat": 99.0
+  },
+  {
+   "beat": 103.0
+  },
+  {
+   "beat": 107.5
+  },
+  {
+   "beat": 113.0
+  },
+  {
+   "beat": 119.5
+  },
+  {
+   "beat": 127.0
+  },
+  {
+   "beat": 132.5
+  },
+  {
+   "beat": 137.5
+  },
+  {
+   "beat": 143.5
+  },
+  {
+   "beat": 147.0
+  },
+  {
+   "beat": 152.5
+  },
+  {
+   "beat": 157.0
+  },
+  {
+   "beat": 163.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "dusk",
+   "value": 0.0
+  },
+  {
+   "beat": 16,
+   "type": "lamps",
+   "zone": 0
+  },
+  {
+   "beat": 48,
+   "type": "dusk",
+   "value": 0.35
+  },
+  {
+   "beat": 48,
+   "type": "lamps",
+   "zone": 1
+  },
+  {
+   "beat": 80,
+   "type": "dusk",
+   "value": 0.6
+  },
+  {
+   "beat": 80,
+   "type": "lamps",
+   "zone": 2
+  },
+  {
+   "beat": 112,
+   "type": "dusk",
+   "value": 0.8
+  },
+  {
+   "beat": 128,
+   "type": "dusk",
+   "value": 1.0
+  },
+  {
+   "beat": 128,
+   "type": "lamps",
+   "zone": 3
+  },
+  {
+   "beat": 160,
+   "type": "tree",
+   "value": 1
+  },
+  {
+   "beat": 164,
+   "type": "finale",
+   "value": 1
+  }
+ ]
+}

@@ -14,6 +14,7 @@ import { bindGameInput, type InputBinding } from '../core/input';
 import { LEVELS, levelById, type LevelDef } from '../levels';
 import { CameraRig, type CameraMode } from '../render/camera';
 import { disposeObject, sharedUniforms, type SharedUniforms } from '../render/geo';
+import { atmosphere, tagMaterials } from '../render/atmosphere';
 import { Ribbon } from '../render/ribbon';
 import { Stage, WebGLUnavailableError } from '../render/stage';
 import type { World } from '../worlds/types';
@@ -297,18 +298,20 @@ export class Game {
       const profile = buildProfile(route);
       const uniforms = sharedUniforms();
       uniforms.uSway.value = this.save.settings.reducedMotion ? 0 : 1;
+      stage.resetLook();
       const world = factory({ stage, chart, route, profile, quality: stage.quality, uniforms });
       this.ui.onLoading(def, 0.9, 'warmup');
       const transport = new Transport(this.engine, buffer, chart.audio.syncOnsetSec);
       transport.latencyComp = this.latencyComp();
-      const ribbon = new Ribbon({ colorA: world.ribbonColors[0], colorB: world.ribbonColors[1], halfWidth: route.headRadius * 0.85 });
-      const head = new Head(route.headRadius, world.headColor);
+      const ribbon = new Ribbon({ colorA: world.ribbonColors[0], colorB: world.ribbonColors[1], halfWidth: route.headRadius * 0.8, light: stage.sunDir });
+      const head = new Head(route.headRadius, world.headColor, stage.sunDir);
       const pickups = new Pickups(route, world.pickupColor);
       const markers = new Markers(route, world.markerColor);
       const sparks = new Sparks();
       const ripples = new Ripples();
       const sim = new Sim(route);
       stage.scene.add(world.group, ribbon.group, head.group, pickups.mesh, markers.group, sparks.points, ripples.group);
+      tagMaterials(stage.scene);
       this.rig = new CameraRig(profile);
       this.rig.worldScale = world.cameraScale;
       this.rig.hero = world.hero ?? null;
@@ -579,6 +582,7 @@ export class Game {
           lv.ripples.spawn(ev.x, ev.z, tint, strength);
           lv.sparks.burst(ev.x, 0.2, ev.z, tint, Math.round(3 + strength * 9), 1.3 + strength * 0.9);
           lv.head.flash(0.4 + strength * 0.6);
+          lv.head.turn();
         }
         break;
       case 'pickup': {
@@ -750,6 +754,9 @@ export class Game {
     rig.update(dt, camU, mode, s.reducedMotion, song);
     stage.aimSun(rig.focus, 36 * lv.world.cameraScale);
 
+    // tall scenery on the near side of the head dissolves; the closing vista shows everything
+    atmosphere.cutU = state === 'cleared' ? -1e6 : headU;
+    stage.skyUniforms.uTime.value = this.clockTime;
     lv.uniforms.uSong.value = song;
     lv.uniforms.uTime.value = this.clockTime;
     lv.uniforms.uPulse.value = pulse;

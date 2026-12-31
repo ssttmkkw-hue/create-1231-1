@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { AIR_GLSL, atmosphere, atmosphereUniform, installAtmosphere, resetAtmosphere, syncAtmosphere } from './atmosphere';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 export type QualityLevel = 'low' | 'medium' | 'high';
@@ -14,6 +15,147 @@ export interface SkyColors {
 }
 
 export class WebGLUnavailableError extends Error {}
+
+export type BackdropStyle = 'none' | 'ridges' | 'hills' | 'clouds' | 'skyline' | 'canopy';
+const BACKDROPS: BackdropStyle[] = ['none', 'ridges', 'hills', 'clouds', 'skyline', 'canopy'];
+
+export interface Backdrop {
+  style: BackdropStyle;
+  /** Colours of the nearest and the furthest layer; layers between them blend. */
+  near: THREE.ColorRepresentation;
+  back: THREE.ColorRepresentation;
+  /** Snow, cloud tops or lit windows, depending on the style. */
+  cap?: THREE.ColorRepresentation;
+  /** Height of the tallest layer above the horizon (tangent of the angle). */
+  height?: number;
+  /** Horizontal detail (1 = broad shapes). */
+  freq?: number;
+  stars?: number;
+  clouds?: number;
+  cloudColor?: THREE.ColorRepresentation;
+  /** A sun or moon disc: degrees left (-) or right (+) of the journey, degrees up, radius in degrees. */
+  disc?: { az: number; el: number; radius: number; color: THREE.ColorRepresentation };
+}
+
+/**
+ * Sky, disc, stars, clouds and four layers of distant scenery, all as a function of direction.
+ * The layers slide against each other as the camera moves sideways, which reads as real depth.
+ */
+const SKY_FRAGMENT = /* glsl */ `
+  varying vec3 vDir;
+  uniform vec3 uTop, uHorizon, uBottom, uSunDir, uSunColor, uFarNear, uFarBack, uFarCap, uCloudCol, uDiscCol;
+  uniform float uSunSize, uFar, uFarH, uFarFreq, uStars, uClouds, uLit, uAurora, uTime;
+  uniform vec2 uPar;
+  uniform vec4 uDisc;
+  ${AIR_GLSL}
+  float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+  float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n1(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
+  float n2(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  float tri(float x) { return abs(fract(x) * 2.0 - 1.0); }
+  float layerHeight(float x, float k) {
+    if (uFar < 1.5) { // ridges: folded noise gives sharp crests
+      float a = 1.0 - abs(n1(x * 2.2 + k * 17.0) * 2.0 - 1.0);
+      return a * 0.62 + (1.0 - abs(n1(x * 5.7 + k * 5.0) * 2.0 - 1.0)) * 0.26 + n1(x * 17.0 + k) * 0.12;
+    }
+    if (uFar < 2.5) return n1(x * 1.9 + k * 13.0) * 0.72 + n1(x * 4.6 + k * 3.0) * 0.28; // hills
+    if (uFar < 3.5) { // cloud banks: rows of domes
+      float y = x * 3.2 + k * 0.37;
+      float c = fract(y) * 2.0 - 1.0;
+      float c2 = fract(y * 2.3 + 0.4) * 2.0 - 1.0;
+      return n1(x * 1.4 + k * 9.0) * 0.45 + sqrt(max(0.0, 1.0 - c * c)) * 0.3 * (0.6 + 0.4 * h1(floor(y) + k)) + sqrt(max(0.0, 1.0 - c2 * c2)) * 0.15;
+    }
+    if (uFar < 4.5) { // skyline: blocks and the odd tower
+      float y = x * 9.0 + k * 3.7;
+      float b = h1(floor(y) + k * 31.0);
+      float tower = step(0.86, b) * step(0.3, fract(y)) * step(fract(y), 0.7);
+      return 0.22 + 0.4 * h1(floor(y * 0.5) + k * 7.0) * step(0.12, b) + tower * 0.5;
+    }
+    // canopy: round tree crowns
+    float y = x * 7.0 + k * 2.1;
+    float c = fract(y) * 2.0 - 1.0;
+    return n1(x * 1.7 + k * 11.0) * 0.5 + sqrt(max(0.0, 1.0 - c * c)) * 0.3 * (0.5 + 0.5 * h1(floor(y) + k * 3.0)) + n1(x * 30.0) * 0.05;
+  }
+  void main() {
+    vec3 dir = normalize(vDir);
+    float h = dir.y;
+    vec3 air = airColor(dir);
+    vec3 haze = uHorizon + (air - uAtmos[1].rgb);
+    vec3 c = h > 0.0 ? mix(haze, uTop, pow(h, 0.6)) : mix(haze, uBottom, smoothstep(0.02, 0.6, -h));
+    float s = max(dot(dir, normalize(uSunDir)), 0.0);
+    c += uSunColor * (pow(s, 90.0) * 0.6 + pow(s, 8.0) * 0.18) * uSunSize;
+    float e = h / max(length(dir.xz), 1e-3);
+    // angle from the direction of the journey (+x+z), so the seam is behind the camera
+    float az = atan(dir.x - dir.z, dir.x + dir.z);
+    if (uStars > 0.0 && h > -0.05) {
+      vec2 sp = vec2(az * 60.0, e * 60.0);
+      vec2 cell = floor(sp);
+      float r = h2(cell);
+      vec2 off = vec2(h2(cell + 3.1), h2(cell + 7.7)) * 0.6 + 0.2;
+      float d = length(fract(sp) - off);
+      float tw = 0.65 + 0.35 * sin(uTime * (1.0 + r * 2.0) + r * 40.0);
+      c += vec3(1.0, 0.96, 0.88) * step(0.86, r) * smoothstep(0.11 * (r - 0.6) * 2.0, 0.0, d) * uStars * tw * 1.6;
+    }
+    if (uDisc.w > 0.0) {
+      float ang = acos(clamp(dot(dir, uDisc.xyz), -1.0, 1.0));
+      float disc = 1.0 - smoothstep(uDisc.w * 0.97, uDisc.w, ang);
+      c += uDiscCol * exp(-max(ang - uDisc.w, 0.0) * 11.0) * 0.28;
+      float mott = 0.9 + 0.1 * n2(dir.xy * 34.0 + 4.0);
+      c = mix(c, uDiscCol * mott, disc);
+    }
+    if (uClouds > 0.0 && e > -0.02) {
+      vec2 q = vec2(az * 3.0 + uPar.x * 0.2 + uTime * 0.004, e * 13.0);
+      float n = n2(q) * 0.55 + n2(q * vec2(2.3, 1.6) + 3.0) * 0.3 + n2(q * vec2(5.1, 3.0)) * 0.15;
+      float band = smoothstep(0.52, 0.78, n) * smoothstep(-0.02, 0.05, e) * (1.0 - smoothstep(0.25, 0.8, e));
+      c = mix(c, uCloudCol + (air - uAtmos[1].rgb) * 0.6, band * uClouds);
+    }
+    if (uAurora > 0.0 && e > -0.02) {
+      // curtains hanging over the horizon: a wandering foot, rays rising from it, green into violet
+      for (int i = 0; i < 3; i++) {
+        float k = float(i);
+        float foot = 0.05 + k * 0.075 + 0.05 * sin(az * (2.3 + k) + uTime * 0.05 + k * 2.0) + 0.02 * sin(az * 9.0 - uTime * 0.09 + k);
+        float up = e - foot;
+        float rays = 0.45 + 0.55 * n2(vec2(az * (26.0 + k * 9.0) + 0.4 * sin(e * 9.0), uTime * 0.12 + k * 5.0));
+        float body = smoothstep(-0.012, 0.012, up) * exp(-max(up, 0.0) * (5.5 - k)) * rays;
+        float gap = smoothstep(0.25, 0.7, n1(az * 1.7 + k * 4.0 + uTime * 0.02));
+        vec3 col = mix(vec3(0.12, 0.95, 0.58), vec3(0.5, 0.24, 0.95), clamp(up * 4.5 + k * 0.2, 0.0, 1.0));
+        c += col * body * gap * uAurora * (0.75 - 0.15 * k);
+      }
+    }
+    if (uFar > 0.5 && e > -0.12) {
+      float aa = max(fwidth(e), 0.0006);
+      for (int i = 0; i < 4; i++) {
+        float k = float(i) / 3.0; // 0 = furthest, 1 = nearest
+        float x = (az + uPar.x * (0.25 + k * 0.75)) * uFarFreq * (1.0 + k * 0.5) + 20.0;
+        float top = uFarH * layerHeight(x, float(i) + 1.0) * (1.0 - k * 0.5) - k * 0.012 - uPar.y * k;
+        float m = smoothstep(top + aa, top - aa, e);
+        if (m <= 0.0) continue;
+        vec3 lc = mix(uFarBack, uFarNear, k);
+        if (uFar < 1.5) {
+          // snow keeps to the upper slopes, broken by rock; one side of each crest catches the light
+          float slope = layerHeight(x + 0.012, float(i) + 1.0) - layerHeight(x - 0.012, float(i) + 1.0);
+          float side = smoothstep(-0.05, 0.05, slope * -sign(uAtmos[0].x - uAtmos[0].z));
+          lc = mix(lc, uFarCap, (0.25 + 0.6 * side) * smoothstep(0.08, 0.0, top - e - 0.03 * n1(x * 40.0)));
+        } else if (uFar > 2.5 && uFar < 3.5) {
+          lc = mix(lc, uFarCap, smoothstep(0.045, 0.0, top - e) * 0.8);
+        } else if (uFar > 3.5 && uFar < 4.5) {
+          vec2 wq = vec2(x * 90.0, e * 260.0);
+          float lit = step(0.8, h2(floor(wq))) * step(0.25, fract(wq.x)) * step(0.3, fract(wq.y)) * step(e, top - 0.006);
+          lc += uFarCap * lit * uLit * step(0.004, e);
+        }
+        // mist collects at the foot of every layer
+        float mist = smoothstep(uFarH * (0.6 - 0.25 * k), -0.03, e);
+        lc = mix(lc, haze, mist * 0.85 + 0.15 * (1.0 - k));
+        c = mix(c, lc, m);
+      }
+    }
+    gl_FragColor = vec4(c, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
 
 /** Renderer, lights, sky, post-processing and adaptive quality. */
 export class Stage {
@@ -44,6 +186,7 @@ export class Stage {
   readonly stats = { frameMs: 16.7, dpr: 1, calls: 0, triangles: 0, downgrades: 0 };
 
   constructor(readonly canvas: HTMLCanvasElement) {
+    installAtmosphere();
     try {
       this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false });
     } catch (err) {
@@ -70,24 +213,32 @@ export class Stage {
       depthWrite: false,
       fog: false,
       uniforms: {
+        uAtmos: atmosphereUniform,
         uTop: { value: this.skyColors.top },
         uHorizon: { value: this.skyColors.horizon },
         uBottom: { value: this.skyColors.bottom },
         uSunDir: { value: this.sunDir },
         uSunColor: { value: new THREE.Color(0xfff2d0) },
         uSunSize: { value: 0.0 },
+        // distant scenery drawn into the sky: see setBackdrop
+        uFar: { value: 0 },
+        uFarNear: { value: new THREE.Color() },
+        uFarBack: { value: new THREE.Color() },
+        uFarCap: { value: new THREE.Color() },
+        uFarH: { value: 0.12 },
+        uFarFreq: { value: 1 },
+        uPar: { value: new THREE.Vector2() },
+        uStars: { value: 0 },
+        uClouds: { value: 0 },
+        uCloudCol: { value: new THREE.Color(0xffffff) },
+        uDisc: { value: new THREE.Vector4(0, 0, 1, 0) },
+        uDiscCol: { value: new THREE.Color(0xffffff) },
+        uLit: { value: 0 },
+        uAurora: { value: 0 },
+        uTime: { value: 0 },
       },
-      vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
-      fragmentShader: `varying vec3 vDir; uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uBottom; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uSunSize;
-        void main(){
-          float h = normalize(vDir).y;
-          vec3 c = h > 0.0 ? mix(uHorizon, uTop, pow(h, 0.55)) : mix(uHorizon, uBottom, pow(-h, 0.45));
-          float s = max(dot(normalize(vDir), normalize(uSunDir)), 0.0);
-          c += uSunColor * (pow(s, 90.0) * 0.6 + pow(s, 8.0) * 0.18) * uSunSize;
-          gl_FragColor = vec4(c, 1.0);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
+      fragmentShader: SKY_FRAGMENT,
     });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), skyMat);
     this.sky.scale.setScalar(300);
@@ -98,6 +249,49 @@ export class Stage {
 
   get skyUniforms(): Record<string, THREE.IUniform> {
     return (this.sky.material as THREE.ShaderMaterial).uniforms;
+  }
+
+  /** Distant scenery for the current world. Call once per build; colours may be changed per frame. */
+  setBackdrop(b: Backdrop): void {
+    const u = this.skyUniforms;
+    u.uFar.value = BACKDROPS.indexOf(b.style);
+    (u.uFarNear.value as THREE.Color).set(b.near);
+    (u.uFarBack.value as THREE.Color).set(b.back);
+    (u.uFarCap.value as THREE.Color).set(b.cap ?? 0xffffff);
+    u.uFarH.value = b.height ?? 0.12;
+    u.uFarFreq.value = b.freq ?? 1;
+    u.uStars.value = b.stars ?? 0;
+    u.uClouds.value = b.clouds ?? 0;
+    (u.uCloudCol.value as THREE.Color).set(b.cloudColor ?? 0xffffff);
+    u.uLit.value = 0;
+    u.uAurora.value = 0;
+    const disc = u.uDisc.value as THREE.Vector4;
+    if (b.disc) {
+      const az = THREE.MathUtils.degToRad(b.disc.az);
+      const el = THREE.MathUtils.degToRad(b.disc.el);
+      const f = Math.cos(el) * Math.cos(az) * Math.SQRT1_2;
+      const r = Math.cos(el) * Math.sin(az) * Math.SQRT1_2;
+      disc.set(f + r, Math.sin(el), f - r, THREE.MathUtils.degToRad(b.disc.radius));
+      (u.uDiscCol.value as THREE.Color).set(b.disc.color);
+    } else disc.w = 0;
+  }
+
+  /** Neutral light, air and sky before a world is built. */
+  resetLook(): void {
+    resetAtmosphere();
+    this.setBackdrop({ style: 'none', near: 0, back: 0 });
+    this.skyUniforms.uSunSize.value = 0;
+    this.scene.environmentIntensity = 0.55;
+  }
+
+  /** Aim the light from an angle around the journey: 0 = straight ahead (back light), + = right. */
+  setSunAngles(azDeg: number, elDeg: number): void {
+    const az = THREE.MathUtils.degToRad(azDeg);
+    const el = THREE.MathUtils.degToRad(elDeg);
+    const f = Math.cos(el) * Math.cos(az) * Math.SQRT1_2;
+    const r = Math.cos(el) * Math.sin(az) * Math.SQRT1_2;
+    this.sunDir.set(f + r, Math.sin(el), f - r).normalize();
+    atmosphere.dir.copy(this.sunDir);
   }
 
   setCamera(camera: THREE.Camera): void {
@@ -264,8 +458,16 @@ export class Stage {
 
   render(): void {
     if (!this.camera) return;
-    this.sky.position.copy((this.camera as THREE.PerspectiveCamera).position);
-    (this.scene.fog as THREE.Fog).color.copy(this.skyColors.horizon);
+    const cam = (this.camera as THREE.PerspectiveCamera).position;
+    this.sky.position.copy(cam);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.copy(this.skyColors.horizon);
+    atmosphere.haze.copy(this.skyColors.horizon);
+    atmosphere.near = fog.near;
+    atmosphere.far = fog.far;
+    syncAtmosphere();
+    // the far layers answer the camera's sideways position and height
+    (this.skyUniforms.uPar.value as THREE.Vector2).set((cam.x - cam.z) * 0.0035, (cam.y - 14) * 0.0012);
     this.renderer.info.reset();
     if (this.composer) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
