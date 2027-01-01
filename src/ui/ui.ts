@@ -218,7 +218,7 @@ export class Ui implements UiHooks {
       ),
       el('div', { class: 'meta-row' }, energy, el('span', {}, this.t('atlasProgress', { n: cleared, t: LEVELS.length })), el('span', {}, `🎧 ${this.t('headphones')}`)),
       cards,
-      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.5')),
+      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.6')),
     );
     this.setScreen(screen);
   }
