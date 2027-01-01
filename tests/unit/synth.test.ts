@@ -99,7 +99,8 @@ describe('light music synthesiser', () => {
     expect(validateScore(tiny(), 3)).toEqual([]);
     expect(validateScore(tiny(), 4).length).toBeGreaterThan(0);
     expect(validateScore({}).length).toBeGreaterThan(0);
-    expect(validateScore(tiny({ lead: 1 })).length).toBeGreaterThan(0); // a damped voice cannot carry tap notes
+    expect(validateScore(tiny({ lead: 1 }))).toEqual([]); // a damped voice may lead: its tap notes are rendered per written length
+    expect(validateScore(tiny({ lead: 7 })).length).toBeGreaterThan(0);
     expect(validateScore(tiny({ notes: [[0, 2, 0.5, 60, 0.5], [0, 1, 0.5, 60, 0.5]] })).length).toBeGreaterThan(0);
     expect(validateScore(tiny({ turns: [[0.5, 0.5, 130, 0.7]] })).length).toBeGreaterThan(0);
     expect(validateScore(tiny({ voices: [{ name: 'x', timbre: 'kazoo', gain: 1, pan: 0, send: 0 }] })).length).toBeGreaterThan(0);

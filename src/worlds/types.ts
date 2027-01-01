@@ -13,6 +13,8 @@ export interface WorldBuildContext {
   profile: RouteProfile;
   quality: QualityLevel;
   uniforms: SharedUniforms;
+  /** Ground the scenery must keep off (the test field puts its own things there). */
+  clear?: { minX: number; maxX: number; minZ: number; maxZ: number }[];
 }
 
 export interface WorldFrame {
@@ -41,6 +43,12 @@ export interface World {
   camera?: CameraKey[];
   /** Hero vista the outro camera settles on (world position, footprint radius, height). */
   hero?: { x: number; z: number; radius: number; height: number };
+  /** Counts of built scenery, for the debug snapshot and the tests. */
+  debug?: Record<string, number>;
+  /** The road's own meshes and materials, for experiments that change how it is drawn. */
+  road?: { materials: THREE.Material[]; meshes: THREE.Mesh[] };
+  /** Height of the ground under the road. */
+  groundY?: number;
   update(frame: WorldFrame): void;
   dispose(): void;
 }

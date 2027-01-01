@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import type { Rect } from '../core/route';
 import { AXIS_X } from '../core/types';
 import { MeshBuilder, bevelBox, growMaterial, lathe, matrix, rng } from '../render/geo';
-import { atmosphere } from '../render/atmosphere';
+import { atmosphere, keepWhole } from '../render/atmosphere';
 import { buildPathSkirt, buildPathSlab, type PathStyle } from '../render/path';
 import type { Backdrop } from '../render/stage';
-import { ChunkedBuilder, ChunkedInstances, Frame, YAW, groundStrip, scatter, smooth } from './kit';
+import { ChunkedBuilder, ChunkedInstances, Frame, YAW, groundStrip, mergeByMaterial, rectRoute, scatter, smooth } from './kit';
+import { coverRects, decoyRects, growRect as grow, inRect as inside } from './deceive';
 import { Drift, Lamps } from './props';
 import type { WorldFactory } from './types';
 
@@ -13,6 +15,13 @@ import type { WorldFactory } from './types';
  * One builder, three themes: a road, a ground, two kinds of scenery that rise as the tune reaches
  * them, lamps that light on the chart's cues, and one landmark at the end. Deliberately simple:
  * these levels are about the music.
+ *
+ * Worlds 10 and 11 add scenery that misleads the eye, placed by the chart's cue track:
+ *   decoy  a stretch of road that is not part of the route: straight on past a corner, or a side
+ *          road half way along a straight (`value` = its length)
+ *   cover  a roof over everything the route does for `value` beats: road and head go out of sight
+ *   dark   0..1, how far the darkness has closed in: at 1 only what is near the head can be seen
+ * None of it is in the corridor or the judging; the tune alone says where the turns are.
  */
 interface Theme {
   seed: number;
@@ -44,6 +53,26 @@ interface Theme {
   ribbon: [number, number];
   head: number;
   pickup: number;
+  /** Roofs over the road ('cover' cues): cloth colours to cycle through, or one rock colour. */
+  cover?: { cloth: [number, number?][]; side: number; post: number; height: number; thick: number; postR: number; stud: number; studRim: number };
+  /** Fog distances beyond the head when the 'dark' cue is at 1. */
+  dark?: [number, number];
+}
+
+/** Two-colour stripes for an awning. */
+function stripeTexture(a: number, b: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 4;
+  const g = c.getContext('2d')!;
+  g.fillStyle = `#${a.toString(16).padStart(6, '0')}`;
+  g.fillRect(0, 0, 32, 4);
+  g.fillStyle = `#${b.toString(16).padStart(6, '0')}`;
+  g.fillRect(0, 0, 16, 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 const make =
@@ -71,10 +100,97 @@ const make =
       bevel: 0.07,
       uvScale: 0.3,
     };
-    group.add(buildPathSlab(route, -Infinity, Infinity, style));
     const keel: PathStyle = { top: style.side, side: new THREE.MeshStandardMaterial({ color: th.path.keel, roughness: 0.9 }), thickness: 1.2, bevel: 0.04, uvScale: 1 };
-    group.add(buildPathSlab(route, -Infinity, Infinity, keel, -0.25, -0.5));
-    group.add(buildPathSkirt(route, -Infinity, Infinity, th.ground.y + 0.16, { opacity: 0.3, outer: 2.2, color: 0x000000 }));
+    const roadMeshes = [
+      buildPathSlab(route, -Infinity, Infinity, style),
+      buildPathSlab(route, -Infinity, Infinity, keel, -0.25, -0.5),
+      buildPathSkirt(route, -Infinity, Infinity, th.ground.y + 0.16, { opacity: 0.3, outer: 2.2, color: 0x000000 }),
+    ];
+    group.add(...roadMeshes);
+
+    // ---------------------------------------------------------------- roads that lead nowhere
+    const decoys = decoyRects(chart, route, profile, (x, z) => nearIsland(x, z, 1));
+    if (decoys.length) {
+      const pieces: THREE.Mesh[] = [];
+      for (const r of decoys) {
+        const rr = rectRoute(r);
+        pieces.push(buildPathSlab(rr, 0, 1, style, 0, -0.012), buildPathSlab(rr, 0, 1, keel, -0.25, -0.5));
+      }
+      for (const m of mergeByMaterial(pieces)) {
+        m.receiveShadow = true;
+        disposables.push(m.geometry);
+        group.add(m);
+      }
+      const shades = mergeByMaterial(decoys.map((r) => buildPathSkirt(rectRoute(r), 0, 1, th.ground.y + 0.16, { opacity: 0.3, outer: 2.2, color: 0x000000 })));
+      for (const m of shades) {
+        m.renderOrder = 1;
+        disposables.push(m.geometry, m.material as THREE.Material);
+        group.add(m);
+      }
+    }
+
+    // ---------------------------------------------------------------- roofs over the road
+    const covers: Rect[] = [];
+    let hiddenCorners = 0;
+    if (th.cover) {
+      const cv = th.cover;
+      const posts = new MeshBuilder();
+      const roofs: THREE.Mesh[] = [];
+      // roofs are the one thing that is allowed to hide the head: they are never cut away around it
+      const postMat = keepWhole(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
+      const sideMat = keepWhole(new THREE.MeshStandardMaterial({ color: cv.side, roughness: 0.85 }));
+      // ... but every corner under a roof shows as a bright stud on top of it: how many turns, and where
+      const studMat = keepWhole(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+      const studs = new MeshBuilder();
+      let studCount = 0;
+      const tops = cv.cloth.map(([a, b]) => {
+        const map = b === undefined ? null : stripeTexture(a, b);
+        if (map) disposables.push(map);
+        return keepWhole(new THREE.MeshStandardMaterial({ color: map ? 0xffffff : a, map, roughness: 0.9 }));
+      });
+      disposables.push(postMat, sideMat, studMat, ...tops);
+      let n = 0;
+      for (const { rect: r, corners } of coverRects(chart, route)) {
+        covers.push(r);
+
+        const roofStyle: PathStyle = { top: tops[n++ % tops.length], side: sideMat, thickness: cv.thick, bevel: Math.min(0.06, cv.thick / 3), uvScale: 1.1 };
+        roofs.push(buildPathSlab(rectRoute(r), 0, 1, roofStyle, 0, cv.height));
+        for (const c of corners) {
+          studs.add(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 4), cv.stud, { p: [c.x, cv.height + 0.03, c.z] });
+          studs.add(new THREE.CylinderGeometry(0.34, 0.34, 0.02, 4), cv.studRim, { p: [c.x, cv.height + 0.012, c.z] });
+          studCount++;
+          hiddenCorners++;
+        }
+        // a post at every corner that does not stand on the road
+        for (const [x, z] of [[r.minX, r.minZ], [r.maxX, r.minZ], [r.maxX, r.maxZ], [r.minX, r.maxZ]]) {
+          const px = x + Math.sign((r.minX + r.maxX) / 2 - x) * (cv.postR + 0.08);
+          const pz = z + Math.sign((r.minZ + r.maxZ) / 2 - z) * (cv.postR + 0.08);
+          if (profile.distToPath(px, pz) < cv.postR + 0.3 || decoys.some((d) => inside(grow(d, cv.postR + 0.1), px, pz))) continue;
+          const h = cv.height - cv.thick - th.ground.y;
+          posts.add(new THREE.CylinderGeometry(cv.postR * 0.8, cv.postR, h, 7), cv.post, { p: [px, th.ground.y + h / 2, pz] });
+        }
+      }
+      for (const m of mergeByMaterial(roofs)) {
+        m.castShadow = true;
+        disposables.push(m.geometry);
+        group.add(m);
+      }
+      if (studCount) {
+        const mesh = new THREE.Mesh(studs.build(), studMat);
+        disposables.push(mesh.geometry);
+        group.add(mesh);
+      }
+      if (covers.length) {
+        const mesh = new THREE.Mesh(posts.build(), postMat);
+        mesh.castShadow = true;
+        disposables.push(mesh.geometry);
+        group.add(mesh);
+      }
+    }
+    /** Nothing grows on a decoy road or under a roof. */
+    const keepOff = ctx.clear ?? [];
+    const blocked = (x: number, z: number, pad: number) =>
+      decoys.some((r) => inside(grow(r, pad), x, z)) || covers.some((r) => inside(grow(r, 0.4), x, z)) || keepOff.some((r) => inside(grow(r, pad + 0.3), x, z));
 
     // ---------------------------------------------------------------- ground
     {
@@ -112,7 +228,7 @@ const make =
       shape(b);
       const set = new ChunkedInstances(b.build(), sceneryMat(), 28);
       scatter(f, { u0: profile.uMin - 10, u1: uEnd + 40, lateral, step, seed: th.seed + 11 * (k + 1) }, (p) => {
-        if (p.d < clear || p.rand() > 0.7 * density || nearIsland(p.x, p.z, clear)) return;
+        if (p.d < clear || p.rand() > 0.7 * density || nearIsland(p.x, p.z, clear) || blocked(p.x, p.z, clear * 0.6)) return;
         const s = 0.75 + p.rand() * 0.6 + Math.max(0, p.d - 12) * 0.03;
         const y = th.ground.y - 0.05;
         set.add(p.u, matrix({ p: [p.x, y, p.z], r: [0, p.rand() * 6.28, 0], s }, m4), tints[Math.floor(p.rand() * tints.length)], riseAt(p.u) + p.rand() * 0.5);
@@ -131,7 +247,7 @@ const make =
       const sgn = c.axisAfter === AXIS_X ? 1 : -1;
       const x = c.x - sgn * w;
       const z = c.z + sgn * w;
-      if (profile.distToPath(x, z) < 0.25) return;
+      if (profile.distToPath(x, z) < 0.25 || blocked(x, z, 0.3)) return;
       const b = statics.at((x + z) * Math.SQRT1_2);
       b.add(new THREE.CylinderGeometry(0.04, 0.06, 1.3 - th.ground.y, 6), th.lamp.post, { p: [x, (1.3 + th.ground.y) / 2, z] });
       b.add(new THREE.CylinderGeometry(0.16, 0.1, 0.08, 8), th.lamp.post, { p: [x, 1.3, z] });
@@ -203,11 +319,24 @@ const make =
       markerColor: 0xffffff,
       cameraScale: 1,
       hero: { x: island.x, z: island.z, radius: R + 1.2, height: heroHeight },
+      debug: { decoys: decoys.length, covers: covers.length, hiddenCorners },
+      road: { meshes: roadMeshes, materials: roadMeshes.flatMap((m) => (Array.isArray(m.material) ? m.material : [m.material])) },
+      groundY: th.ground.y,
       update(fr) {
         const t = fr.songTime;
         applyLight(THREE.MathUtils.clamp(f.cue('light', t, 0.5), 0, 1));
         atmosphere.drift = fr.time * 0.012;
         dust.update(fr.headX + 6, fr.headZ + 6, fr.time);
+        if (th.dark) {
+          // the darkness closes in around the head: what is further from the camera than the head fades out
+          const k = THREE.MathUtils.clamp(f.cue('dark', t, 0), 0, 1);
+          if (k > 0) {
+            const d = Math.hypot(fr.cameraPos.x - fr.headX, fr.cameraPos.y, fr.cameraPos.z - fr.headZ);
+            const fog = stage.scene.fog as THREE.Fog;
+            fog.near = THREE.MathUtils.lerp(th.fog[0], d + th.dark[0], k);
+            fog.far = THREE.MathUtils.lerp(th.fog[1], d + th.dark[1], k);
+          }
+        }
         const fin = smooth(0, 2.2, t - tFinale);
         hero.position.y = (fin - 1) * 0.35;
         hero.scale.setScalar(0.92 + 0.08 * fin);
@@ -359,3 +488,121 @@ export const buildElise = make({
   head: 0xfff0d0,
   pickup: 0x9fe8ff,
 });
+
+/** World 10 — Glowcap Deep / 幽光矿洞 («In the Hall of the Mountain King»): stalagmites, glowing caps, a crystal hall; forks, a dark stretch and rock roofs. */
+export const buildMountain = make({
+  seed: 1013,
+  sway: 0,
+  path: { top: 0xd6d0e4, side: 0x7a68b8, keel: 0x241f3a },
+  ground: { y: -0.62, a: 0x34304a, b: 0x262338, bump: 0.22 },
+  tall: (b) => {
+    b.add(lathe([[0.62, 0], [0.4, 0.9], [0.22, 2.1], [0.08, 3.2], [0.001, 3.6]], 7), 0xffffff, undefined, 0x8a84a0);
+    b.add(lathe([[0.34, 0], [0.18, 0.8], [0.001, 1.5]], 6), 0xffffff, { p: [0.55, 0, 0.2] }, 0x8a84a0);
+  },
+  tallTints: [0x5a5474, 0x6a6090, 0x4a4664, 0x7a6aa0],
+  tallStep: 6.4,
+  low: (b) => {
+    for (const [x, z, h, r] of [[0, 0, 0.55, 0.3], [0.32, 0.18, 0.34, 0.2], [-0.2, 0.3, 0.26, 0.16]]) {
+      b.add(new THREE.CylinderGeometry(0.04, 0.06, h, 5), 0xd8d0c0, { p: [x, h / 2, z] });
+      b.add(new THREE.SphereGeometry(r, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0xffffff, { p: [x, h, z], s: [1, 0.7, 1] });
+    }
+  },
+  lowTints: [0x6af0d0, 0x8ae0ff, 0xc0a0ff, 0x7af0a8],
+  lowStep: 3.0,
+  lamp: { core: [0.9, 1.7, 1.5], post: 0x4a4664, tints: [0x9fffe0, 0xc0b0ff] },
+  drift: { color: 0x9fffe0, size: 0.14, velocity: [0.03, 0.1, 0.02], additive: true, count: 170 },
+  hero: (b) => {
+    const r = rng(9);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * 6.28 + r() * 0.4;
+      const d = i === 0 ? 0 : 1.1 + r() * 1.6;
+      const h = i === 0 ? 5.6 : 1.6 + r() * 2.6;
+      const w = i === 0 ? 0.8 : 0.3 + r() * 0.35;
+      const tilt = i === 0 ? 0 : 0.18 + r() * 0.25;
+      b.add(new THREE.CylinderGeometry(w * 0.55, w, h, 6), [0xb8a8ff, 0x8af0e0, 0xd8c8ff][i % 3], { p: [Math.cos(a) * d, h / 2, Math.sin(a) * d], r: [Math.sin(a) * tilt, a, -Math.cos(a) * tilt] }, 0x5a4a90);
+      b.add(new THREE.ConeGeometry(w * 0.55, w * 1.1, 6), 0xf0e8ff, { p: [Math.cos(a) * d + Math.sin(a) * tilt * 0, h + w * 0.5, Math.sin(a) * d], r: [Math.sin(a) * tilt, a, -Math.cos(a) * tilt] });
+    }
+    return 6.2;
+  },
+  heroGlow: 0xb0a0ff,
+  backdrop: { style: 'none', near: 0x14121f, back: 0x201c30, stars: 0.25, clouds: 0 },
+  sun: { az: -35, el: 50, color: 0xdcd4ff, power: [1.1, 2.1] },
+  top: [0x07060f, 0x151029],
+  horizon: [0x1a1630, 0x3a3062],
+  hemi: { sky: 0xa8a0e0, ground: 0x3a3050, power: [0.65, 1.0] },
+  air: { glow: 0x80e0d0, rim: 0xb0a0ff, mid: 0x2a2448 },
+  fog: [34, 110],
+  ribbon: [0x6af0d0, 0xc0a0ff],
+  head: 0xe8fff8,
+  pickup: 0xffd890,
+  cover: { cloth: [[0x4c4766]], side: 0x2c2840, post: 0x3c3854, height: 2.0, thick: 0.5, postR: 0.17, stud: 0xb8fff0, studRim: 0x3a8a80 },
+  dark: [4.5, 11],
+});
+
+/** World 11 — Awning Bazaar / 彩篷集市 («Rondo alla Turca»): palms, jars, a fountain square; striped awnings and side alleys. */
+export const buildBazaar = make({
+  seed: 1109,
+  sway: 0.02,
+  path: { top: 0xf6e8cf, side: 0xc8743c, keel: 0x7a4a30 },
+  ground: { y: -0.62, a: 0xe8cc94, b: 0xd6b078, bump: 0.08 },
+  tall: (b) => {
+    b.add(new THREE.CylinderGeometry(0.09, 0.15, 2.7, 6), 0x9a7a54, { p: [0, 1.35, 0] });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * 6.28;
+      b.add(new THREE.ConeGeometry(0.2, 1.7, 4), 0xffffff, { p: [Math.cos(a) * 0.62, 2.62, Math.sin(a) * 0.62], r: [Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25], s: [1, 1, 0.35] }, 0xa8c890);
+    }
+    b.add(ico(0.16, 0), 0x8a5a34, { p: [0, 2.68, 0] });
+  },
+  tallTints: [0x4f9a5c, 0x6aae58, 0x3f8a58],
+  tallStep: 7.0,
+  low: (b) => {
+    b.add(lathe([[0.16, 0], [0.3, 0.26], [0.27, 0.5], [0.13, 0.62], [0.18, 0.72], [0.001, 0.72]], 8), 0xffffff, undefined, 0xb0a090);
+    b.add(lathe([[0.1, 0], [0.18, 0.16], [0.15, 0.3], [0.08, 0.38], [0.001, 0.38]], 7), 0xffffff, { p: [0.4, 0, 0.15] }, 0xb0a090);
+  },
+  lowTints: [0xc8643c, 0x3a7ab0, 0xe8d8b0, 0xd89a3c],
+  lowStep: 3.4,
+  lamp: { core: [1.7, 1.2, 0.6], post: 0x7a4a30, tints: [0xffd890, 0xffb070] },
+  drift: { color: 0xfff0c8, size: 0.12, velocity: [0.2, 0.05, -0.1], additive: true, count: 120 },
+  hero: (b) => {
+    b.add(lathe([[2.7, 0], [2.7, 0.5], [2.3, 0.5], [2.3, 0.3], [0.001, 0.3]], 24), 0xeee2cc, undefined, 0xb89870);
+    b.add(new THREE.CylinderGeometry(2.3, 2.3, 0.06, 24), 0x6ac4e4, { p: [0, 0.4, 0] });
+    b.add(new THREE.CylinderGeometry(0.2, 0.3, 1.8, 10), 0xeee2cc, { p: [0, 1.2, 0] }, 0xb89870);
+    b.add(lathe([[0.2, 1.95], [1.15, 2.35], [1.15, 2.45], [0.001, 2.45]], 16), 0xeee2cc, undefined, 0xb89870);
+    b.add(new THREE.CylinderGeometry(1.05, 1.05, 0.05, 16), 0x6ac4e4, { p: [0, 2.44, 0] });
+    b.add(new THREE.CylinderGeometry(0.1, 0.14, 0.9, 8), 0xeee2cc, { p: [0, 2.9, 0] });
+    b.add(new THREE.SphereGeometry(0.24, 10, 8), 0xe8b84a, { p: [0, 3.5, 0] });
+    // a gate behind the fountain
+    for (const x of [-2.1, 2.1]) b.add(bevelBox(0.6, 3.6, 0.6, 0.05), 0xe8d4b0, { p: [x, 0, -3.2] }, 0xb89870);
+    b.add(bevelBox(5.0, 0.5, 0.7, 0.05), 0xe8d4b0, { p: [0, 3.6, -3.2] });
+    b.add(new THREE.SphereGeometry(1.1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x3a8ab8, { p: [0, 4.1, -3.2] });
+    b.add(new THREE.ConeGeometry(0.1, 0.7, 6), 0xe8b84a, { p: [0, 5.5, -3.2] });
+    return 5.8;
+  },
+  heroGlow: 0xffe0a0,
+  backdrop: { style: 'hills', near: 0xc89a60, back: 0xecd0a8, height: 0.06, freq: 1.0, clouds: 0.25, cloudColor: 0xffffff, disc: { az: 20, el: 6, radius: 3.4, color: 0xfff0c0 } },
+  sun: { az: 30, el: 40, color: 0xfff0d8, power: [1.8, 2.8] },
+  top: [0x3a78c8, 0x3a90e0],
+  horizon: [0xf0d8b0, 0xe8e4d8],
+  hemi: { sky: 0xd8e8ff, ground: 0xc8a070, power: [0.8, 1.05] },
+  air: { glow: 0xffe0b0, rim: 0xffffff, mid: 0xe0c8a0 },
+  fog: [48, 150],
+  ribbon: [0xe84a5a, 0xffb040],
+  head: 0xfff4d8,
+  pickup: 0x5ad0e8,
+  cover: {
+    cloth: [
+      [0xd8423c, 0xf6ecd8],
+      [0x2f7ab8, 0xf6ecd8],
+      [0xe8a030, 0xf6ecd8],
+      [0x3a9a6a, 0xf6ecd8],
+    ],
+    side: 0xe8dcc4,
+    post: 0x8a6444,
+    height: 2.5,
+    thick: 0.1,
+    postR: 0.055,
+    stud: 0xfff6d8,
+    studRim: 0x7a4a30,
+  },
+});
+

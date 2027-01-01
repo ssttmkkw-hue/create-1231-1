@@ -32,8 +32,9 @@ from synth import note_to_midi, midi_to_name
 TIMBRE_NAMES = {
     'musicbox': 'music box', 'celesta': 'celesta', 'glock': 'glockenspiel', 'kalimba': 'kalimba',
     'marimba': 'marimba', 'zither': 'zither', 'glass': 'glass bells', 'harp': 'harp', 'felt': 'felt piano', 'bass': 'soft bass', 'pad': 'pad',
+    'guitar': 'plucked strings', 'pizz': 'pizzicato bass', 'piano': 'piano', 'pianoAcc': 'piano (left hand)',
 }
-FREE_RINGING = {'musicbox', 'celesta', 'glock', 'kalimba', 'marimba', 'zither', 'glass'}
+FREE_RINGING = {'musicbox', 'celesta', 'glock', 'kalimba', 'marimba', 'zither', 'glass', 'guitar', 'piano'}
 
 
 def _octave_shift(pitches, lo, hi):
@@ -92,7 +93,7 @@ def export(song, out_dir, cfg):
         sh = shifts[name]
         for n in dump[name]:
             t = round(song.t(n['beat']), 5)
-            dur = round(n['dur'] * spb, 4)
+            dur = round(song.sec(n['beat'], n['dur']), 4)
             vel = round(min(1.0, n['vel'] * echo), 3)
             midis = sorted(note_to_midi(p) for p in n['notes'])
             if n.get('turn'):
@@ -118,7 +119,7 @@ def export(song, out_dir, cfg):
                 continue
             for p in n['notes']:
                 m = note_to_midi(p) + opt.get('transpose', 0)
-                notes.append([vi, round(song.t(n['beat']), 5), round(n['dur'] * spb * opt.get('gate', 1.0), 4), m,
+                notes.append([vi, round(song.t(n['beat']), 5), round(song.sec(n['beat'], n['dur']) * opt.get('gate', 1.0), 4), m,
                               round(min(1.0, n['vel'] * opt.get('vel', 1.0)), 3)])
 
     countin = cfg.get('countin')

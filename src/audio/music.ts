@@ -1,11 +1,15 @@
 import type { AudioEngine } from './engine';
-import { melodyStem, renderScore, tapGain, validateScore, type LightScore, type RenderedScore } from './synth';
+import { heldDur, isGated, melodyStem, noteKey, renderScore, tapGain, validateScore, type LightScore, type RenderedScore } from './synth';
 
 /** A level's music, ready to play: the backing track and one note of the tune per pitch. */
 export interface LevelMusic {
   score: LightScore;
   track: AudioBuffer;
+  /** Single notes of the tune by `noteKey`. */
   notes: Map<number, AudioBuffer>;
+  /** Sounds some tap designs use: a percussive tap and strummed chords (empty unless the score has them). */
+  perc: AudioBuffer | null;
+  chords: AudioBuffer[];
   /** The tune notes that sit on turns, exactly on time (built on first use). */
   melody(): AudioBuffer;
   /** Where the time went, for the load report. */
@@ -49,7 +53,6 @@ function renderInWorker(score: LightScore, sampleRate: number, signal?: AbortSig
 
 /** Fetches a score and renders it to audio buffers. A few kilobytes over the wire, about a second of work. */
 export async function loadMusic(engine: AudioEngine, url: string, turnCount: number | null, signal?: AbortSignal): Promise<LevelMusic> {
-  const ctx = engine.ensure();
   const t0 = performance.now();
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`score HTTP ${res.status}`);
@@ -57,8 +60,17 @@ export async function loadMusic(engine: AudioEngine, url: string, turnCount: num
   const score = JSON.parse(text) as LightScore;
   const problems = validateScore(score, turnCount ?? undefined);
   if (problems.length) throw new Error(`score invalid: ${problems[0]}`);
+  const music = await musicFromScore(engine, score, signal);
+  music.timing.fetchMs = performance.now() - t0 - music.timing.renderMs;
+  music.timing.bytes = text.length;
+  return music;
+}
+
+/** Renders a score that is already in memory (the music lab arranges its own). */
+export async function musicFromScore(engine: AudioEngine, score: LightScore, signal?: AbortSignal): Promise<LevelMusic> {
+  const ctx = engine.ensure();
   const t1 = performance.now();
-  // The instruments have nothing above 14 kHz, so 32 kHz is enough and a third less work on a phone.
+  // The level instruments have nothing above 14 kHz, so 32 kHz is enough and a third less work on a phone.
   const rate = Math.min(ctx.sampleRate, RENDER_RATE);
   let rendered: RenderedScore;
   let inWorker = true;
@@ -71,32 +83,44 @@ export async function loadMusic(engine: AudioEngine, url: string, turnCount: num
     rendered = renderScore(score, rate);
   }
   const t2 = performance.now();
+  const mono = (data: Float32Array): AudioBuffer => {
+    const b = ctx.createBuffer(1, data.length, rendered.sampleRate);
+    b.getChannelData(0).set(data);
+    return b;
+  };
   const track = ctx.createBuffer(2, rendered.left.length, rendered.sampleRate);
   track.getChannelData(0).set(rendered.left);
   track.getChannelData(1).set(rendered.right);
   const notes = new Map<number, AudioBuffer>();
-  for (const n of rendered.notes) {
-    const b = ctx.createBuffer(1, n.data.length, rendered.sampleRate);
-    b.getChannelData(0).set(n.data);
-    notes.set(n.midi, b);
-  }
+  for (const n of rendered.notes) notes.set(noteKey(n.midi, n.dur), mono(n.data));
   let stem: AudioBuffer | null = null;
   return {
     score,
     track,
     notes,
+    perc: rendered.perc ? mono(rendered.perc) : null,
+    chords: rendered.chords.map(mono),
     melody() {
-      if (!stem) {
-        const data = melodyStem(score, rendered.notes, rendered.sampleRate, rendered.left.length);
-        stem = ctx.createBuffer(1, data.length, rendered.sampleRate);
-        stem.getChannelData(0).set(data);
-      }
+      if (!stem) stem = mono(melodyStem(score, rendered.notes, rendered.sampleRate, rendered.left.length));
       return stem;
     },
-    timing: { fetchMs: t1 - t0, renderMs: t2 - t1, inWorker, bytes: text.length },
+    timing: { fetchMs: 0, renderMs: t2 - t1, inWorker, bytes: 0 },
     level: { gain: rendered.gain, peakDb: rendered.peakDb, rmsDb: rendered.rmsDb },
   };
 }
+
+/**
+ * What a tap does to the music. The first four leave the turn notes out of the track and let the tap
+ * play them; the last four keep the whole tune in the track and let the tap add something to it.
+ */
+export type TapDesign = 'tap' | 'quant' | 'reward' | 'soft' | 'track' | 'octave' | 'perc' | 'chord';
+export const TAP_DESIGNS: TapDesign[] = ['tap', 'quant', 'reward', 'soft', 'track', 'octave', 'perc', 'chord'];
+
+/** How much of the turn notes the track itself plays under a design (0 = only taps play them). */
+export const trackMelodyGain = (d: TapDesign): number => (d === 'tap' || d === 'quant' || d === 'reward' ? 0 : d === 'soft' ? 0.4 : 1);
+
+/** A tap this close to the turn (s) earns the octave sparkle of the "reward" design. */
+export const REWARD_WINDOW_SEC = 0.045;
 
 /**
  * Plays single notes of the tune: the note a tap answers, the sparkle of a pickup, the closing chord.
@@ -116,10 +140,12 @@ export class NotePlayer {
     this.lastMidi = music?.score.turns[0]?.[2] ?? 0;
   }
 
-  private start(midi: number, when: number, gain: number, rate = 1): void {
+  /** What a tap does (see TapDesign). */
+  design: TapDesign = 'tap';
+
+  private startBuffer(buf: AudioBuffer | null | undefined, when: number, gain: number, rate = 1): boolean {
     const ctx = this.engine.ctx;
-    const buf = this.music?.notes.get(midi);
-    if (!ctx || !buf) return;
+    if (!ctx || !buf) return false;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate;
@@ -131,15 +157,62 @@ export class NotePlayer {
       g.disconnect();
     };
     src.start(Math.max(when, ctx.currentTime));
+    return true;
   }
 
-  /** The tune note of turn `index`, at audio time `when` (0 = now). */
-  turn(index: number, when = 0): void {
-    const nt = this.music?.score.turns[index];
-    if (!nt) return;
+  private start(midi: number, when: number, gain: number, rate = 1): boolean {
+    return this.startBuffer(this.music?.notes.get(noteKey(midi, 0)), when, gain, rate);
+  }
+
+  /** The tune note of turn `index` at audio time `when` (0 = now), with its written length if the lead is a held tone. */
+  private lead(index: number, when: number, gain: number): boolean {
+    const music = this.music;
+    const nt = music?.score.turns[index];
+    if (!music || !nt) return false;
+    const held = isGated(music.score.voices[music.score.lead].timbre) ? music.notes.get(noteKey(nt[2], heldDur(nt[1]))) : undefined;
+    return this.startBuffer(held ?? music.notes.get(noteKey(nt[2], 0)), when, tapGain(nt[3]) * gain);
+  }
+
+  /**
+   * A tap answers turn `index`. `exact` is the audio time at which the turn itself is scheduled and
+   * `errorSec` how far from it the player tapped (negative = early). `scheduled` taps (autoplay) are
+   * known ahead and are simply placed at `exact`.
+   */
+  tap(index: number, exact: number, errorSec: number, scheduled = false): void {
+    const music = this.music;
+    const nt = music?.score.turns[index];
+    if (!music || !nt || !this.engine.ctx) return;
     this.lastMidi = nt[2];
-    if (this.engine.ctx && this.music?.notes.has(nt[2])) this.turnsStarted++;
-    this.start(nt[2], when, tapGain(nt[3]));
+    const now = scheduled ? exact : 0;
+    let started = false;
+    switch (this.design) {
+      case 'track':
+        return;
+      case 'tap':
+        started = this.lead(index, now, 1);
+        break;
+      case 'quant':
+        // an early tap waits for the turn's own instant; a late one sounds at once
+        started = this.lead(index, exact, 1);
+        break;
+      case 'reward':
+        started = this.lead(index, now, 1);
+        if (Math.abs(errorSec) <= REWARD_WINDOW_SEC) this.start(nt[2], now, 0.2, 2);
+        break;
+      case 'soft':
+        started = this.lead(index, exact, 1 - trackMelodyGain('soft'));
+        break;
+      case 'octave':
+        started = this.start(nt[2], now, 0.32 * tapGain(nt[3]), 2);
+        break;
+      case 'perc':
+        started = this.startBuffer(music.perc, now, 0.8);
+        break;
+      case 'chord':
+        started = this.startBuffer(music.chords[music.score.tap?.turnChord?.[index] ?? -1], now, 0.75);
+        break;
+    }
+    if (started) this.turnsStarted++;
   }
 
   /** A pickup answers with the last tune note an octave up: always in tune with what was just played. */

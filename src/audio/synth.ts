@@ -2,10 +2,13 @@
  * Light music engine: renders a level's music from its score (a few kilobytes of notes) instead of
  * downloading a recording. Pure arithmetic, no Web Audio: it runs in a worker, in tests and in tools.
  *
- * Every sound is a handful of decaying sine partials (a struck bar, a plucked string, a comb tooth),
- * so there is no noise source anywhere in the signal path. The same code renders the backing track
- * and the single notes a tap plays, which is why the two can never disagree in pitch or timbre.
+ * The instruments of the nine levels are handfuls of decaying sine partials (a struck bar, a plucked
+ * string, a comb tooth), so their music has no noise source anywhere in the signal path. Other ways of
+ * making sound (string model, FM, filters, pulse waves, drums) live in `instruments.ts`. The same code
+ * renders the backing track and the single notes a tap plays, which is why the two can never disagree
+ * in pitch or timbre.
  */
+import { INSTRS, addInstrNote, instrGated, velAmp, type Bus, type Instr } from './instruments';
 
 export type ScoreNote = [voice: number, timeSec: number, durSec: number, midi: number, vel: number];
 export type TurnNote = [timeSec: number, durSec: number, midi: number, vel: number];
@@ -35,6 +38,17 @@ export interface LightScore {
   turns: TurnNote[];
   /** Extra pitches to prepare as single notes (the final chord, for the clear flourish). */
   chord?: number[];
+  /** Echo on everything that is sent to the room: repeats `sec` apart, each `feedback` times the last. */
+  echo?: { sec: number; feedback: number; mix: number };
+  /** Extra single sounds a tap may trigger, for the tap designs of the music lab. */
+  tap?: {
+    /** Instrument of a percussive tap sound. */
+    perc?: string;
+    /** Chords (MIDI pitches, low to high), the voice that strums them and the chord of each turn. */
+    chords?: number[][];
+    chordVoice?: number;
+    turnChord?: number[];
+  };
 }
 
 interface PartialDef {
@@ -64,6 +78,13 @@ export interface Timbre {
 
 const series = (count: number, ampPow: number, decayPow: number): PartialDef[] =>
   Array.from({ length: count }, (_, i) => ({ ratio: i + 1, amp: (i + 1) ** -ampPow, decay: (i + 1) ** -decayPow }));
+
+/** Stiff strings: partial k sits a little above k times the fundamental (the stretch of a piano). */
+const stiff = (count: number, ampPow: number, decayPow: number, b: number): PartialDef[] =>
+  Array.from({ length: count }, (_, i) => {
+    const k = i + 1;
+    return { ratio: k * Math.sqrt(1 + b * k * k), amp: k ** -ampPow * (k === 7 ? 0.4 : 1), decay: k ** -decayPow };
+  });
 
 export const TIMBRES: Record<string, Timbre> = {
   // comb tooth: a nearly pure tone with a brief inharmonic "ting" on top
@@ -136,6 +157,10 @@ export const TIMBRES: Record<string, Timbre> = {
   harp: { partials: series(7, 1.25, 0.75), tau: 0.9, refHz: 220, slope: 0.45, attack: 0.004, release: 0.35, bright: 0.5 },
   // soft hammer: the quietest of the accompaniment colours
   felt: { partials: series(6, 1.5, 0.7), tau: 0.7, refHz: 220, slope: 0.45, attack: 0.006, release: 0.25, bright: 0.4 },
+  // piano with the pedal down: ten stretched partials, the hammer leaves out the seventh
+  piano: { partials: stiff(10, 1.15, 0.55, 0.0005), tau: 1.5, refHz: 440, slope: 0.6, attack: 0.002, release: 0, bright: 0.7 },
+  // the same instrument with the dampers working (accompaniment)
+  pianoAcc: { partials: stiff(8, 1.4, 0.6, 0.0005), tau: 1.2, refHz: 220, slope: 0.5, attack: 0.004, release: 0.2, bright: 0.6 },
   // soft plucked bass; its harmonics carry it on small speakers that cannot play the fundamental
   bass: {
     partials: [
@@ -170,16 +195,26 @@ export const midiToHz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 const CUT = Math.log(10 ** (66 / 20));
 /** Velocity the single tap notes are rendered at; playback scales them with `tapGain`. */
 export const TAP_VEL = 0.75;
-const velAmp = (vel: number): number => Math.max(0, vel) ** 1.3;
 /** Linear gain that turns a note rendered at TAP_VEL into one of velocity `vel`. */
 export const tapGain = (vel: number): number => velAmp(vel) / velAmp(TAP_VEL);
 
-interface Bus {
-  l: Float32Array;
-  r: Float32Array;
-  /** Mono feed of the room. */
-  s: Float32Array;
+type Sound = { add: Timbre; ins?: undefined } | { ins: Instr; add?: undefined };
+
+/** The instrument of that name: an additive timbre or one of the generators. */
+export function soundOf(name: string): Sound | null {
+  if (TIMBRES[name]) return { add: TIMBRES[name] };
+  if (INSTRS[name]) return { ins: INSTRS[name] };
+  return null;
 }
+
+/** True when a note of this instrument stops with its written length. */
+export function isGated(name: string): boolean {
+  const s = soundOf(name);
+  if (!s) return false;
+  return s.add ? !!s.add.sustain || s.add.release > 0 : instrGated(s.ins);
+}
+
+export const allInstrumentNames = (): string[] => [...Object.keys(TIMBRES), ...Object.keys(INSTRS)];
 
 /** Adds one note to the bus. Exported for tests. */
 export function addNote(bus: Bus, sr: number, t: number, dur: number, hz: number, vel: number, tb: Timbre, gl: number, gr: number, gs: number): void {
@@ -292,6 +327,8 @@ const panGains = (pan: number): [number, number] => {
 
 export interface RenderedNote {
   midi: number;
+  /** Written length (s) for a lead that stops with its notes; 0 for one that rings freely. */
+  dur: number;
   data: Float32Array;
 }
 
@@ -300,8 +337,11 @@ export interface RenderedScore {
   /** Backing track (everything except the turn notes), final gain applied. */
   left: Float32Array;
   right: Float32Array;
-  /** One note of the lead voice per pitch, mono, with its share of the room, final gain applied. */
+  /** Single notes of the lead voice, mono, with their share of the room, final gain applied. */
   notes: RenderedNote[];
+  /** Percussive tap sound and strummed chords, when the score asks for them. */
+  perc: Float32Array | null;
+  chords: Float32Array[];
   /** Gain that was applied to reach the target level. */
   gain: number;
   /** Peak and level of backing plus perfectly timed tune, after the gain (dBFS). */
@@ -311,27 +351,60 @@ export interface RenderedScore {
 
 /** Longest single note kept for taps (s); the last part is faded. */
 const TAP_NOTE_SEC = 2.4;
+/** Length a held lead gets when a single note is wanted without a written length (pickup, last chord). */
+const HELD_DEFAULT_SEC = 0.35;
 /** Target level of the full music and the ceiling its peaks must stay under. */
 const TARGET_RMS_DB = -20;
 const PEAK_CEILING_DB = -2.5;
 
 const db = (x: number): number => 20 * Math.log10(Math.max(x, 1e-9));
 
-function timbreOf(v: ScoreVoice): Timbre {
-  const tb = TIMBRES[v.timbre];
-  if (!tb) throw new Error(`unknown timbre "${v.timbre}"`);
-  return tb;
+/** Written lengths are kept to a hundredth of a second, and to two seconds at most. */
+export const heldDur = (dur: number): number => Math.min(200, Math.max(5, Math.round(dur * 100))) / 100;
+/** Key of a single note: pitch, and the written length for a lead that stops with its notes (else 0). */
+export const noteKey = (midi: number, dur: number): number => midi * 1024 + Math.round(dur * 100);
+
+function sound(name: string): Sound {
+  const x = soundOf(name);
+  if (!x) throw new Error(`unknown timbre "${name}"`);
+  return x;
 }
 
-/** Renders one lead note on its own (mono, room included), before the level gain. */
-function renderSingle(score: LightScore, sr: number, midi: number): Float32Array {
-  const voice = score.voices[score.lead];
-  const n = Math.round(TAP_NOTE_SEC * sr);
+function play(bus: Bus, sr: number, snd: Sound, v: ScoreVoice, pan: [number, number], t: number, dur: number, midi: number, vel: number, seed: number): void {
+  const gl = v.gain * pan[0];
+  const gr = v.gain * pan[1];
+  const gs = v.gain * v.send;
+  if (snd.add) addNote(bus, sr, t, dur, midiToHz(midi), vel, snd.add, gl, gr, gs);
+  else addInstrNote(bus, sr, t, dur, midiToHz(midi), vel, snd.ins, gl, gr, gs, seed);
+}
+
+/** Echoes of the room feed: returned separately, to be added dry and sent on to the room. */
+function echoes(send: Float32Array, sr: number, echo: NonNullable<LightScore['echo']>): Float32Array {
+  const n = send.length;
+  const out = new Float32Array(n);
+  const d = Math.max(1, Math.round(echo.sec * sr));
+  const fb = Math.min(0.85, Math.max(0, echo.feedback));
+  for (let i = d; i < n; i++) out[i] = (send[i - d] + out[i - d]) * fb;
+  return out;
+}
+
+/** Renders a few notes of one voice on their own (mono, centred, room included), before the level gain. */
+function renderAlone(score: LightScore, sr: number, voice: ScoreVoice, events: [t: number, dur: number, midi: number, vel: number][], seed: number): Float32Array {
+  const sec = TAP_NOTE_SEC + (score.echo ? Math.min(1.2, score.echo.sec * 3) : 0);
+  const n = Math.round(sec * sr);
   const bus: Bus = { l: new Float32Array(n), r: new Float32Array(n), s: new Float32Array(n) };
+  const snd = sound(voice.timbre);
   // centred: both dry channels carry the same signal, so one is enough
-  addNote(bus, sr, 0, 1, midiToHz(midi), TAP_VEL, timbreOf(voice), voice.gain * Math.SQRT1_2, 0, voice.gain * voice.send);
-  const wet = score.reverb.wet > 0 ? reverbChannel(bus.s, sr, score.reverb.room, score.reverb.damp, 0) : null;
+  for (const [t, dur, midi, vel] of events) play(bus, sr, snd, voice, [Math.SQRT1_2, 0], t, dur, midi, vel, seed + midi);
   const out = bus.l;
+  if (score.echo) {
+    const e = echoes(bus.s, sr, score.echo);
+    for (let i = 0; i < n; i++) {
+      out[i] += e[i] * score.echo.mix * Math.SQRT1_2;
+      bus.s[i] += e[i];
+    }
+  }
+  const wet = score.reverb.wet > 0 ? reverbChannel(bus.s, sr, score.reverb.room, score.reverb.damp, 0) : null;
   const fadeN = Math.round(0.5 * sr);
   for (let i = 0; i < n; i++) {
     let v = out[i] + (wet ? wet[i] * score.reverb.wet : 0);
@@ -344,9 +417,10 @@ function renderSingle(score: LightScore, sr: number, midi: number): Float32Array
 /** Mono sum of the turn notes exactly on time: what a perfect player adds to the backing. */
 export function melodyStem(score: LightScore, notes: RenderedNote[], sr: number, length: number): Float32Array {
   const out = new Float32Array(length);
-  const byMidi = new Map(notes.map((x) => [x.midi, x.data]));
-  for (const [t, , midi, vel] of score.turns) {
-    const data = byMidi.get(midi);
+  const gated = isGated(score.voices[score.lead].timbre);
+  const byKey = new Map(notes.map((x) => [noteKey(x.midi, x.dur), x.data]));
+  for (const [t, dur, midi, vel] of score.turns) {
+    const data = byKey.get(noteKey(midi, gated ? heldDur(dur) : 0));
     if (!data) continue;
     const g = tapGain(vel);
     const start = Math.round(t * sr);
@@ -360,10 +434,20 @@ export function renderScore(score: LightScore, sampleRate: number): RenderedScor
   const sr = sampleRate;
   const n = Math.ceil(score.durationSec * sr);
   const bus: Bus = { l: new Float32Array(n), r: new Float32Array(n), s: new Float32Array(n) };
-  const voices = score.voices.map((v) => ({ tb: timbreOf(v), pan: panGains(v.pan), v }));
-  for (const [vi, t, dur, midi, vel] of score.notes) {
+  const voices = score.voices.map((v) => ({ snd: sound(v.timbre), pan: panGains(v.pan), v }));
+  for (let i = 0; i < score.notes.length; i++) {
+    const [vi, t, dur, midi, vel] = score.notes[i];
     const x = voices[vi];
-    addNote(bus, sr, t, dur, midiToHz(midi), vel, x.tb, x.v.gain * x.pan[0], x.v.gain * x.pan[1], x.v.gain * x.v.send);
+    play(bus, sr, x.snd, x.v, x.pan, t, dur, midi, vel, i);
+  }
+  if (score.echo) {
+    const e = echoes(bus.s, sr, score.echo);
+    const mix = score.echo.mix;
+    for (let i = 0; i < n; i++) {
+      bus.l[i] += e[i] * mix;
+      bus.r[i] += e[i] * mix;
+      bus.s[i] += e[i];
+    }
   }
   if (score.reverb.wet > 0) {
     const wl = reverbChannel(bus.s, sr, score.reverb.room, score.reverb.damp, 0);
@@ -374,8 +458,24 @@ export function renderScore(score: LightScore, sampleRate: number): RenderedScor
       bus.r[i] += wr[i] * wet;
     }
   }
+  const lead = score.voices[score.lead];
+  const gated = isGated(lead.timbre);
   const pitches = [...new Set([...score.turns.map((x) => x[2]), ...(score.chord ?? [])])].sort((a, b) => a - b);
-  const notes: RenderedNote[] = pitches.map((midi) => ({ midi, data: renderSingle(score, sr, midi) }));
+  const notes: RenderedNote[] = pitches.map((midi) => ({ midi, dur: 0, data: renderAlone(score, sr, lead, [[0, gated ? HELD_DEFAULT_SEC : 1, midi, TAP_VEL]], 7) }));
+  if (gated) {
+    const seen = new Set<number>();
+    for (const [, dur, midi] of score.turns) {
+      const d = heldDur(dur);
+      const key = noteKey(midi, d);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      notes.push({ midi, dur: d, data: renderAlone(score, sr, lead, [[0, d, midi, TAP_VEL]], 7) });
+    }
+  }
+  let perc: Float32Array | null = null;
+  if (score.tap?.perc) perc = renderAlone(score, sr, { name: 'tap', timbre: score.tap.perc, gain: 0.55, pan: 0, send: 0.12 }, [[0, 0.2, 76, 0.8]], 3);
+  const chordVoice = score.voices[score.tap?.chordVoice ?? score.lead];
+  const chords = (score.tap?.chords ?? []).map((c) => renderAlone(score, sr, chordVoice, c.map((midi, k) => [k * 0.026, 0.7, midi, 0.62]), 11));
 
   // Level: measure backing plus a perfectly timed tune (centred, equal in both channels).
   const stem = melodyStem(score, notes, sr, n);
@@ -409,8 +509,13 @@ export function renderScore(score: LightScore, sampleRate: number): RenderedScor
     bus.l[i] *= k;
     bus.r[i] *= k;
   }
-  for (const note of notes) for (let i = 0; i < note.data.length; i++) note.data[i] *= gain;
-  return { sampleRate: sr, left: bus.l, right: bus.r, notes, gain, peakDb: db(peak * gain), rmsDb: db(rms * gain) };
+  const scale = (d: Float32Array) => {
+    for (let i = 0; i < d.length; i++) d[i] *= gain;
+  };
+  for (const note of notes) scale(note.data);
+  if (perc) scale(perc);
+  chords.forEach(scale);
+  return { sampleRate: sr, left: bus.l, right: bus.r, notes, perc, chords, gain, peakDb: db(peak * gain), rmsDb: db(rms * gain) };
 }
 
 /** Structural check of a score file; returns the problems found. */
@@ -421,15 +526,19 @@ export function validateScore(x: unknown, turnCount?: number): string[] {
   if (!(typeof s.durationSec === 'number' && s.durationSec > 1 && s.durationSec < 600)) errors.push('bad duration');
   if (!Array.isArray(s.voices) || !s.voices.length) return [...errors, 'no voices'];
   for (const v of s.voices) {
-    if (!TIMBRES[v.timbre]) errors.push(`unknown timbre ${v.timbre}`);
+    if (!soundOf(v.timbre)) errors.push(`unknown timbre ${v.timbre}`);
     if (!(v.gain >= 0 && v.gain <= 2)) errors.push(`voice ${v.name}: bad gain`);
   }
   if (!(typeof s.lead === 'number' && s.voices[s.lead])) errors.push('bad lead voice');
-  else {
-    const tb = TIMBRES[s.voices[s.lead].timbre];
-    if (tb && (tb.sustain || tb.release > 0)) errors.push('the lead voice must be a freely ringing timbre');
-  }
+  else if (soundOf(s.voices[s.lead].timbre)?.ins?.kind === 'drum') errors.push('the lead voice cannot be a drum');
   if (!s.reverb || !(s.reverb.wet >= 0 && s.reverb.wet <= 1)) errors.push('bad reverb');
+  if (s.echo && !(s.echo.sec > 0.02 && s.echo.sec < 2 && s.echo.feedback >= 0 && s.echo.feedback < 0.9 && s.echo.mix >= 0 && s.echo.mix <= 1)) errors.push('bad echo');
+  if (s.tap) {
+    if (s.tap.perc && !soundOf(s.tap.perc)) errors.push(`unknown tap sound ${s.tap.perc}`);
+    if (s.tap.chordVoice !== undefined && !s.voices[s.tap.chordVoice]) errors.push('bad chord voice');
+    const chords = s.tap.chords ?? [];
+    if (s.tap.turnChord && (s.tap.turnChord.length !== (s.turns?.length ?? -1) || s.tap.turnChord.some((c) => !chords[c]))) errors.push('bad chord of a turn');
+  }
   const okNote = (t: number, dur: number, midi: number, vel: number) =>
     t >= 0 && t < (s.durationSec ?? 0) && dur > 0 && midi >= 21 && midi <= 108 && vel > 0 && vel <= 1;
   if (!Array.isArray(s.notes)) errors.push('no notes');

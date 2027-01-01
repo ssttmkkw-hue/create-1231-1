@@ -27,10 +27,40 @@
     "count-in: tick"
    ],
    "scoreBytes": 11650,
-   "renderMs": 1367,
+   "renderMs": 1819,
    "trackNotes": 307,
    "turnNotes": 114,
    "tapPitches": 20
+  },
+  "bazaar": {
+   "lufs": -17.01,
+   "truePeakDb": -5.14,
+   "crestDb": 14.9,
+   "flatness2to10k": 0.0,
+   "bands": {
+    "20-120Hz": -18.0,
+    "120-500Hz": -6.9,
+    "500-2000Hz": -1.3,
+    "2000-6000Hz": -14.9,
+    "6000-16000Hz": -27.0
+   },
+   "centroidHz": 816,
+   "stereoCorrelation": 0.998,
+   "clippedSamples": 0,
+   "dcOffset": 2e-06,
+   "tuneOverAccompDb": 8.7,
+   "onsetsPerSec": 8.9,
+   "tapShareOfTune": 0.42,
+   "voices": [
+    "lead: piano",
+    "left: pianoAcc",
+    "count-in: tick"
+   ],
+   "scoreBytes": 12660,
+   "renderMs": 1915,
+   "trackNotes": 407,
+   "turnNotes": 114,
+   "tapPitches": 11
   },
   "conservatory": {
    "lufs": -16.98,
@@ -59,7 +89,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 7509,
-   "renderMs": 672,
+   "renderMs": 855,
    "trackNotes": 229,
    "turnNotes": 65,
    "tapPitches": 16
@@ -89,7 +119,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 6960,
-   "renderMs": 618,
+   "renderMs": 803,
    "trackNotes": 221,
    "turnNotes": 87,
    "tapPitches": 10
@@ -121,7 +151,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 12209,
-   "renderMs": 844,
+   "renderMs": 1003,
    "trackNotes": 346,
    "turnNotes": 86,
    "tapPitches": 14
@@ -152,7 +182,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 9997,
-   "renderMs": 769,
+   "renderMs": 1061,
    "trackNotes": 287,
    "turnNotes": 73,
    "tapPitches": 9
@@ -185,10 +215,41 @@
     "count-in: tick"
    ],
    "scoreBytes": 11380,
-   "renderMs": 944,
+   "renderMs": 1251,
    "trackNotes": 318,
    "turnNotes": 80,
    "tapPitches": 10
+  },
+  "mountain": {
+   "lufs": -17.34,
+   "truePeakDb": -2.43,
+   "crestDb": 17.4,
+   "flatness2to10k": 0.0032,
+   "bands": {
+    "20-120Hz": -14.2,
+    "120-500Hz": -3.7,
+    "500-2000Hz": -2.8,
+    "2000-6000Hz": -26.7,
+    "6000-16000Hz": -34.9
+   },
+   "centroidHz": 554,
+   "stereoCorrelation": 0.996,
+   "clippedSamples": 0,
+   "dcOffset": 0.003061,
+   "tuneOverAccompDb": 8.4,
+   "onsetsPerSec": 5.8,
+   "tapShareOfTune": 0.49,
+   "voices": [
+    "lead: guitar",
+    "bass: pizz",
+    "harp: harp",
+    "count-in: tick"
+   ],
+   "scoreBytes": 12632,
+   "renderMs": 1016,
+   "trackNotes": 341,
+   "turnNotes": 127,
+   "tapPitches": 17
   },
   "ode": {
    "lufs": -16.41,
@@ -216,7 +277,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 13295,
-   "renderMs": 943,
+   "renderMs": 1258,
    "trackNotes": 393,
    "turnNotes": 87,
    "tapPitches": 11
@@ -247,7 +308,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11150,
-   "renderMs": 720,
+   "renderMs": 950,
    "trackNotes": 283,
    "turnNotes": 120,
    "tapPitches": 10
@@ -279,7 +340,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 10325,
-   "renderMs": 762,
+   "renderMs": 992,
    "trackNotes": 282,
    "turnNotes": 85,
    "tapPitches": 14

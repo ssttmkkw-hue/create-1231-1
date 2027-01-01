@@ -114,6 +114,8 @@ export class Transport {
    * Set it when the track should play the whole tune by itself; leave null when taps play it.
    */
   melody: AudioBuffer | null = null;
+  /** Level of that second buffer (some tap designs keep the tune in the track only softly). */
+  melodyGain = 1;
 
   constructor(
     private engine: AudioEngine,
@@ -129,6 +131,7 @@ export class Transport {
       const src = ctx.createBufferSource();
       src.buffer = buffer;
       const gain = ctx.createGain();
+      if (buffer === this.melody) gain.gain.value = this.melodyGain;
       src.connect(gain).connect(this.engine.musicGain);
       if (songOffset >= 0) src.start(when, Math.min(songOffset, buffer.duration));
       else src.start(when - songOffset, 0);

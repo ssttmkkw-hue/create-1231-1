@@ -44,7 +44,7 @@ export interface AtmosphereState {
 }
 
 /** Live state: worlds write it every frame, `syncAtmosphere` uploads it. */
-export const atmosphere: AtmosphereState & { cutU: number; cutV: number; drift: number; lamp: THREE.Vector3; lampColor: THREE.Color; lampPower: number } = {
+export const atmosphere: AtmosphereState & { cutU: number; cutV: number; revealU: number; drift: number; lamp: THREE.Vector3; lampColor: THREE.Color; lampPower: number } = {
   dir: new THREE.Vector3(0.5, 0.6, 0.5).normalize(),
   near: 40,
   far: 150,
@@ -62,6 +62,8 @@ export const atmosphere: AtmosphereState & { cutU: number; cutV: number; drift: 
   patchSize: 16,
   cutU: -1e6,
   cutV: 0,
+  /** Journey distance beyond which materials tagged ATMOS_REVEAL are not drawn (the test field's late road). */
+  revealU: 1e6,
   drift: 0,
   lamp: new THREE.Vector3(),
   lampColor: new THREE.Color(1, 1, 1),
@@ -70,7 +72,7 @@ export const atmosphere: AtmosphereState & { cutU: number; cutV: number; drift: 
 
 /** Back to neutral before a world is built, so nothing leaks from the previous one. */
 export function resetAtmosphere(): void {
-  Object.assign(atmosphere, { near: 40, far: 150, midAmount: 0, glowAmount: 0, rimAmount: 0, baseY: -1, falloff: 0.3, ground: 0, patches: 0, patchSize: 16, cutU: -1e6, drift: 0, lampPower: 0 });
+  Object.assign(atmosphere, { near: 40, far: 150, midAmount: 0, glowAmount: 0, rimAmount: 0, baseY: -1, falloff: 0.3, ground: 0, patches: 0, patchSize: 16, cutU: -1e6, revealU: 1e6, drift: 0, lampPower: 0 });
 }
 
 export function syncAtmosphere(): void {
@@ -84,7 +86,7 @@ export function syncAtmosphere(): void {
   data.set([a.mid.r, a.mid.g, a.mid.b, a.midAmount], 24);
   // horizontal direction of the light, normalised once here instead of in every fragment
   const hl = Math.hypot(a.dir.x, a.dir.z) || 1;
-  data.set([a.cutV, a.dir.x / hl, a.dir.z / hl, 0], 28);
+  data.set([a.cutV, a.dir.x / hl, a.dir.z / hl, a.revealU], 28);
   data.set([a.lamp.x, a.lamp.y, a.lamp.z, a.lampPower], 32);
   data.set([a.lampColor.r, a.lampColor.g, a.lampColor.b, 0], 36);
 }
@@ -139,6 +141,16 @@ export function installAtmosphere(): void {
   C.opaque_fragment = /* glsl */ `
 #ifdef USE_FOG
   {
+    #ifdef ATMOS_REVEAL
+    {
+      // a road that appears as the head gets near: nothing beyond the front, a dither up to it
+      float rv = (vAir.x + vAir.z) * 0.70710678 - uAtmos[7].w;
+      if (rv > 0.0) {
+        float rb = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) * 0.97 + 0.02;
+        if (smoothstep(0.0, 2.5, rv) > rb) discard;
+      }
+    }
+    #endif
     #ifndef ATMOS_KEEP
     // cutaway: tall things on the camera's side of the head dissolve in an ordered pattern
     float cutD = (vAir.x + vAir.z) * 0.70710678 - uAtmos[5].w;

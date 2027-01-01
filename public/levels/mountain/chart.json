@@ -1,0 +1,1313 @@
+{
+ "format": "resonant-atlas-chart",
+ "version": 1,
+ "id": "mountain",
+ "name": {
+  "zh": "幽光矿洞",
+  "en": "Glowcap Deep"
+ },
+ "meta": {
+  "key": "B minor",
+  "melody": "In the Hall of the Mountain King, from Peer Gynt (Edvard Grieg, 1875), public domain",
+  "composer": "E. Grieg (melody); arranged by the Resonant Atlas project",
+  "difficulty": 3,
+  "headRadius": 0.2,
+  "finishPadBeats": 3,
+  "noPreview": true,
+  "instruments": [
+   "plucked strings",
+   "pizzicato bass",
+   "harp"
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "durationSec": 91.606,
+  "syncOnsetSec": 0.3
+ },
+ "meter": {
+  "beatsPerBar": 4,
+  "beatUnit": 4
+ },
+ "tempoMap": [
+  {
+   "beat": 0,
+   "bpm": 100
+  },
+  {
+   "beat": 24,
+   "bpm": 104
+  },
+  {
+   "beat": 40,
+   "bpm": 110
+  },
+  {
+   "beat": 56,
+   "bpm": 116
+  },
+  {
+   "beat": 72,
+   "bpm": 124
+  },
+  {
+   "beat": 88,
+   "bpm": 132
+  },
+  {
+   "beat": 104,
+   "bpm": 140
+  },
+  {
+   "beat": 120,
+   "bpm": 150
+  },
+  {
+   "beat": 136,
+   "bpm": 160
+  },
+  {
+   "beat": 152,
+   "bpm": 168
+  }
+ ],
+ "beatZeroSec": 2.7,
+ "countInBeats": 4,
+ "startBeat": 0.0,
+ "finishBeat": 176,
+ "speedMap": [
+  {
+   "beat": 0.0,
+   "unitsPerSec": 5.166667
+  },
+  {
+   "beat": 24,
+   "unitsPerSec": 5.373333
+  },
+  {
+   "beat": 40,
+   "unitsPerSec": 5.683333
+  },
+  {
+   "beat": 56,
+   "unitsPerSec": 5.993333
+  },
+  {
+   "beat": 72,
+   "unitsPerSec": 6.406667
+  },
+  {
+   "beat": 88,
+   "unitsPerSec": 6.82
+  },
+  {
+   "beat": 104,
+   "unitsPerSec": 7.233333
+  },
+  {
+   "beat": 120,
+   "unitsPerSec": 7.75
+  },
+  {
+   "beat": 136,
+   "unitsPerSec": 8.266667
+  },
+  {
+   "beat": 152,
+   "unitsPerSec": 8.68
+  }
+ ],
+ "initialAxis": "x",
+ "turns": [
+  {
+   "beat": 4.0,
+   "note": "B3",
+   "voice": "lead"
+  },
+  {
+   "beat": 6.0,
+   "note": "F#3",
+   "voice": "lead"
+  },
+  {
+   "beat": 8,
+   "note": "B3",
+   "voice": "lead"
+  },
+  {
+   "beat": 10.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 11.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 12.0,
+   "note": "F4",
+   "voice": "lead"
+  },
+  {
+   "beat": 13.0,
+   "note": "F4",
+   "voice": "lead"
+  },
+  {
+   "beat": 14.0,
+   "note": "E4",
+   "voice": "lead"
+  },
+  {
+   "beat": 15.0,
+   "note": "E4",
+   "voice": "lead"
+  },
+  {
+   "beat": 16.0,
+   "note": "B3",
+   "voice": "lead"
+  },
+  {
+   "beat": 18.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 19.5,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 20.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 22.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 24.0,
+   "note": "B3",
+   "voice": "lead"
+  },
+  {
+   "beat": 26.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 27.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 28.0,
+   "note": "F4",
+   "voice": "lead"
+  },
+  {
+   "beat": 29.0,
+   "note": "F4",
+   "voice": "lead"
+  },
+  {
+   "beat": 30.0,
+   "note": "E4",
+   "voice": "lead"
+  },
+  {
+   "beat": 31.0,
+   "note": "E4",
+   "voice": "lead"
+  },
+  {
+   "beat": 32.0,
+   "note": "B3",
+   "voice": "lead"
+  },
+  {
+   "beat": 34.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 35.5,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 36.0,
+   "note": "A4",
+   "voice": "lead"
+  },
+  {
+   "beat": 38.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 40,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 41.0,
+   "note": "A#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 42.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 43.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 44.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 45.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 46.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 47.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 48.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 49.0,
+   "note": "A#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 50.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 51.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 52.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 53.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 54.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 56.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 57.0,
+   "note": "A#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 58.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 59.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 60.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 61.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 62.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 63.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 64.0,
+   "note": "F#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 65.0,
+   "note": "A#4",
+   "voice": "lead"
+  },
+  {
+   "beat": 66.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 67.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 68.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 69.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 70.0,
+   "note": "C#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 72,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 73.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 74.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 75.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 76.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 77.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 78.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 79.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 80.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 81.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 82.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 83.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 83.5,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 84.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 86.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 88.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 89.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 90.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 91.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 92.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 93.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 94.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 95.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 96.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 97.0,
+   "note": "D5",
+   "voice": "lead"
+  },
+  {
+   "beat": 98.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 99.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 99.5,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 100.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 102.0,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 104,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 106.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 109.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 111.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 112.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 114.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 116.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 117.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 118.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 120.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 122.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 125.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 127.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 128.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 130.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 132.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 133.0,
+   "note": "D6",
+   "voice": "lead"
+  },
+  {
+   "beat": 134.0,
+   "note": "C#6",
+   "voice": "lead"
+  },
+  {
+   "beat": 136,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 138.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 139.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 141.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 143.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 144.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 146.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 147.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 148.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 150.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 152.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 154.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 155.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 157.0,
+   "note": "F5",
+   "voice": "lead"
+  },
+  {
+   "beat": 159.0,
+   "note": "E5",
+   "voice": "lead"
+  },
+  {
+   "beat": 160.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 162.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 163.0,
+   "note": "F#5",
+   "voice": "lead"
+  },
+  {
+   "beat": 164.0,
+   "note": "A5",
+   "voice": "lead"
+  },
+  {
+   "beat": 166.0,
+   "note": "B5",
+   "voice": "lead"
+  },
+  {
+   "beat": 168,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 170.0,
+   "note": "B4",
+   "voice": "lead"
+  },
+  {
+   "beat": 172.0,
+   "note": "B4",
+   "voice": "lead"
+  }
+ ],
+ "tolerance": [
+  {
+   "beat": 0,
+   "ms": 140
+  },
+  {
+   "beat": 40,
+   "ms": 134
+  },
+  {
+   "beat": 72,
+   "ms": 118
+  },
+  {
+   "beat": 88,
+   "ms": 110
+  },
+  {
+   "beat": 104,
+   "ms": 108
+  },
+  {
+   "beat": 136,
+   "ms": 102
+  },
+  {
+   "beat": 168,
+   "ms": 130
+  }
+ ],
+ "phrases": [
+  {
+   "beat": 0,
+   "id": "INTRO",
+   "name": {
+    "zh": "洞口",
+    "en": "The mouth of the mine"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 8,
+   "id": "A1",
+   "name": {
+    "zh": "蹑手蹑脚",
+    "en": "On tiptoe"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 24,
+   "id": "A2",
+   "name": {
+    "zh": "再走一遍",
+    "en": "Once more"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 40,
+   "id": "B1",
+   "name": {
+    "zh": "岔路口",
+    "en": "Forks in the road"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 56,
+   "id": "B2",
+   "name": {
+    "zh": "哪条是真的",
+    "en": "Which one is real"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 72,
+   "id": "A3",
+   "name": {
+    "zh": "灯灭了",
+    "en": "Lights out"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 88,
+   "id": "A4",
+   "name": {
+    "zh": "跟着耳朵走",
+    "en": "Follow your ears"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 104,
+   "id": "B3",
+   "name": {
+    "zh": "钻进岩缝",
+    "en": "Under the rock"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 120,
+   "id": "B4",
+   "name": {
+    "zh": "越来越快",
+    "en": "Faster"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 136,
+   "id": "A5",
+   "name": {
+    "zh": "山王追来了",
+    "en": "The chase"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 152,
+   "id": "A6",
+   "name": {
+    "zh": "冲出去",
+    "en": "Break out"
+   },
+   "checkpoint": true
+  },
+  {
+   "beat": 168,
+   "id": "CODA",
+   "name": {
+    "zh": "水晶厅",
+    "en": "The crystal hall"
+   },
+   "checkpoint": false
+  }
+ ],
+ "pickups": [
+  {
+   "beat": 2.0
+  },
+  {
+   "beat": 9.0
+  },
+  {
+   "beat": 11.5
+  },
+  {
+   "beat": 14.5
+  },
+  {
+   "beat": 18.75
+  },
+  {
+   "beat": 23.0
+  },
+  {
+   "beat": 29.5
+  },
+  {
+   "beat": 34.75
+  },
+  {
+   "beat": 42.5
+  },
+  {
+   "beat": 48.5
+  },
+  {
+   "beat": 58.5
+  },
+  {
+   "beat": 67.5
+  },
+  {
+   "beat": 72.5
+  },
+  {
+   "beat": 75.5
+  },
+  {
+   "beat": 78.5
+  },
+  {
+   "beat": 80.5
+  },
+  {
+   "beat": 85.0
+  },
+  {
+   "beat": 89.5
+  },
+  {
+   "beat": 91.5
+  },
+  {
+   "beat": 94.5
+  },
+  {
+   "beat": 97.5
+  },
+  {
+   "beat": 101.0
+  },
+  {
+   "beat": 113.0
+  },
+  {
+   "beat": 129.0
+  },
+  {
+   "beat": 138.5
+  },
+  {
+   "beat": 143.5
+  },
+  {
+   "beat": 151.0
+  },
+  {
+   "beat": 161.0
+  },
+  {
+   "beat": 167.0
+  },
+  {
+   "beat": 174.0
+  }
+ ],
+ "obstacles": [],
+ "cues": [
+  {
+   "beat": -4,
+   "type": "light",
+   "value": 0.2
+  },
+  {
+   "beat": 0,
+   "type": "lamps",
+   "zone": 0
+  },
+  {
+   "beat": 40,
+   "type": "lamps",
+   "zone": 1
+  },
+  {
+   "beat": 40,
+   "type": "light",
+   "value": 0.5
+  },
+  {
+   "beat": 72,
+   "type": "lamps",
+   "zone": 2
+  },
+  {
+   "beat": 72,
+   "type": "light",
+   "value": 0.3
+  },
+  {
+   "beat": 104,
+   "type": "lamps",
+   "zone": 3
+  },
+  {
+   "beat": 104,
+   "type": "light",
+   "value": 0.6
+  },
+  {
+   "beat": 136,
+   "type": "light",
+   "value": 0.8
+  },
+  {
+   "beat": 168,
+   "type": "light",
+   "value": 1.0
+  },
+  {
+   "beat": 168,
+   "type": "finale",
+   "value": 1
+  },
+  {
+   "beat": 28.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 32.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 38.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 41.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 44.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 47.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 50.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 53.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 57.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 60.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 63.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 66.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 69.0,
+   "type": "decoy",
+   "value": 9
+  },
+  {
+   "beat": 106.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 111.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 114.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 117.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 120.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 125.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 128.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 132.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 134.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 105.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 110.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 115.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 121.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 126.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 131.0,
+   "type": "decoy",
+   "value": 7
+  },
+  {
+   "beat": 136,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 141.0,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 146.0,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 150.0,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 155.0,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 160.0,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 164.0,
+   "type": "decoy",
+   "value": 10
+  },
+  {
+   "beat": 140.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 149.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 156.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 165.0,
+   "type": "decoy",
+   "value": 8
+  },
+  {
+   "beat": 109,
+   "type": "cover",
+   "value": 3
+  },
+  {
+   "beat": 117,
+   "type": "cover",
+   "value": 3
+  },
+  {
+   "beat": 125,
+   "type": "cover",
+   "value": 4
+  },
+  {
+   "beat": 145,
+   "type": "cover",
+   "value": 3
+  },
+  {
+   "beat": 158,
+   "type": "cover",
+   "value": 3
+  },
+  {
+   "beat": -4,
+   "type": "dark",
+   "value": 0
+  },
+  {
+   "beat": 70,
+   "type": "dark",
+   "value": 0
+  },
+  {
+   "beat": 74,
+   "type": "dark",
+   "value": 1
+  },
+  {
+   "beat": 100,
+   "type": "dark",
+   "value": 1
+  },
+  {
+   "beat": 104,
+   "type": "dark",
+   "value": 0
+  },
+  {
+   "beat": 150,
+   "type": "dark",
+   "value": 0
+  },
+  {
+   "beat": 152,
+   "type": "dark",
+   "value": 0.8
+  },
+  {
+   "beat": 158,
+   "type": "dark",
+   "value": 0.8
+  },
+  {
+   "beat": 160,
+   "type": "dark",
+   "value": 0
+  }
+ ]
+}

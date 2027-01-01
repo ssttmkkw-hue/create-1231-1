@@ -1,18 +1,33 @@
 {
- "startedAt": "2026-12-31T18:07:48+00:00",
- "total": 200,
- "passed": 200,
+ "startedAt": "2027-01-01T01:14:30+00:00",
+ "total": 541,
+ "passed": 541,
  "failed": 0,
  "files": [
   {
    "file": "tests/unit/camera.test.ts",
-   "tests": 41,
-   "passed": 41
+   "tests": 49,
+   "passed": 49
+  },
+  {
+   "file": "tests/unit/deceive.test.ts",
+   "tests": 12,
+   "passed": 12
+  },
+  {
+   "file": "tests/unit/instruments.test.ts",
+   "tests": 86,
+   "passed": 86
+  },
+  {
+   "file": "tests/unit/lab.test.ts",
+   "tests": 90,
+   "passed": 90
   },
   {
    "file": "tests/unit/levels.test.ts",
-   "tests": 73,
-   "passed": 73
+   "tests": 89,
+   "passed": 89
   },
   {
    "file": "tests/unit/misc.test.ts",
@@ -21,8 +36,8 @@
   },
   {
    "file": "tests/unit/path.test.ts",
-   "tests": 11,
-   "passed": 11
+   "tests": 13,
+   "passed": 13
   },
   {
    "file": "tests/unit/route.test.ts",
@@ -36,13 +51,18 @@
   },
   {
    "file": "tests/unit/synth.test.ts",
-   "tests": 15,
-   "passed": 15
+   "tests": 17,
+   "passed": 17
   },
   {
    "file": "tests/unit/tempo.test.ts",
    "tests": 7,
    "passed": 7
+  },
+  {
+   "file": "tests/unit/trial.test.ts",
+   "tests": 125,
+   "passed": 125
   }
  ]
 }

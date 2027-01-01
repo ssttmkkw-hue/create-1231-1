@@ -1,6 +1,10 @@
+import { planOcclusion, type OcclId, type Strength } from '../trial/plan';
+import { planCamera, type CamId } from '../trial/cameras';
+import { buildTrial, type TrialScene } from '../trial/build';
 import * as THREE from 'three';
 import { AudioEngine, Transport } from '../audio/engine';
-import { loadMusic, NotePlayer, type LevelMusic } from '../audio/music';
+import { loadMusic, musicFromScore, NotePlayer, trackMelodyGain, type LevelMusic, type TapDesign } from '../audio/music';
+import type { LightScore } from '../audio/synth';
 import { Sfx } from '../audio/sfx';
 import { buildProfile, toUV, type RouteProfile } from '../core/profile';
 import { buildRoute, isSupported, type Route } from '../core/route';
@@ -90,6 +94,21 @@ interface Loaded {
   sparks: Sparks;
   ripples: Ripples;
   uniforms: SharedUniforms;
+  trial: TrialScene | null;
+  trialSpec: TrialSpec | null;
+}
+
+/** The map and camera test field: while set, the level with that id is built with these experiments on top. */
+export interface TrialSpec {
+  levelId: string;
+  occl: OcclId;
+  occlStrength: Strength;
+  cam: CamId;
+  camStrength: Strength;
+  /** Show the route markers. */
+  guide: boolean;
+  /** Play by itself, to watch. */
+  demo: boolean;
 }
 
 export interface DevOptions {
@@ -124,6 +143,17 @@ export class Game {
   readonly notes = new NotePlayer(this.engine);
   /** Rendered music of the most recent levels (rendering again takes about a second). */
   private music = new Map<string, LevelMusic>();
+  /**
+   * Music of the test lab: while set, the level with that id loads this score in place of its own
+   * and taps follow this design. The chart, and so the route and the judging, stay the level's.
+   */
+  lab: { levelId: string; key: string; score: LightScore; design: TapDesign } | null = null;
+  /** Experiments of the map test field; results made with them never count (practice mode). */
+  trial: TrialSpec | null = null;
+  /** Cache key of the music the loaded level plays (`lab:…` while it is the lab's). */
+  /** How many coming corners are marked on the road right now. */
+  private markerCount = 0;
+  private musicKey = '';
   /** Next turn whose tune note has not been played yet. */
   private noteCursor = 0;
   private input: InputBinding | null = null;
@@ -243,7 +273,12 @@ export class Game {
     }
   }
 
-  private latencyComp(): number {
+  get state(): GameState {
+    return this.sm.state;
+  }
+
+  /** Output latency the transport compensates for (s): what the browser reports plus the calibrated offset. */
+  latencyComp(): number {
     return this.engine.reportedLatency + this.save.settings.audioOffsetMs / 1000;
   }
 
@@ -282,7 +317,9 @@ export class Game {
     try {
       // Chart, score and world code are fetched together; the score is rendered in a worker while
       // the world is built here.
-      const timing = { chartMs: 0, worldCodeMs: 0, musicMs: 0, buildMs: 0, warmupMs: 0, musicCached: this.music.has(def.id) };
+      const lab = this.lab?.levelId === def.id ? this.lab : null;
+      const musicKey = lab ? `lab:${lab.key}` : def.id;
+      const timing = { chartMs: 0, worldCodeMs: 0, musicMs: 0, buildMs: 0, warmupMs: 0, musicCached: this.music.has(musicKey) };
       const chartP = fetch(`levels/${def.id}/chart.json`, { signal }).then(async (res) => {
         if (!res.ok) throw new Error(`chart HTTP ${res.status}`);
         const chart = (await res.json()) as Chart;
@@ -291,9 +328,9 @@ export class Game {
         timing.chartMs = performance.now() - t0;
         return chart;
       });
-      const musicP: Promise<LevelMusic> = this.music.has(def.id)
-        ? Promise.resolve(this.music.get(def.id)!)
-        : loadMusic(this.engine, `levels/${def.id}/score.json`, null, signal).then((m) => {
+      const musicP: Promise<LevelMusic> = this.music.has(musicKey)
+        ? Promise.resolve(this.music.get(musicKey)!)
+        : (lab ? musicFromScore(this.engine, lab.score, signal) : loadMusic(this.engine, `levels/${def.id}/score.json`, null, signal)).then((m) => {
             timing.musicMs = performance.now() - t0;
             return m;
           });
@@ -312,21 +349,29 @@ export class Game {
       this.disposeLevel();
       const route = buildRoute(chart);
       const profile = buildProfile(route);
+      const trialSpec = this.trial?.levelId === def.id ? { ...this.trial } : null;
+      const occl = trialSpec ? planOcclusion(trialSpec.occl, trialSpec.occlStrength, chart, route, profile) : null;
+      const camPlan = trialSpec ? planCamera(trialSpec.cam, trialSpec.camStrength, chart, route) : null;
+      // decoy roads are scenery the world builds from cues; the chart object is this load's own copy
+      if (occl) chart.cues.push(...occl.cues);
       const uniforms = sharedUniforms();
       uniforms.uSway.value = this.save.settings.reducedMotion ? 0 : 1;
       stage.resetLook();
       const tBuild = performance.now();
-      const world = factory({ stage, chart, route, profile, quality: stage.quality, uniforms });
+      const world = factory({ stage, chart, route, profile, quality: stage.quality, uniforms, clear: occl?.clear });
+      const trial = occl ? buildTrial(occl, { fog: stage.scene.fog as THREE.Fog | null, road: world.road ?? null, groundY: world.groundY ?? -1 }) : null;
       timing.buildMs = performance.now() - tBuild;
       this.ui.onLoading(def, 0.6, 'audio');
       const music = await musicP;
       if (token !== this.loadToken) {
         world.dispose();
         disposeObject(world.group);
+        trial?.dispose();
         return;
       }
       if (music.score.turns.length !== chart.turns.length) throw new Error('score and chart disagree on the number of turns');
-      this.remember(def.id, music);
+      this.remember(musicKey, music);
+      this.musicKey = musicKey;
       this.ui.onLoading(def, 0.9, 'warmup');
       const transport = new Transport(this.engine, music.track);
       transport.latencyComp = this.latencyComp();
@@ -338,17 +383,19 @@ export class Game {
       const ripples = new Ripples();
       const sim = new Sim(route);
       stage.scene.add(world.group, ribbon.group, head.group, pickups.mesh, markers.group, sparks.points, ripples.group);
+      if (trial) stage.scene.add(trial.group);
       tagMaterials(stage.scene);
       this.rig = new CameraRig(profile);
       this.rig.worldScale = world.cameraScale;
       this.rig.hero = world.hero ?? null;
-      this.rig.setShots(world.camera ?? [], (b) => route.tempo.beatToSec(b));
+      this.rig.setShots(camPlan?.keys ?? world.camera ?? [], (b) => route.tempo.beatToSec(b));
+      if (camPlan) this.rig.style = camPlan.style;
       if (this.dev.cam) this.rig.bias = this.dev.cam;
       this.rig.setAspect(window.innerWidth, window.innerHeight);
       stage.setCamera(this.rig.camera);
       this.sfx.chord = def.sfxChord;
       this.notes.use(music);
-      this.level = { def, chart, route, profile, transport, music, world, sim, ribbon, head, pickups, markers, sparks, ripples, uniforms };
+      this.level = { def, chart, route, profile, transport, music, world, sim, ribbon, head, pickups, markers, sparks, ripples, uniforms, trial, trialSpec };
       this.viewSong = route.startTime;
       this.phraseIndex = 0;
       this.placeAtStart();
@@ -398,6 +445,10 @@ export class Game {
     this.stage.scene.remove(lv.world.group, lv.ribbon.group, lv.head.group, lv.pickups.mesh, lv.markers.group, lv.sparks.points, lv.ripples.group);
     lv.world.dispose();
     disposeObject(lv.world.group);
+    if (lv.trial) {
+      this.stage.scene.remove(lv.trial.group);
+      lv.trial.dispose();
+    }
     lv.ribbon.dispose();
     lv.head.dispose();
     lv.pickups.dispose();
@@ -413,7 +464,8 @@ export class Game {
   }
 
   setPractice(on: boolean): void {
-    this.practice = on;
+    // a level built with the test field's experiments is practice only: nothing made there counts
+    this.practice = on || !!this.level?.trialSpec;
   }
 
   get isPractice(): boolean {
@@ -429,7 +481,7 @@ export class Game {
     if (!this.engine.running) {
       void this.engine.unlock();
     }
-    const assisted = this.dev.autoplay;
+    const assisted = this.dev.autoplay || !!lv.trialSpec?.demo;
     if (!this.practice && !assisted && !this.save.settings.freePlay) {
       const spent = spendEnergy(this.save.energy, Date.now());
       if (!spent) {
@@ -451,8 +503,8 @@ export class Game {
     const audioFrom = fromTime === undefined ? 0 : Math.max(0, fromTime - 4 * spb);
     lv.sim.setClock(audioFrom - 1);
     lv.transport.latencyComp = this.latencyComp();
-    lv.transport.melody = this.save.settings.melody === 'track' ? lv.music.melody() : null;
     this.notes.use(lv.music);
+    this.applyTapDesign(lv);
     this.noteCursor = lv.route.turnTimes.findIndex((t) => t > lv.sim.moveStart + 1e-6);
     if (this.noteCursor < 0) this.noteCursor = lv.route.turnTimes.length;
     lv.transport.start(audioFrom, 0.1);
@@ -506,7 +558,7 @@ export class Game {
       const lead = moving ? spb * 3 : 0.1;
       if (moving) for (let i = 0; i < 3; i++) this.sfx.tick(ctx.currentTime + 0.02 + i * spb, i === 2);
       lv.transport.latencyComp = this.latencyComp();
-      lv.transport.melody = this.save.settings.melody === 'track' ? lv.music.melody() : null;
+      this.applyTapDesign(lv);
       lv.transport.start(resumeAt, lead + 0.02);
       this.goTime = moving ? resumeAt : lv.sim.moveStart;
       this.lastPerf = 0;
@@ -532,30 +584,45 @@ export class Game {
     this.playTapNote(lv, t);
   }
 
+  /** What a tap does in this run: the lab's choice while its music is loaded, else the player's setting. */
+  private tapDesign(lv: Loaded): TapDesign {
+    if (this.lab && this.musicKey === `lab:${this.lab.key}` && lv.def.id === this.lab.levelId) return this.lab.design;
+    return this.save.settings.melody === 'track' ? 'track' : 'tap';
+  }
+
+  private applyTapDesign(lv: Loaded): void {
+    const d = this.tapDesign(lv);
+    this.notes.design = d;
+    const share = trackMelodyGain(d);
+    lv.transport.melody = share > 0 ? lv.music.melody() : null;
+    lv.transport.melodyGain = share;
+  }
+
   /**
    * The tap plays the tune: the note of the turn it answers sounds at once, in the colour of the
    * track's own tune. Notes are taken in order, so a stray tap can only ever play the next one.
    */
   private playTapNote(lv: Loaded, songTime: number): void {
-    if (this.save.settings.melody !== 'tap') return;
+    if (this.notes.design === 'track') return;
     const times = lv.route.turnTimes;
     // a turn that is long past was never answered (practice respawn, checkpoint): skip it
     while (this.noteCursor < times.length - 1 && times[this.noteCursor] < songTime - 0.3 && times[this.noteCursor + 1] - songTime < songTime - times[this.noteCursor]) {
       this.noteCursor++;
     }
     if (this.noteCursor >= times.length) return;
-    this.notes.turn(this.noteCursor++);
+    const index = this.noteCursor++;
+    this.notes.tap(index, lv.transport.audioTimeForSong(times[index]), songTime - times[index]);
   }
 
   /** Developer autoplay: its taps are known ahead, so their notes are scheduled sample-accurately. */
   private scheduleAutoNotes(lv: Loaded): void {
-    if (this.save.settings.melody !== 'tap') return;
+    if (this.notes.design === 'track') return;
     const ahead = lv.transport.scheduledSongTime() + 0.3;
     const first = lv.route.turnTimes.length - this.autoplayTimes.length;
     while (this.noteCursor < lv.route.turnTimes.length) {
       const t = this.autoplayTimes[this.noteCursor - first];
       if (t === undefined || t > ahead) break;
-      this.notes.turn(this.noteCursor++, lv.transport.audioTimeForSong(t));
+      this.notes.tap(this.noteCursor++, lv.transport.audioTimeForSong(t), 0, true);
     }
   }
 
@@ -843,6 +910,7 @@ export class Game {
       reducedMotion: s.reducedMotion,
       cleared: state === 'cleared',
     });
+    lv.trial?.update({ headX: hx, headZ: hz, headU, cameraPos: rig.camera.position, cleared: state === 'cleared' });
     // the head is a lamp: brighter on the beat, out when it falls
     atmosphere.lamp.set(hx, 0.75, hz);
     atmosphere.lampColor.set(lv.world.headColor);
@@ -861,7 +929,9 @@ export class Game {
     lv.pickups.update(this.clockTime, hx, hz);
     const showMarkers = state === 'playing' || state === 'countdown' || state === 'ready' || state === 'paused';
     const guide = this.practice || this.tutorialActive;
-    const count = !showMarkers ? 0 : this.practice || this.tutorialActive ? 4 : s.routePreview ? 3 : 0;
+    // levels that mislead the eye show no route preview outside practice
+    const count = !showMarkers ? 0 : lv.trialSpec ? (lv.trialSpec.guide ? 3 : 0) : this.practice || this.tutorialActive ? 4 : s.routePreview && !lv.chart.meta.noPreview ? 3 : 0;
+    this.markerCount = count;
     lv.markers.update(lv.sim.firstUnjudged, count, song, pulse, guide);
     lv.sparks.update(dt);
     lv.ripples.update(dt);
@@ -1004,7 +1074,11 @@ export class Game {
       pickupsTotal: lv?.route.pickups.length ?? 0,
       turns: lv ? lv.sim.trail.length - 1 : 0,
       energy: this.energy.charges,
-      music: lv ? { ...lv.music.level, notes: lv.music.notes.size, noteCursor: this.noteCursor, turnsStarted: this.notes.turnsStarted, melodyInTrack: !!lv.transport.melody, mode: this.save.settings.melody, outputPeak: this.dev.enabled ? this.engine.outputPeak() : null } : null,
+      music: lv ? { ...lv.music.level, notes: lv.music.notes.size, noteCursor: this.noteCursor, turnsStarted: this.notes.turnsStarted, melodyInTrack: !!lv.transport.melody, mode: this.save.settings.melody, design: this.tapDesign(lv), lab: this.lab && this.musicKey === `lab:${this.lab.key}` ? this.lab.key : null, outputPeak: this.dev.enabled ? this.engine.outputPeak() : null } : null,
+      scenery: lv?.world.debug ?? null,
+      trial: lv?.trialSpec && lv.trial ? { ...lv.trialSpec, ...lv.trial.debug } : null,
+      camera: this.rig ? { ...this.rig.last } : null,
+      routePreview: this.markerCount,
       driftMs: lv?.transport.driftMs ?? null,
       reportedLatencyMs: this.engine.reportedLatency * 1000,
       audioState: this.engine.ctx?.state ?? 'none',

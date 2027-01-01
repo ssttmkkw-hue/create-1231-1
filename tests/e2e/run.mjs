@@ -20,7 +20,7 @@ const BASE = process.env.ATLAS_URL || 'http://127.0.0.1:4173/';
 const OUT = join(ROOT, 'docs', 'qa');
 const SHOTS = join(OUT, 'screens');
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const LEVELS = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise'];
+const LEVELS = ['conservatory', 'estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise', 'mountain', 'bazaar'];
 const VIEWPORTS = {
   portrait: { width: 390, height: 844 },
   landscape: { width: 844, height: 390 },
@@ -58,7 +58,7 @@ let browser;
 // now and then more than the 250 ms at which the game pauses itself, so with the guard on a run can
 // stop for a reason that has nothing to do with what is being checked. (That is how the guard was seen
 // working: it paused these very runs. It has no check of its own in this suite.)
-async function open(viewport, query = '', storage = null) {
+async function open(viewport, query = '', storage = null, readySelector = '[data-play]') {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 900 });
   if (storage !== null) await context.addInitScript((v) => localStorage.setItem('resonant-atlas.save', v), storage);
   // a shared CPU can take many seconds for the frames a click waits on
@@ -70,7 +70,7 @@ async function open(viewport, query = '', storage = null) {
   });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   await page.goto(BASE + (query ? '?' + query : ''));
-  await page.waitForFunction(() => window.__atlas && document.querySelector('[data-play]'));
+  await page.waitForFunction((sel) => window.__atlas && document.querySelector(sel), readySelector);
   return { page, context, errors };
 }
 const snap = (page) => page.evaluate(() => window.__atlas.snapshot());
@@ -211,7 +211,7 @@ const tests = {
       const drift = [];
       const frame = [];
       let s;
-      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70], starlight: [17, 42, 62], jasmine: [18, 45, 66], sleighbell: [18, 50, 70], ode: [18, 45, 70], farewell: [20, 50, 80], elise: [16, 40, 66] }[id];
+      const shotsAt = { conservatory: [20, 48, 66], estuary: [14, 44.5, 66], archive: [15, 44, 70], starlight: [17, 42, 62], jasmine: [18, 45, 66], sleighbell: [18, 50, 70], ode: [18, 45, 70], farewell: [20, 50, 80], elise: [16, 40, 66], mountain: [24, 52, 80], bazaar: [22, 40, 56] }[id];
       let nextShot = 0;
       for (;;) {
         s = await snap(page);
@@ -346,6 +346,188 @@ const tests = {
   },
 
   // ------------------------------------------------------------------ real input, failure, retry
+  async lab() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
+    const lab = () => page.evaluate(() => window.__lab.snapshot());
+    const waitLab = async (pred, timeout = 60000) => {
+      const t0 = Date.now();
+      for (;;) {
+        const s = await lab();
+        if (pred(s)) return s;
+        if (Date.now() - t0 > timeout) throw new Error(`lab: timeout (mode ${s.mode}, song ${s.songNow.toFixed(2)})`);
+        await sleep(60);
+      }
+    };
+    /** Press Space when the lab's song reaches `songSec` (same idea as pressAt). */
+    const labPressAt = async (songSec) => {
+      for (;;) {
+        const s = await page.evaluate(() => {
+          const x = window.__lab.snapshot();
+          return { mode: x.mode, songNow: x.songNow, epochMs: x.epochMs };
+        });
+        if (s.mode !== 'manual') throw new Error(`labPressAt: lab is ${s.mode}`);
+        const remaining = (songSec - s.songNow) * 1000 - (Date.now() - s.epochMs);
+        if (remaining > 400) {
+          await sleep(Math.min(remaining - 300, 500));
+          continue;
+        }
+        if (remaining > 0) await sleep(remaining);
+        await page.keyboard.down('Space');
+        await page.keyboard.up('Space');
+        return;
+      }
+    };
+    const pick = (kind, id) => page.click(`[data-pick="${kind}:${id}"]`);
+
+    check('lab: the title offers the music lab', (await page.locator('#open-lab').count()) === 1);
+    await page.click('#open-lab');
+    await page.waitForSelector('#lab');
+    const counts = await page.evaluate(() => ({
+      styles: document.querySelectorAll('[data-pick^="style:"]').length,
+      taps: document.querySelectorAll('[data-pick^="tap:"]').length,
+      instruments: document.querySelectorAll('[data-pick^="lead:"]').length,
+      labelled: [...document.querySelectorAll('.lab-card')].every((c) => c.querySelectorAll('p').length === 2 && [...c.querySelectorAll('p')].every((p) => p.textContent.length > 12)),
+      codes: [...document.querySelectorAll('.lab-code')].map((c) => c.textContent),
+    }));
+    check('lab: lists 14 arrangements, 8 tap designs and 18 instruments', counts.styles === 14 && counts.taps === 8 && counts.instruments === 18, JSON.stringify({ styles: counts.styles, taps: counts.taps, instruments: counts.instruments }));
+    check('lab: every card carries a code, a method and a technique', counts.labelled && new Set(counts.codes).size === counts.codes.length, `${counts.codes.length} codes`);
+    await shot(page, 'lab-portrait');
+
+    // every arrangement plays on the first tune
+    const styleIds = await page.evaluate(() => [...document.querySelectorAll('[data-pick^="style:"]')].map((c) => c.getAttribute('data-pick').split(':')[1]));
+    const renders = [];
+    let allPlayed = true;
+    const detail = [];
+    for (const id of styleIds) {
+      await pick('style', id);
+      await page.click('#lab-auto');
+      const s = await waitLab((x) => x.mode === 'auto' && x.turns.length > 0 && x.songNow > x.turns[2] + 0.4, 90000);
+      await sleep(250);
+      const s2 = await lab();
+      const expected = s2.turns.filter((t) => t <= s2.songNow).length;
+      const ok = s2.played >= expected && s2.played > 0 && s2.outputPeak > 0.002 && s2.level.peakDb <= -2.4;
+      if (!ok) allPlayed = false;
+      detail.push(`${id}:${s2.played}/${expected}`);
+      renders.push({ style: id, lead: s2.lead, voices: s2.voices.length, renderMs: Math.round(s.renderMs), inWorker: s.inWorker, peakDb: +s2.level.peakDb.toFixed(2), rmsDb: +s2.level.rmsDb.toFixed(2), outputPeak: +s2.outputPeak.toFixed(3) });
+      await page.click('#lab-stop');
+    }
+    report.measurements.labStyles = renders;
+    check('lab: every arrangement renders, plays its turn notes on time and reaches the output', allPlayed, detail.join(' '));
+    check('lab: arrangements are rendered in a worker', renders.every((r) => r.inWorker), `slowest ${Math.max(...renders.map((r) => r.renderMs))} ms`);
+    check('lab: stopping silences the lab', (await lab()).mode === 'idle');
+
+    // every tap design, tapped by hand (Space at the times of the first four turns; the fifth is left out)
+    await pick('style', 'box');
+    const designs = await page.evaluate(() => [...document.querySelectorAll('[data-pick^="tap:"]')].map((c) => c.getAttribute('data-pick').split(':')[1]));
+    const designResult = {};
+    for (const d of designs) {
+      await pick('tap', d);
+      await page.click('#lab-manual');
+      const s = await waitLab((x) => x.mode === 'manual' && x.turns.length > 0);
+      // a stray tap long before the first note
+      await labPressAt(Math.max(0.3, s.turns[0] - 1.2));
+      for (let i = 0; i < 4; i++) await labPressAt(s.turns[i]);
+      await waitLab((x) => x.songNow > s.turns[4] + 0.5);
+      const after = await lab();
+      designResult[d] = { played: after.played, tapped: after.tapped, share: after.melodyShare, design: after.design };
+      await page.click('#lab-stop');
+    }
+    report.measurements.labTapDesigns = designResult;
+    const sounding = designs.filter((d) => d !== 'track');
+    check('lab: in every design that sounds on a tap, four taps start four sounds and the missed turn none', sounding.every((d) => designResult[d].played === 4 && designResult[d].tapped === 4), JSON.stringify(designResult));
+    check('lab: "tune in the track, silent taps" starts nothing on a tap', designResult.track.played === 0 && designResult.track.tapped === 4);
+    check('lab: the track carries the tune fully, softly or not at all, as each design says',
+      ['tap', 'quant', 'reward'].every((d) => designResult[d].share === 0) && designResult.soft.share > 0 && designResult.soft.share < 1 && ['track', 'octave', 'perc', 'chord'].every((d) => designResult[d].share === 1));
+    await page.click('#lab-manual');
+    await waitLab((x) => x.mode === 'manual' && x.songNow > 1);
+    await shot(page, 'lab-manual-portrait');
+    await page.click('#lab-stop');
+
+    // instruments: audition, and use one for the tune
+    await pick('tap', 'tap');
+    for (const ins of ['guitar', 'epiano', 'flute']) {
+      await page.click(`[data-hear="${ins}"]`);
+      await page.waitForFunction((x) => document.querySelector('#lab').getAttribute('data-heard') === x, ins);
+      await sleep(700);
+    }
+    const heardPeak = (await lab()).outputPeak;
+    check('lab: an instrument can be auditioned', heardPeak > 0.002, `peak ${heardPeak.toFixed(3)}`);
+    await page.click('[data-use="flute"]');
+    await page.click('#lab-auto');
+    const flute = await waitLab((x) => x.mode === 'auto' && x.songNow > x.turns[3] + 0.3, 90000);
+    check('lab: another instrument can carry the tune of an arrangement', flute.lead === 'flute' && flute.played >= 3, `lead ${flute.lead}, combo ${await page.getAttribute('#lab-now', 'data-combo')}`);
+    await page.click('#lab-stop');
+    await page.click('#lab-follow');
+
+    // the other tunes
+    const tuneOk = [];
+    for (const [tune, style] of [['farewell', 'guzheng'], ['starlight', 'chip']]) {
+      await page.click(`[data-tune="${tune}"]`);
+      await pick('style', style);
+      await page.click('#lab-auto');
+      const s = await waitLab((x) => x.mode === 'auto' && x.turns.length > 0 && x.songNow > x.turns[2] + 0.4, 90000);
+      tuneOk.push(s.played >= 2 && s.outputPeak > 0.002 && s.state.tune === tune);
+      await page.click('#lab-stop');
+    }
+    check('lab: the other two tunes play as well', tuneOk.every(Boolean), tuneOk.join(','));
+
+    // verdicts are kept and can be copied as text
+    await page.click('[data-vote="B2:1"]');
+    await page.click('[data-vote="B13:-1"]');
+    const text = await page.inputValue('#lab-feedback');
+    check('lab: likes and dislikes are written out with their codes', /👍[^\n]*B2/.test(text) && /👎[^\n]*B13/.test(text), text.replace(/\n/g, ' / '));
+
+    // into the real level: the lab's music and tap design, practice mode, then back to the lab
+    await page.click('[data-tune="ode"]');
+    await pick('style', 'guitar');
+    await pick('tap', 'octave');
+    await page.click('#lab-level');
+    await page.waitForSelector('#begin', { timeout: 120000 });
+    const ready = await waitState(page, ['ready']);
+    check('lab: "play in the level" loads the level with the lab music, in practice mode', ready.level === 'ode' && ready.practice === true && !!ready.music.lab, `lab ${ready.music.lab}`);
+    const energyBefore = ready.energy;
+    await page.click('#begin');
+    await waitState(page, ['countdown', 'playing']);
+    const chart = await chartOf(page, 'ode');
+    const turnSec = (i) => chart.beatZeroSec + (chart.turns[i].beat * 60) / chart.tempoMap[0].bpm;
+    for (let i = 0; i < 4; i++) await pressAt(page, turnSec(i));
+    await waitSong(page, turnSec(3) + 0.4);
+    const run = await snap(page);
+    check('lab: in the level the taps follow the lab design', run.music.design === 'octave' && run.music.melodyInTrack === true && run.music.turnsStarted === 4 && run.turns >= 4, `design ${run.music.design}, sounds ${run.music.turnsStarted}, turns ${run.turns}`);
+    check('lab: a lab run spends no energy', run.energy === energyBefore, `${energyBefore} → ${run.energy}`);
+    await shot(page, 'lab-level-portrait');
+    await page.keyboard.press('Escape');
+    await waitState(page, ['paused']);
+    await page.click('#pause-exit');
+    await page.waitForSelector('#lab');
+    check('lab: leaving the level returns to the lab', (await snap(page)).state === 'title' && (await page.locator('#lab').count()) === 1);
+    await page.click('#lab-back');
+    await page.waitForSelector('[data-play]');
+    check('lab: "back" returns to the title', (await page.locator('#lab').count()) === 0);
+    // a normal level afterwards has its own music again
+    await loadLevel(page, 'ode');
+    const normal = await snap(page);
+    check('lab: after leaving the lab a level plays its own music again', normal.music.lab === null && normal.music.design === 'tap', `design ${normal.music.design}`);
+    check('lab: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+
+    // the choice survives a reload, and ?lab opens the lab directly
+    const again = await open(VIEWPORTS.landscape, 'lab&dev&q=low&overlay=0&nostall', null, '#lab');
+    await again.page.waitForSelector('#lab');
+    await shot(again.page, 'lab-landscape');
+    check('lab: ?lab opens the lab directly', (await again.page.locator('#lab').count()) === 1);
+    const kept = await again.page.evaluate(() => window.__lab.snapshot().state);
+    check('lab: a fresh visit starts from the default selection', kept.tune === 'ode' && kept.style === 'box' && kept.tap === 'tap' && kept.lead === '', JSON.stringify(kept));
+    await again.page.click('[data-tune="farewell"]');
+    await again.page.click('[data-vote="C1:1"]');
+    await again.page.reload();
+    await again.page.waitForSelector('#lab');
+    const after = await again.page.evaluate(() => window.__lab.snapshot().state);
+    check('lab: selection and verdicts survive a reload', after.tune === 'farewell' && after.votes.C1 === 1, JSON.stringify(after));
+    check('lab: no console errors (deep link)', again.errors.length === 0, again.errors.slice(0, 2).join(' | '));
+    await again.context.close();
+  },
+
   async input() {
     const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
     const chart = await chartOf(page, 'conservatory');
@@ -514,6 +696,180 @@ const tests = {
     await context.close();
   },
 
+  // ------------------------------------------------------------------ levels that mislead the eye
+  async deceptive() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall&auto=1');
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await waitState(page, ['paused']);
+      await page.click('#pause-exit');
+      await page.waitForSelector('[data-play]');
+    };
+    // an ordinary level marks the coming corners on the road (the default setting)
+    await loadLevel(page, 'ode');
+    check('deceptive: an ordinary level has no warning on its ready sheet', !(await page.$('#deceptive-note')), '');
+    await page.click('#begin');
+    await waitState(page, ['playing']);
+    const plain = await waitSong(page, 5);
+    check('deceptive: an ordinary level shows the route preview and has no decoys', plain.routePreview === 3 && plain.scenery.decoys === 0 && plain.scenery.covers === 0, `markers=${plain.routePreview} ${JSON.stringify(plain.scenery)}`);
+    await leave();
+    for (const [id, want, darkAt] of [['mountain', { decoys: 30, covers: 5 }, 50], ['bazaar', { decoys: 18, covers: 9 }, null]]) {
+      const ready = await loadLevel(page, id);
+      const sc = ready.scenery ?? {};
+      check(`deceptive/${id}: decoy roads and roofs are built from the chart`, sc.decoys >= want.decoys && sc.covers === want.covers && sc.hiddenCorners >= want.covers, JSON.stringify(sc));
+      check(`deceptive/${id}: the ready sheet says that the scenery misleads`, !!(await page.$('#deceptive-note')), '');
+      await shot(page, `${id}-ready-portrait`);
+      await page.click('#begin');
+      await waitState(page, ['playing']);
+      const s = await waitSong(page, 6);
+      check(`deceptive/${id}: no route preview in normal play`, s.state === 'playing' && s.routePreview === 0, `state=${s.state} markers=${s.routePreview}`);
+      if (darkAt) {
+        const d = await waitSong(page, darkAt);
+        await shot(page, `${id}-dark-portrait`);
+        check(`deceptive/${id}: the run goes on through the dark stretch`, d.state === 'playing' && d.alive, `state=${d.state} song=${d.song.toFixed(1)}`);
+      }
+      await leave();
+      await loadLevel(page, id, true);
+      await page.click('#begin');
+      await waitState(page, ['playing']);
+      const p = await waitSong(page, 6);
+      check(`deceptive/${id}: practice shows the coming corners`, p.practice && p.routePreview === 4, `markers=${p.routePreview}`);
+      await leave();
+    }
+    check('deceptive: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+
+  // ------------------------------------------------------------------ the map and camera test field
+  async maplab() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
+    const OCCL = ['none', 'bridge', 'arch', 'house', 'roof', 'cutaway', 'glass', 'pillars', 'walls', 'dark', 'reveal', 'decoy'];
+    const CAMS = ['fixed', 'sections', 'swing', 'cut', 'turn', 'low', 'high', 'zoom', 'orbit', 'drift', 'ahead', 'pulse'];
+    const settled = async () => {
+      await page.waitForFunction(() => {
+        const x = window.__maplab?.snapshot();
+        return x && !x.measuring && x.measure;
+      });
+      return page.evaluate(() => window.__maplab.snapshot());
+    };
+    const pick = async (kind, id) => {
+      await page.click(`[data-pick="${kind}:${id}"]`);
+      return settled();
+    };
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await waitState(page, ['paused']);
+      await page.click('#pause-exit');
+      await page.waitForSelector('#maplab');
+    };
+    check('maplab: the title screen has a way in', !!(await page.$('#open-maplab')), '');
+    await page.click('#open-maplab');
+    await page.waitForSelector('#maplab');
+    const counts = await page.evaluate(() => ({
+      occl: document.querySelectorAll('[data-pick^="occl:"]').length,
+      cam: document.querySelectorAll('[data-pick^="cam:"]').length,
+      tiers: document.querySelectorAll('.lab-tier').length,
+      texts: [...document.querySelectorAll('.lab-card')].every((c) => c.querySelectorAll('p').length === 3 && [...c.querySelectorAll('p')].every((x) => x.textContent.length > 8)),
+      levels: document.querySelectorAll('#maplab-levels button').length,
+    }));
+    check('maplab: twelve ways to hide the road and twelve cameras, each with method, technique and what to watch for', counts.occl === 12 && counts.cam === 12 && counts.tiers === 24 && counts.texts && counts.levels === 3, JSON.stringify(counts));
+    await shot(page, 'maplab-portrait');
+
+    // the numbers under the choice come from rays cast in the page
+    const base = await (async () => {
+      await pick('occl', 'none');
+      return pick('cam', 'fixed');
+    })();
+    check('maplab: the baseline hides nothing', base.measure.headHidden === 0 && base.measure.blindTurns === 0 && base.measure.maxYawDeg === 0, JSON.stringify(base.measure).slice(0, 160));
+    const house = await pick('occl', 'house');
+    const measureText = await page.textContent('#maplab-measure');
+    check('maplab: a building over the road hides the head and makes some turns blind', house.measure.headHidden > 0.05 && house.measure.blindTurns > 0 && house.devices > 0 && /%/.test(measureText), measureText.slice(0, 120));
+    await page.click('#maplab-occl-strength [data-value="3"]');
+    const strong = await settled();
+    check('maplab: a stronger setting hides more', strong.state.occlStrength === 3 && strong.measure.headHidden > house.measure.headHidden, `${house.measure.headHidden.toFixed(3)} -> ${strong.measure.headHidden.toFixed(3)}`);
+    await page.click('#maplab-occl-strength [data-value="2"]');
+    await page.click('[data-vote="D3:1"]');
+    await page.click('[data-vote="E4:-1"]');
+    const notes = await page.inputValue('#maplab-feedback');
+    check('maplab: votes are summed up as text to copy', /👍 D3/.test(notes) && /👎 E4/.test(notes), notes.replace(/\n/g, ' / ').slice(0, 140));
+
+    // watch a demo: a tunnel on the straights under a swinging camera
+    await pick('occl', 'bridge');
+    await pick('cam', 'swing');
+    await page.click('#maplab-demo');
+    await page.waitForSelector('#begin', { timeout: 60000 });
+    const ready = await waitState(page, ['ready']);
+    check('maplab: the level is built with the chosen experiments, in practice mode', ready.practice && ready.trial?.occl === 'bridge' && ready.trial?.cam === 'swing' && ready.trial.boxes > 0 && ready.trial.demo === true, JSON.stringify(ready.trial));
+    check('maplab: the ready sheet names the experiments and offers no ranked run', !!(await page.$('#trial-note')) && !(await page.$('.sheet .seg')), await page.textContent('#trial-note'));
+    const chart = await chartOf(page, 'ode');
+    const sec = (beat) => chart.beatZeroSec + (beat * 60) / chart.tempoMap[0].bpm;
+    await page.click('#begin');
+    await waitState(page, ['playing']);
+    const early = await waitSong(page, sec(5));
+    check('maplab: the first phrase keeps the plain view', Math.abs(early.camera.yawDeg) < 1 && early.state === 'playing', `yaw=${early.camera.yawDeg.toFixed(1)}`);
+    const later = await waitSong(page, sec(15));
+    await shot(page, 'maplab-bridge-swing-portrait');
+    check('maplab: the demo plays itself through tunnels while the camera swings', later.state === 'playing' && later.alive && Math.abs(later.camera.yawDeg) > 15 && later.routePreview === 0, `state=${later.state} yaw=${later.camera.yawDeg.toFixed(1)} markers=${later.routePreview}`);
+    await leave();
+    check('maplab: leaving the level comes back to the test field', !!(await page.$('#maplab')) && !(await page.$('[data-play]')), '');
+
+    // every pair once: each occlusion with one camera
+    for (let i = 0; i < OCCL.length; i++) {
+      await pick('occl', OCCL[i]);
+      await pick('cam', CAMS[i]);
+      await page.click('#maplab-demo');
+      await page.waitForSelector('#begin', { timeout: 60000 });
+      const r = await waitState(page, ['ready']);
+      await page.click('#begin');
+      await waitState(page, ['playing']);
+      const s = await waitSong(page, sec(13));
+      const t = r.trial ?? {};
+      const built =
+        OCCL[i] === 'none' ? t.boxes === 0 : OCCL[i] === 'decoy' ? r.scenery.decoys > 0 : OCCL[i] === 'dark' ? t.lamps > 0 : OCCL[i] === 'reveal' ? t.devices === 1 : t.boxes > 0;
+      check(`maplab/${OCCL[i]}+${CAMS[i]}: builds and plays`, built && t.occl === OCCL[i] && t.cam === CAMS[i] && s.state === 'playing' && s.alive, `${JSON.stringify({ boxes: t.boxes, studs: t.studs, lamps: t.lamps, decoys: r.scenery.decoys })} state=${s.state}`);
+      if (['arch', 'house', 'walls', 'dark', 'reveal', 'pillars'].includes(OCCL[i])) await shot(page, `maplab-${OCCL[i]}-${CAMS[i]}-portrait`);
+      await leave();
+    }
+
+    // playing it oneself: markers on request, nothing recorded
+    await pick('occl', 'arch');
+    await pick('cam', 'fixed');
+    await page.click('#maplab-guide');
+    await page.click('#maplab-play');
+    await page.waitForSelector('#begin', { timeout: 60000 });
+    await page.click('#begin');
+    await waitState(page, ['playing']);
+    const own = await waitSong(page, 2.5);
+    check('maplab: playing it oneself shows the markers when asked and is not a demo', own.trial?.demo === false && own.routePreview === 3 && own.practice, `markers=${own.routePreview} demo=${own.trial?.demo}`);
+    const ended = await waitState(page, ['failed'], 30000);
+    const save = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save') ?? '{}'));
+    const rec = save.records?.ode ?? save.levels?.ode ?? {};
+    check('maplab: a run in the test field leaves the records alone', ended.state === 'failed' && !(rec.attempts > 0) && !(rec.bestProgress > 0) && !rec.cleared, JSON.stringify(rec).slice(0, 160));
+    await page.keyboard.press('Escape').catch(() => {});
+    await page.evaluate(() => window.__atlas.exitToTitle());
+    await page.waitForSelector('#maplab');
+    const kept = await settled();
+    check('maplab: the choice is remembered', kept.state.occl === 'arch' && kept.state.guide === true && kept.state.votes.D3 === 1, JSON.stringify(kept.state));
+    await page.click('#maplab-music');
+    await page.waitForSelector('#lab');
+    check('maplab: the music lab is one tap away', !!(await page.$('#lab')), '');
+    await page.click('#lab-back');
+    await page.waitForSelector('[data-play]');
+    check('maplab: back on the title screen the levels are their normal selves', (await page.evaluate(() => window.__atlas.trial)) === null, '');
+    check('maplab: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+
+    const wide = await open(VIEWPORTS.landscape, 'maplab&dev&q=low&overlay=0&nostall', null, '#maplab');
+    await wide.page.waitForFunction(() => window.__maplab && !window.__maplab.snapshot().measuring);
+    await shot(wide.page, 'maplab-landscape');
+    const fits = await wide.page.evaluate(() => {
+      const r = document.querySelector('#maplab-demo').getBoundingClientRect();
+      return r.bottom <= window.innerHeight + 1 && r.right <= window.innerWidth + 1 && r.width > 40;
+    });
+    check('maplab: opens from its own address and fits a landscape phone', fits && wide.errors.length === 0, wide.errors.slice(0, 2).join(' | '));
+    await wide.context.close();
+  },
+
   // ------------------------------------------------------------------ latency calibration
   async calibration() {
     const { page, context, errors } = await open(VIEWPORTS.portrait);
@@ -639,7 +995,7 @@ const tests = {
     check('endurance: every retry under one second', Math.max(...retryTimes) < 1000, `max ${Math.max(...retryTimes)} ms`);
     // level switches dispose the previous world
     const counts = [];
-    const round = ['estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise', 'conservatory'];
+    const round = ['estuary', 'archive', 'starlight', 'jasmine', 'sleighbell', 'ode', 'farewell', 'elise', 'mountain', 'bazaar', 'conservatory'];
     for (const id of [...round, ...round, ...round]) {
       await page.evaluate(() => window.__atlas.exitToTitle());
       await page.waitForSelector(`[data-play=${id}]`);

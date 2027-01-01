@@ -128,4 +128,29 @@ export const THUMBS: Record<string, string> = {
   <path class="t-ribbon" d="M96 176 L146 152 L124 140 L172 116 L154 106 L190 88" fill="none" stroke="#ffc850" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect class="t-pulse" x="185" y="82" width="10" height="10" rx="2" fill="#fff"/>
 </svg>`,
+  mountain: `
+<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="thumb">
+  <defs><linearGradient id="m-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08070f"/><stop offset=".7" stop-color="#1c1836"/><stop offset="1" stop-color="#3a3062"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#m-sky)"/>
+  <g fill="#14121f"><path d="M0 0 H320 V22 L300 40 L284 20 L262 52 L240 18 L214 44 L190 16 L160 60 L132 20 L104 46 L80 18 L52 50 L30 22 L12 38 L0 24Z"/></g>
+  <path fill="#262338" d="M0 124 H320 V180 H0Z"/>
+  <g fill="#5a5474"><path d="M20 126 L30 70 L42 126Z"/><path d="M276 126 L288 62 L302 126Z"/><path d="M54 126 L60 96 L68 126Z"/></g>
+  <g transform="translate(236 96)"><path fill="#b8a8ff" d="M-8 30 L-5 -34 L5 -34 L8 30Z"/><path fill="#8af0e0" d="M8 30 L16 -8 L24 -6 L22 30Z"/><path fill="#d8c8ff" d="M-24 30 L-20 -2 L-12 -4 L-8 30Z"/><circle class="t-tw" cx="0" cy="-40" r="5" fill="#f0e8ff"/></g>
+  <g><rect x="88" y="128" width="3" height="10" fill="#d8d0c0"/><path class="t-tw" fill="#6af0d0" d="M80 130 A10 8 0 0 1 100 130Z"/><rect x="116" y="136" width="3" height="8" fill="#d8d0c0"/><path class="t-tw2" fill="#c0a0ff" d="M110 138 A8 6 0 0 1 126 138Z"/></g>
+  <path d="M146 152 L200 128" fill="none" stroke="#d6d0e4" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>
+  <path class="t-ribbon" d="M96 176 L146 152 L124 140 L172 116 L154 106 L190 88" fill="none" stroke="#6af0d0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="t-pulse" x="185" y="82" width="10" height="10" rx="2" fill="#fff"/>
+</svg>`,
+  bazaar: `
+<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" class="thumb">
+  <defs><linearGradient id="z-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a86d8"/><stop offset=".6" stop-color="#bcd8ec"/><stop offset="1" stop-color="#f0d8b0"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#z-sky)"/>
+  <circle class="t-rise" cx="70" cy="44" r="16" fill="#fff0c0"/>
+  <path fill="#d8b47c" d="M0 112 C60 100 120 116 180 106 C240 98 280 108 320 104 V180 H0Z"/>
+  <g transform="translate(250 70)"><rect x="-26" y="10" width="8" height="46" fill="#e8d4b0"/><rect x="18" y="10" width="8" height="46" fill="#e8d4b0"/><rect x="-30" y="4" width="60" height="8" fill="#e8d4b0"/><path fill="#3a8ab8" d="M-14 4 A14 14 0 0 1 14 4Z"/><rect x="-1" y="-18" width="2" height="8" fill="#e8b84a"/></g>
+  <g transform="translate(48 96)"><rect x="-2" y="0" width="4" height="40" fill="#9a7a54"/><g class="t-sway" fill="#4f9a5c"><path d="M0 0 Q-22 -10 -30 4 Q-14 -2 0 2Z"/><path d="M0 0 Q22 -10 30 4 Q14 -2 0 2Z"/><path d="M0 0 Q-8 -22 -20 -18 Q-8 -12 0 2Z"/><path d="M0 0 Q8 -22 20 -18 Q8 -12 0 2Z"/></g></g>
+  <g transform="translate(120 108)"><path fill="#d8423c" d="M0 0 H56 L50 14 H-6Z"/><path fill="#f6ecd8" d="M8 0 h8 l-6 14 h-8zM24 0 h8 l-6 14 h-8zM40 0 h8 l-6 14 h-8z"/><rect x="-5" y="14" width="2" height="22" fill="#8a6444"/><rect x="48" y="14" width="2" height="22" fill="#8a6444"/></g>
+  <path class="t-ribbon" d="M96 176 L150 154 L128 142 L176 122 L158 114 L196 98" fill="none" stroke="#e84a5a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="t-pulse" x="191" y="92" width="10" height="10" rx="2" fill="#fff"/>
+</svg>`,
 };

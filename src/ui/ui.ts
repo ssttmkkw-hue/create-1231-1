@@ -6,6 +6,9 @@ import { defaultSave, emptyRecord } from '../core/save';
 import type { GameState } from '../core/state';
 import type { Game, HudState, ReadyInfo, RunSummary, UiHooks } from '../game/game';
 import { LEVELS, type LevelDef } from '../levels';
+import type { Lab } from '../lab/lab';
+import type { MapLab } from '../lab/maplab';
+import { TRIAL } from '../trial/catalog';
 import { tr, type Lang, type StrKey } from './i18n';
 import { THUMBS } from './thumbs';
 
@@ -46,6 +49,8 @@ export class Ui implements UiHooks {
   private pauseReason: 'user' | 'hidden' | 'audio' | 'stall' = 'user';
   private energyTimer = 0;
   private calibrating: (() => void) | null = null;
+  private lab: Lab | null = null;
+  private mapLab: MapLab | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -56,7 +61,10 @@ export class Ui implements UiHooks {
     this.game = game;
     document.documentElement.lang = this.lang === 'zh' ? 'zh-CN' : 'en';
     document.body.classList.toggle('reduced', game.save.settings.reducedMotion);
-    this.showTitle();
+    const q = new URLSearchParams(location.search);
+    if (q.has('maplab')) void this.showMapLab();
+    else if (q.has('lab')) void this.showLab();
+    else this.showTitle();
     if (game.saveRecovered) this.toast(this.t('saveRecovered'));
     if (game.dev.overlay) this.ensureDebug();
   }
@@ -70,6 +78,14 @@ export class Ui implements UiHooks {
   }
 
   private setScreen(node: HTMLElement | null): void {
+    if (this.lab && node !== this.lab.node) {
+      this.lab.dispose();
+      this.lab = null;
+    }
+    if (this.mapLab && node !== this.mapLab.node) {
+      this.mapLab.dispose();
+      this.mapLab = null;
+    }
     this.screen?.remove();
     this.screen = node;
     if (node) this.root.append(node);
@@ -87,8 +103,69 @@ export class Ui implements UiHooks {
     return el('button', { class: cls, 'data-ui': true, type: 'button', onclick: () => { this.game.sfx.ui(); onClick(); }, ...extra }, label);
   }
 
+  /** On the ready sheet of a level started from the map lab: which experiments are on. */
+  private trialNote(): HTMLElement | null {
+    const tr = this.game.trial;
+    if (!tr) return null;
+    const d = TRIAL.occl.find((e) => e.id === tr.occl)!;
+    const c = TRIAL.cams.find((e) => e.id === tr.cam)!;
+    const text = `${this.t('trialNote')} ${d.code} ${d.name[this.lang]} + ${c.code} ${c.name[this.lang]}${tr.demo ? this.t('trialDemo') : ''}`;
+    return el('p', { class: 'warn', id: 'trial-note' }, text);
+  }
+
   // ------------------------------------------------------------------ title
+  /** The music test lab: loaded on first use. */
+  async showLab(): Promise<void> {
+    window.clearInterval(this.energyTimer);
+    this.setModal(null);
+    this.hud?.remove();
+    this.hud = null;
+    document.body.classList.remove('playing');
+    const { Lab } = await import('../lab/lab');
+    if (this.game.state !== 'title') return;
+    const lab = new Lab(this.game, this.lang, () => {
+      this.game.lab = null;
+      this.showTitle();
+    });
+    this.setScreen(lab.node);
+    this.lab = lab;
+  }
+
+  /** The map and camera test field: loaded on first use. */
+  async showMapLab(): Promise<void> {
+    window.clearInterval(this.energyTimer);
+    this.setModal(null);
+    this.hud?.remove();
+    this.hud = null;
+    document.body.classList.remove('playing');
+    const { MapLab } = await import('../lab/maplab');
+    if (this.game.state !== 'title') return;
+    const lab = new MapLab(
+      this.game,
+      this.lang,
+      () => {
+        this.game.trial = null;
+        this.showTitle();
+      },
+      () => {
+        this.game.trial = null;
+        void this.showLab();
+      },
+    );
+    this.setScreen(lab.node);
+    this.mapLab = lab;
+  }
+
   showTitle(): void {
+    // a level started from a lab returns to that lab
+    if (this.game.trial) {
+      void this.showMapLab();
+      return;
+    }
+    if (this.game.lab) {
+      void this.showLab();
+      return;
+    }
     window.clearInterval(this.energyTimer);
     this.setModal(null);
     this.hud?.remove();
@@ -132,9 +209,16 @@ export class Ui implements UiHooks {
           this.button('⚙', () => this.showSettings(), 'chip-btn', { 'aria-label': this.t('settings') }),
         ),
       ),
+      el(
+        'div',
+        { class: 'lab-entry' },
+        this.button(`🎵 ${this.t('labOpen')}`, () => void this.showLab(), 'chip-btn', { id: 'open-lab' }),
+        this.button(`🗺 ${this.t('mapLabOpen')}`, () => void this.showMapLab(), 'chip-btn', { id: 'open-maplab' }),
+        el('span', {}, this.t('labHint')),
+      ),
       el('div', { class: 'meta-row' }, energy, el('span', {}, this.t('atlasProgress', { n: cleared, t: LEVELS.length })), el('span', {}, `🎧 ${this.t('headphones')}`)),
       cards,
-      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.4')),
+      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.5')),
     );
     this.setScreen(screen);
   }
@@ -189,7 +273,7 @@ export class Ui implements UiHooks {
     return el(
       'div',
       { class: `card${def.finished ? '' : ' locked'}`, style: `--accent:${def.theme.a};--accent2:${def.theme.b}` },
-      el('div', { class: 'art', html: THUMBS[def.id] ?? '' }, el('span', { class: 'order' }, `0${def.order}`), rec.cleared ? el('span', { class: 'stamp' }, `✓ ${this.t('cleared')}`) : null),
+      el('div', { class: 'art', html: THUMBS[def.id] ?? '' }, el('span', { class: 'order' }, String(def.order).padStart(2, '0')), rec.cleared ? el('span', { class: 'stamp' }, `✓ ${this.t('cleared')}`) : null),
       body,
     );
   }
@@ -260,12 +344,14 @@ export class Ui implements UiHooks {
     const sheet = el(
       'div',
       { class: 'sheet', 'data-ui': true },
-      el('div', { class: 'kicker' }, `0${info.level.order} · ${info.level.bpm} ${this.t('bpm')} · ${info.level.key}`),
+      el('div', { class: 'kicker' }, `${String(info.level.order).padStart(2, '0')} · ${info.level.bpm} ${this.t('bpm')} · ${info.level.key}`),
       el('h3', {}, info.level.name[this.lang]),
       el('div', { class: 'minimap' }, el('div', { class: 'cap' }, this.t('routePreviewTitle')), el('div', { html: minimapSvg(info.route, practice ? info.route.tempo.beatToSec(info.chart.phrases[this.startPhrase].beat) : null) })),
-      seg,
+      this.game.trial ? null : seg,
       practice ? el('div', {}, el('div', { class: 'set-title' }, this.t('startFrom')), phrases) : null,
       el('p', {}, note),
+      info.chart.meta.noPreview ? el('p', { class: 'warn', id: 'deceptive-note' }, this.t(practice ? 'deceptivePractice' : 'deceptiveNote')) : null,
+      this.trialNote(),
       el('p', { class: 'fine' }, this.t('pullNote')),
       el('div', { class: 'stack' },
         this.button(this.t('tapToBegin'), () => this.game.begin(this.startPhrase), 'btn primary', { id: 'begin' }),
@@ -350,7 +436,7 @@ export class Ui implements UiHooks {
         el('div', { class: 'stack' },
           this.button(this.t('resume'), () => { this.setModal(null); g.resume(); }, 'btn primary', { id: 'resume' }),
           this.button(this.t('restart'), () => { this.setModal(null); if (!g.begin(0) && g.sm.state === 'paused') this.showPause(); }),
-          el('div', { class: 'row' }, this.button(this.t('settings'), () => this.showSettings(() => this.showPause())), this.button(this.t('exit'), () => g.exitToTitle()))))),
+          el('div', { class: 'row' }, this.button(this.t('settings'), () => this.showSettings(() => this.showPause())), this.button(this.t('exit'), () => g.exitToTitle(), 'btn', { id: 'pause-exit' }))))),
     );
   }
 

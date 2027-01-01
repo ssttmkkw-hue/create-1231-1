@@ -128,16 +128,39 @@ class Song:
     tail_sec: float = 4.5
     turns: dict = field(default_factory=dict)
     score_dump: dict = field(default_factory=dict)
+    # Tempo changes after beat 0: [(beat, bpm), ...]. `bpm` is the tempo at beat 0 and of the count-in.
+    tempo: list = field(default_factory=list)
 
     def __post_init__(self):
         self.spb = 60.0 / self.bpm
         self.beat_zero = self.lead_silence + self.countin_beats * self.spb
-        self.duration = self.beat_zero + self.total_beats * self.spb + self.tail_sec
+        self._marks = [(0, self.bpm)] + sorted((b, v) for b, v in self.tempo)
+        self.duration = self.t(self.total_beats) + self.tail_sec
         self.mix = None if DRY else Mix(self.duration)
         self._rng = np.random.default_rng(zlib.crc32(self.id.encode()) % 10000 + 11)  # stable across runs
 
     def t(self, beat: float) -> float:
-        return self.beat_zero + beat * self.spb
+        """Time (s) of a beat: piecewise linear over the tempo marks."""
+        if beat <= 0 or len(self._marks) == 1:
+            return self.beat_zero + beat * self.spb
+        sec = self.beat_zero
+        for i, (b0, bpm) in enumerate(self._marks):
+            b1 = self._marks[i + 1][0] if i + 1 < len(self._marks) else float('inf')
+            if beat <= b1:
+                return sec + (beat - b0) * 60.0 / bpm
+            sec += (b1 - b0) * 60.0 / bpm
+        return sec
+
+    def sec(self, beat: float, dur: float) -> float:
+        """Length in seconds of `dur` beats starting at `beat`."""
+        return self.t(beat + dur) - self.t(beat)
+
+    def bpm_at(self, beat: float) -> float:
+        cur = self._marks[0][1]
+        for b, v in self._marks:
+            if b <= beat + 1e-9:
+                cur = v
+        return cur
 
     def play(self, name, fn, notes, gain=1.0, pan=0.0, rev=0.2, dly=0.0, transpose=0, humanize=0.004,
              vel_jitter=0.06, gate=0.92, spread=0.0, strum=0.0, stem=None, record=True):
@@ -159,7 +182,7 @@ class Song:
                     self.turns[key] = {'beat': nt.beat, 'midi': top, 'voice': name}
             if DRY:
                 continue
-            dur_sec = nt.dur * self.spb * (1.0 if nt.legato else gate)
+            dur_sec = self.sec(nt.beat, nt.dur) * (1.0 if nt.legato else gate)
             for j, p in enumerate(sorted(nt.pitches)):
                 off = 0.0 if nt.turn else float(self._rng.normal(0, humanize))
                 off += strum * j
@@ -340,12 +363,15 @@ def write_chart(song: Song, files, stats, out_dir, *, units_per_beat, tolerance,
             'syncOnsetSec': stats['syncOnsetSec'],
         },
         'meter': {'beatsPerBar': song.beats_per_bar, 'beatUnit': beat_unit},
-        'tempoMap': [{'beat': 0, 'bpm': song.bpm}],
+        'tempoMap': [{'beat': b, 'bpm': v} for b, v in song._marks],
         'beatZeroSec': round(song.beat_zero, 6),
         'countInBeats': song.countin_beats,
         'startBeat': start_beat,
         'finishBeat': finish_beat,
-        'speedMap': [{'beat': start_beat, 'unitsPerSec': round(units_per_beat * song.bpm / 60.0, 6)}],
+        # the road has the same length per beat throughout, so the head speeds up with the tempo
+        'speedMap': [{'beat': start_beat if b <= start_beat else b, 'unitsPerSec': round(units_per_beat * v / 60.0, 6)}
+                     for i, (b, v) in enumerate(song._marks)
+                     if i + 1 == len(song._marks) or song._marks[i + 1][0] > start_beat],
         'initialAxis': initial_axis,
         'turns': turns,
         'tolerance': [{'beat': b, 'ms': ms} for b, ms in tolerance],

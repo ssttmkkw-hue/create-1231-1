@@ -23,6 +23,25 @@ export interface CameraKey {
   ahead?: number;
 }
 
+/**
+ * How the rig moves, on top of its shots. Everything here is off by default: the shipped levels
+ * use none of it. The map and camera test field switches these on one at a time.
+ */
+export interface CameraStyle {
+  /** Shots change at once (a cut) instead of easing over a couple of bars. */
+  cut?: boolean;
+  /** Easing rate of shot changes in 1/s (0.85 when unset). */
+  ease?: number;
+  /** A slow swing around the focus: amplitude in degrees, period in seconds. */
+  orbit?: { deg: number; periodSec: number };
+  /** The focus runs ahead of and behind the head by this many world units, period in seconds. */
+  drift?: { units: number; periodSec: number };
+  /** Keep the head at the same place on the screen while the camera is rotated (the focus moves with the view). */
+  anchor?: boolean;
+  /** The camera leans in on every beat by this fraction of its distance. */
+  pulse?: { amount: number; beatAt: (song: number) => number };
+}
+
 interface Shot {
   t: number;
   pitch: number;
@@ -64,6 +83,9 @@ export class CameraRig {
   private shot: Shot = { t: 0, pitch: 0, dist: 1, yaw: 0, ahead: 0 };
   /** Constant offsets for framing experiments (dev only). */
   bias: { pitch: number; dist: number; yaw: number } = { pitch: 0, dist: 1, yaw: 0 };
+  style: CameraStyle = {};
+  /** What the last frame used, for tests and measurements. */
+  readonly last = { yawDeg: 0, pitchDeg: 0, dist: 0 };
 
   /** Install a level's shots (key times already converted to song seconds). */
   setShots(keys: CameraKey[], beatToSec: (beat: number) => number): void {
@@ -113,7 +135,9 @@ export class CameraRig {
   private fitHalfWidth(): number {
     const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
     const hHalf = Math.atan(Math.tan(vHalf) * this.aspect);
-    return this.dist * this.worldScale * Math.tan(hHalf) * 0.86;
+    // a real close-up sees less: the automatic pull-back has to know, or the head leaves the frame
+    const close = this.shot.dist < 0.95 ? this.shot.dist : 1;
+    return this.dist * this.worldScale * close * Math.tan(hHalf) * 0.86;
   }
 
   update(dt: number, u: number, mode: CameraMode, reducedMotion: boolean, song = 0): void {
@@ -121,7 +145,7 @@ export class CameraRig {
     const want = this.shotAt(song);
     const targetV = p.centerAt(u);
     const span = p.spanAt(u) + 1.6;
-    const targetZoom = THREE.MathUtils.clamp(span / this.fitHalfWidth(), 1, 1.55);
+    const targetZoom = THREE.MathUtils.clamp(span / this.fitHalfWidth(), 1, 1.55 / (this.shot.dist < 0.95 ? this.shot.dist : 1));
     if (!this.initialised) {
       this.vc = targetV;
       this.vcVel = 0;
@@ -139,7 +163,7 @@ export class CameraRig {
       this.vcVel = (this.vcVel - k * c * dt) * e;
       this.zoom += (targetZoom - this.zoom) * (1 - Math.exp(-dt * 1.2));
       // Shots change over a couple of bars: slow enough to read as a crane move, not a cut.
-      const a = 1 - Math.exp(-dt * 0.85);
+      const a = this.style.cut ? 1 : 1 - Math.exp(-dt * (this.style.ease ?? 0.85));
       this.shot.pitch += (want.pitch - this.shot.pitch) * a;
       this.shot.dist += (want.dist - this.shot.dist) * a;
       this.shot.yaw += (want.yaw - this.shot.yaw) * a;
@@ -153,6 +177,15 @@ export class CameraRig {
     let dist = this.dist * this.worldScale * this.zoom * this.shot.dist * this.bias.dist;
     // A flatter view reaches further by itself: pull the focus back so the head stays clear of the thumb zone.
     let ahead = this.ahead + this.shot.ahead + THREE.MathUtils.radToDeg(tilt) * 0.15;
+    const st = this.style;
+    if (!reducedMotion && mode === 'play') {
+      if (st.orbit) yaw += THREE.MathUtils.degToRad(st.orbit.deg) * Math.sin((song * Math.PI * 2) / st.orbit.periodSec);
+      if (st.drift) ahead += st.drift.units * Math.sin((song * Math.PI * 2) / st.drift.periodSec);
+      if (st.pulse) {
+        const b = st.pulse.beatAt(song);
+        dist *= 1 - st.pulse.amount * Math.exp(-5 * (b - Math.floor(b)));
+      }
+    }
     const playYaw = yaw;
     if (mode === 'outro') {
       // Non-interactive: a slow reveal of the hero vista.
@@ -168,8 +201,13 @@ export class CameraRig {
       pitch += 0.08;
       dist *= 1.15;
     }
-    this.yaw += (yaw - this.yaw) * (1 - Math.exp(-dt * 2));
-    const [fx, fz] = fromUV(u + ahead, this.vc);
+    if (st.cut && mode === 'play') this.yaw = yaw;
+    else this.yaw += (yaw - this.yaw) * (1 - Math.exp(-dt * 2));
+    this.last.yawDeg = THREE.MathUtils.radToDeg(this.yaw);
+    this.last.pitchDeg = THREE.MathUtils.radToDeg(pitch);
+    this.last.dist = dist;
+    const ay = st.anchor && mode === 'play' ? this.yaw : 0;
+    const [fx, fz] = fromUV(u + ahead * Math.cos(ay), this.vc + ahead * Math.sin(ay));
     this.focus.set(fx, 0, fz);
     let shift = 0;
     if (mode === 'outro' && this.hero) {

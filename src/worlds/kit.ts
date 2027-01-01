@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { fromUV, type RouteProfile } from '../core/profile';
-import type { Route } from '../core/route';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Rect, Route } from '../core/route';
 import type { Chart } from '../core/types';
 import { InstanceSet, MeshBuilder, rng } from '../render/geo';
 
@@ -369,3 +370,44 @@ export function enhanceWater(
   mat.customProgramCacheKey = () => `water-${scale}`;
   return u;
 }
+
+/** A stand-in route whose only walkable piece is one rectangle: lets the road builders draw detached pieces of road. */
+export function rectRoute(r: Rect): Route {
+  const outlineBetween = (_a: number, _b: number, g = 0): [number, number][] => [
+    [r.minX - g, r.minZ - g],
+    [r.maxX + g, r.minZ - g],
+    [r.maxX + g, r.maxZ + g],
+    [r.minX - g, r.maxZ + g],
+  ];
+  return { outlineBetween } as unknown as Route;
+}
+
+/**
+ * Merge meshes that share a material list into one mesh per material (the road builders return one
+ * mesh per piece with two material groups; twenty pieces should not be forty draw calls).
+ */
+export function mergeByMaterial(meshes: THREE.Mesh[]): THREE.Mesh[] {
+  const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  for (const mesh of meshes) {
+    const geo = mesh.geometry;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const index = geo.index;
+    const groups = geo.groups.length ? geo.groups : [{ start: 0, count: index ? index.count : geo.attributes.position.count, materialIndex: 0 }];
+    for (const g of groups) {
+      const part = new THREE.BufferGeometry();
+      for (const name of Object.keys(geo.attributes)) part.setAttribute(name, geo.attributes[name]);
+      if (index) part.setIndex(Array.from(index.array as ArrayLike<number>).slice(g.start, g.start + g.count));
+      const list = byMat.get(mats[g.materialIndex ?? 0]) ?? [];
+      list.push(index ? part.toNonIndexed() : part);
+      byMat.set(mats[g.materialIndex ?? 0], list);
+    }
+  }
+  const out: THREE.Mesh[] = [];
+  for (const [mat, parts] of byMat) {
+    const merged = mergeGeometries(parts, false);
+    if (merged) out.push(new THREE.Mesh(merged, mat));
+  }
+  for (const mesh of meshes) mesh.geometry.dispose();
+  return out;
+}
+
