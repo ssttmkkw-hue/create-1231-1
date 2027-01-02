@@ -1,7 +1,7 @@
 {
- "startedAt": "2027-01-01T01:14:30+00:00",
- "total": 541,
- "passed": 541,
+ "startedAt": "2027-01-02T03:28:34+00:00",
+ "total": 571,
+ "passed": 571,
  "failed": 0,
  "files": [
   {
@@ -13,6 +13,11 @@
    "file": "tests/unit/deceive.test.ts",
    "tests": 12,
    "passed": 12
+  },
+  {
+   "file": "tests/unit/harmony.test.ts",
+   "tests": 14,
+   "passed": 14
   },
   {
    "file": "tests/unit/instruments.test.ts",
@@ -43,6 +48,11 @@
    "file": "tests/unit/route.test.ts",
    "tests": 12,
    "passed": 12
+  },
+  {
+   "file": "tests/unit/scene.test.ts",
+   "tests": 16,
+   "passed": 16
   },
   {
    "file": "tests/unit/sim.test.ts",

@@ -284,9 +284,9 @@ const F: Omit<TrialEntry<SceneId>, 'code'>[] = [
   {
     id: 'rise',
     name: { zh: '路从下面升起来拼好', en: 'The road rises into place' },
-    method: { zh: '前方的路不是现成的：一块一块的路面从下方升上来，在方块到达之前拼好。离方块 1.1–1.7 秒的路已经是完整的。', en: 'The road ahead is not there yet: tiles come up from below and lock into place before the head arrives. What is 1.1–1.7 s ahead is always complete.' },
+    method: { zh: '前方的路不是现成的：一块一块的路面从下方升上来，在方块到达之前拼好。离方块 1 秒以上的路始终是拼好的（轻档约 1.6–1.9 秒，重档约 1.0–1.2 秒）。', en: 'The road ahead is not there yet: tiles come up from below and lock into place before the head arrives. The road is always complete at least a second ahead (about 1.6–1.9 s at the light setting, 1.0–1.2 s at the strong one).' },
     tech: { zh: '把通道切成约 1.4 长的路砖（每个点只属于一块），一张网格一次绘制。每块砖带自己的中心坐标，顶点着色器按“砖中心到前沿的距离”算进度：从 3 / 5 / 8 个单位以下升起，同时从一个点长到原大，落位时有一点过冲。前沿在方块前 9 / 7.5 / 6.5 个单位。判定用的还是原来的通道。', en: 'The corridor is cut into tiles about 1.4 long (every point in exactly one tile), one mesh, one draw call. Each tile carries its centre; the vertex shader turns “distance from tile centre to the front” into progress: up from 3 / 5 / 8 units below, growing from a point, with a small overshoot on arrival. The front runs 9 / 7.5 / 6.5 units ahead of the head. Collision still uses the level’s corridor.' },
-    watch: { zh: '这是“路是临时拼装的”那种感觉吗？强度只改变砖飞多远，不改变你能提前看到多少路。', en: 'Is this the “road assembled on the spot” feeling? Strength changes how far the tiles travel, not how early you see the road.' },
+    watch: { zh: '这是“路是临时拼装的”那种感觉吗？强度越高，砖飞得越远、拼好得越晚。', en: 'Is this the “road assembled on the spot” feeling? The stronger the setting, the further the tiles travel and the later they arrive.' },
     tier: 'mid',
   },
   {

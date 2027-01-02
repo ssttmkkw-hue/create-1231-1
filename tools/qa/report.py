@@ -102,7 +102,7 @@ if r7:
     w(f"  Browser checks: {sum(1 for c in tu if c['pass'])} of {len(tu)} passed (ten cards, a tune renders and sounds,")
     w('  a WAV downloads, votes are summed up, fits a landscape phone).')
     w('- **Pickups** now sound a tone of the chord under them (`chordAt`, `pickupPitch` in `src/audio/music.ts`).')
-    w('  Unit test: on all 11 levels every pickup gets a tone of the chord, within a fifth of an octave above the')
+    w('  Unit test: on all 11 levels every pickup gets a tone of the chord, within a fifth of the octave above the')
     w('  last tune note.')
     w('- **Scene experiments** (map lab, F0-F8): the picture is the flat level drawn through a one-to-one map in the')
     w('  vertex shader (`src/render/bend.ts`); route, collision and timing are untouched. Unit tests: the map is')

@@ -234,6 +234,7 @@ const tests = {
       await shot(page, `${id}-clear-portrait`);
       check(`clear/${id}: perfect replay clears`, end.state === 'cleared' && end.cleared, `state=${end.state} turns=${end.turns}`);
       check(`clear/${id}: every crystal collected`, end.pickups === end.pickupsTotal, `${end.pickups}/${end.pickupsTotal}`);
+      check(`clear/${id}: a crystal sounds a note above the tune`, end.music.pickupMidi >= 55 && end.music.pickupMidi <= 110, `midi ${end.music.pickupMidi}`);
       check(`clear/${id}: score is 10000`, end.summary?.total === 10000, `total=${end.summary?.total}`);
       check(`clear/${id}: developer autoplay runs never spend energy`, energy0 === end.energy, `${energy0} -> ${end.energy}`);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('resonant-atlas.save') ?? 'null'));

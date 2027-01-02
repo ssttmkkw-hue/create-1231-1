@@ -188,6 +188,7 @@ export class NotePlayer {
   use(music: LevelMusic | null): void {
     this.music = music;
     this.lastMidi = music?.score.turns[0]?.[2] ?? 0;
+    this.lastPickupMidi = 0;
   }
 
   /** What a tap does (see TapDesign). */
@@ -276,15 +277,21 @@ export class NotePlayer {
     const music = this.music;
     if (!music || !this.lastMidi) return;
     const target = pickupPitch(chordAt(music.score, songSec), this.lastMidi);
+    // the prepared note nearest the pitch wanted; a freely ringing one (duration 0) before a held one
+    let best: AudioBuffer | undefined;
     let src = 0;
-    for (const key of music.notes.keys()) {
-      if (key % 1024) continue;
-      const midi = key / 1024;
-      if (!src || Math.abs(midi - (target - 12)) < Math.abs(src - (target - 12))) src = midi;
+    let cost = Infinity;
+    for (const [key, buf] of music.notes) {
+      const midi = Math.floor(key / 1024);
+      const c = Math.abs(midi - (target - 12)) + (key % 1024 ? 24 : 0);
+      if (c < cost) {
+        cost = c;
+        src = midi;
+        best = buf;
+      }
     }
-    if (!src) return;
-    this.lastPickupMidi = target;
-    this.start(src, 0, 0.24, 2 ** ((target - src) / 12));
+    if (!best) return;
+    if (this.startBuffer(best, 0, 0.24, 2 ** ((target - src) / 12))) this.lastPickupMidi = target;
   }
 
   /** The closing chord, rolled upwards. */

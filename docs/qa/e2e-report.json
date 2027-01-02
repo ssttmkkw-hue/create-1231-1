@@ -1,5 +1,5 @@
 {
- "startedAt": "2027-01-01T01:17:48.683Z",
+ "startedAt": "2027-01-02T02:44:05.610Z",
  "base": "http://127.0.0.1:4173/",
  "environment": {
   "browser": "Chromium 159.0.8154.112 (headless, Playwright)",
@@ -119,6 +119,11 @@
    "detail": "22/22"
   },
   {
+   "name": "clear/conservatory: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 95"
+  },
+  {
    "name": "clear/conservatory: score is 10000",
    "pass": true,
    "detail": "total=10000"
@@ -146,17 +151,17 @@
   {
    "name": "clear/conservatory: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.378, rendered peak -3.57 dBFS"
+   "detail": "loudest sample 0.369, rendered peak -3.57 dBFS"
   },
   {
    "name": "clear/conservatory: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1176 ms"
+   "detail": "synth 1094 ms"
   },
   {
    "name": "clear/conservatory: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 15.85 ms"
+   "detail": "max 16.05 ms"
   },
   {
    "name": "clear/estuary: the level loads from a chart and a score, with no audio file",
@@ -172,6 +177,11 @@
    "name": "clear/estuary: every crystal collected",
    "pass": true,
    "detail": "28/28"
+  },
+  {
+   "name": "clear/estuary: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 100"
   },
   {
    "name": "clear/estuary: score is 10000",
@@ -201,17 +211,17 @@
   {
    "name": "clear/estuary: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.401, rendered peak -2.50 dBFS"
+   "detail": "loudest sample 0.581, rendered peak -2.50 dBFS"
   },
   {
    "name": "clear/estuary: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1337 ms"
+   "detail": "synth 1256 ms"
   },
   {
    "name": "clear/estuary: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.53 ms"
+   "detail": "max 15.41 ms"
   },
   {
    "name": "clear/archive: the level loads from a chart and a score, with no audio file",
@@ -227,6 +237,11 @@
    "name": "clear/archive: every crystal collected",
    "pass": true,
    "detail": "36/36"
+  },
+  {
+   "name": "clear/archive: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 89"
   },
   {
    "name": "clear/archive: score is 10000",
@@ -256,17 +271,17 @@
   {
    "name": "clear/archive: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.608, rendered peak -2.50 dBFS"
+   "detail": "loudest sample 0.379, rendered peak -2.50 dBFS"
   },
   {
    "name": "clear/archive: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1514 ms"
+   "detail": "synth 1312 ms"
   },
   {
    "name": "clear/archive: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.9 ms"
+   "detail": "max 14.01 ms"
   },
   {
    "name": "clear/starlight: the level loads from a chart and a score, with no audio file",
@@ -282,6 +297,11 @@
    "name": "clear/starlight: every crystal collected",
    "pass": true,
    "detail": "24/24"
+  },
+  {
+   "name": "clear/starlight: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 91"
   },
   {
    "name": "clear/starlight: score is 10000",
@@ -311,17 +331,17 @@
   {
    "name": "clear/starlight: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.538, rendered peak -3.24 dBFS"
+   "detail": "loudest sample 0.489, rendered peak -3.24 dBFS"
   },
   {
    "name": "clear/starlight: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1255 ms"
+   "detail": "synth 962 ms"
   },
   {
    "name": "clear/starlight: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.35 ms"
+   "detail": "max 13.44 ms"
   },
   {
    "name": "clear/jasmine: the level loads from a chart and a score, with no audio file",
@@ -337,6 +357,11 @@
    "name": "clear/jasmine: every crystal collected",
    "pass": true,
    "detail": "24/24"
+  },
+  {
+   "name": "clear/jasmine: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 91"
   },
   {
    "name": "clear/jasmine: score is 10000",
@@ -366,17 +391,17 @@
   {
    "name": "clear/jasmine: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.455, rendered peak -2.50 dBFS"
+   "detail": "loudest sample 0.476, rendered peak -2.50 dBFS"
   },
   {
    "name": "clear/jasmine: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1376 ms"
+   "detail": "synth 1132 ms"
   },
   {
    "name": "clear/jasmine: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 15.24 ms"
+   "detail": "max 13 ms"
   },
   {
    "name": "clear/sleighbell: the level loads from a chart and a score, with no audio file",
@@ -392,6 +417,11 @@
    "name": "clear/sleighbell: every crystal collected",
    "pass": true,
    "detail": "32/32"
+  },
+  {
+   "name": "clear/sleighbell: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 95"
   },
   {
    "name": "clear/sleighbell: score is 10000",
@@ -421,22 +451,22 @@
   {
    "name": "clear/sleighbell: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.574, rendered peak -2.93 dBFS"
+   "detail": "loudest sample 0.470, rendered peak -2.93 dBFS"
   },
   {
    "name": "clear/sleighbell: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1069 ms"
+   "detail": "synth 928 ms"
   },
   {
    "name": "clear/sleighbell: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.12 ms"
+   "detail": "max 12.87 ms"
   },
   {
    "name": "clear/ode: the level loads from a chart and a score, with no audio file",
    "pass": true,
-   "detail": "ode/score.json ode/chart.json"
+   "detail": "ode/chart.json ode/score.json"
   },
   {
    "name": "clear/ode: perfect replay clears",
@@ -447,6 +477,11 @@
    "name": "clear/ode: every crystal collected",
    "pass": true,
    "detail": "26/26"
+  },
+  {
+   "name": "clear/ode: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 88"
   },
   {
    "name": "clear/ode: score is 10000",
@@ -476,17 +511,17 @@
   {
    "name": "clear/ode: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.576, rendered peak -2.82 dBFS"
+   "detail": "loudest sample 0.377, rendered peak -2.82 dBFS"
   },
   {
    "name": "clear/ode: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1164 ms"
+   "detail": "synth 1123 ms"
   },
   {
    "name": "clear/ode: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.81 ms"
+   "detail": "max 13.22 ms"
   },
   {
    "name": "clear/farewell: the level loads from a chart and a score, with no audio file",
@@ -502,6 +537,11 @@
    "name": "clear/farewell: every crystal collected",
    "pass": true,
    "detail": "22/22"
+  },
+  {
+   "name": "clear/farewell: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 95"
   },
   {
    "name": "clear/farewell: score is 10000",
@@ -531,17 +571,17 @@
   {
    "name": "clear/farewell: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.479, rendered peak -2.50 dBFS"
+   "detail": "loudest sample 0.488, rendered peak -2.50 dBFS"
   },
   {
    "name": "clear/farewell: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 944 ms"
+   "detail": "synth 1139 ms"
   },
   {
    "name": "clear/farewell: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 14.81 ms"
+   "detail": "max 13.3 ms"
   },
   {
    "name": "clear/elise: the level loads from a chart and a score, with no audio file",
@@ -557,6 +597,11 @@
    "name": "clear/elise: every crystal collected",
    "pass": true,
    "detail": "26/26"
+  },
+  {
+   "name": "clear/elise: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 105"
   },
   {
    "name": "clear/elise: score is 10000",
@@ -586,22 +631,22 @@
   {
    "name": "clear/elise: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.398, rendered peak -4.23 dBFS"
+   "detail": "loudest sample 0.401, rendered peak -4.23 dBFS"
   },
   {
    "name": "clear/elise: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 916 ms"
+   "detail": "synth 793 ms"
   },
   {
    "name": "clear/elise: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 12 ms"
+   "detail": "max 13.5 ms"
   },
   {
    "name": "clear/mountain: the level loads from a chart and a score, with no audio file",
    "pass": true,
-   "detail": "mountain/chart.json mountain/score.json"
+   "detail": "mountain/score.json mountain/chart.json"
   },
   {
    "name": "clear/mountain: perfect replay clears",
@@ -612,6 +657,11 @@
    "name": "clear/mountain: every crystal collected",
    "pass": true,
    "detail": "30/30"
+  },
+  {
+   "name": "clear/mountain: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 86"
   },
   {
    "name": "clear/mountain: score is 10000",
@@ -641,17 +691,17 @@
   {
    "name": "clear/mountain: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.601, rendered peak -2.50 dBFS"
+   "detail": "loudest sample 0.516, rendered peak -2.50 dBFS"
   },
   {
    "name": "clear/mountain: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1059 ms"
+   "detail": "synth 1218 ms"
   },
   {
    "name": "clear/mountain: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 14.06 ms"
+   "detail": "max 13.35 ms"
   },
   {
    "name": "clear/bazaar: the level loads from a chart and a score, with no audio file",
@@ -667,6 +717,11 @@
    "name": "clear/bazaar: every crystal collected",
    "pass": true,
    "detail": "24/24"
+  },
+  {
+   "name": "clear/bazaar: a crystal sounds a note above the tune",
+   "pass": true,
+   "detail": "midi 96"
   },
   {
    "name": "clear/bazaar: score is 10000",
@@ -696,17 +751,17 @@
   {
    "name": "clear/bazaar: sound reached the output and never clipped",
    "pass": true,
-   "detail": "loudest sample 0.420, rendered peak -5.21 dBFS"
+   "detail": "loudest sample 0.406, rendered peak -5.21 dBFS"
   },
   {
    "name": "clear/bazaar: music was rendered off the main thread",
    "pass": true,
-   "detail": "synth 1856 ms"
+   "detail": "synth 1768 ms"
   },
   {
    "name": "clear/bazaar: transport stays within 20 ms of the audio clock",
    "pass": true,
-   "detail": "max 13.21 ms"
+   "detail": "max 13.48 ms"
   },
   {
    "name": "layout/landscape/conservatory: playing at 12 s with HUD inside the viewport",
@@ -946,7 +1001,7 @@
   {
    "name": "music: sound is leaving the output",
    "pass": true,
-   "detail": "peak sample 0.1999"
+   "detail": "peak sample 0.1423"
   },
   {
    "name": "music: a missed turn stays silent (no note without a tap)",
@@ -976,7 +1031,7 @@
   {
    "name": "music: a level visited again reuses its rendered music",
    "pass": true,
-   "detail": "first 1055 ms, again 0 ms"
+   "detail": "first 1270 ms, again 0 ms"
   },
   {
    "name": "lab: the title offers the music lab",
@@ -1001,7 +1056,7 @@
   {
    "name": "lab: arrangements are rendered in a worker",
    "pass": true,
-   "detail": "slowest 2177 ms"
+   "detail": "slowest 2807 ms"
   },
   {
    "name": "lab: stopping silences the lab",
@@ -1126,12 +1181,12 @@
   {
    "name": "save: failed run stores best progress",
    "pass": true,
-   "detail": "{\"bestProgress\":0.14014552271901212,\"bestScore\":1390,\"bestPickups\":4,\"cleared\":false,\"attempts\":1,\"practiceBestProgress\":0,\"practiceRuns\":0}"
+   "detail": "{\"bestProgress\":0.14014902226003084,\"bestScore\":1390,\"bestPickups\":4,\"cleared\":false,\"attempts\":1,\"practiceBestProgress\":0,\"practiceRuns\":0}"
   },
   {
    "name": "retry: back in the run in under one second",
    "pass": true,
-   "detail": "163 ms from click to the first frame of the new run (reset code 0.7 ms)"
+   "detail": "154 ms from click to the first frame of the new run (reset code 0.8 ms)"
   },
   {
    "name": "retry: costs one more charge",
@@ -1166,7 +1221,7 @@
   {
    "name": "feedback: the run reports a late tendency close to the injected 60 ms",
    "pass": true,
-   "detail": "median 60.9 ms"
+   "detail": "median 61.1 ms"
   },
   {
    "name": "feedback: the fail panel offers to compensate",
@@ -1181,7 +1236,7 @@
   {
    "name": "feedback: after compensating, the same taps are judged within 25 ms of the beat",
    "pass": true,
-   "detail": "median 0.1 ms"
+   "detail": "median -0.1 ms"
   },
   {
    "name": "feedback: no console errors",
@@ -1191,17 +1246,17 @@
   {
    "name": "pause: song position is frozen while paused",
    "pass": true,
-   "detail": "5.997 -> 5.997"
+   "detail": "5.983 -> 5.983"
   },
   {
    "name": "pause: resumes in sync and keeps clearing turns",
    "pass": true,
-   "detail": "turns 2 -> 4, drift 2.2 ms"
+   "detail": "turns 2 -> 4, drift -5.5 ms"
   },
   {
    "name": "background: hiding the tab pauses and never advances the run",
    "pass": true,
-   "detail": "10.158 -> 10.158"
+   "detail": "10.096 -> 10.096"
   },
   {
    "name": "background: returning does not auto-resume",
@@ -1231,7 +1286,7 @@
   {
    "name": "practice: starts from the chosen phrase",
    "pass": true,
-   "detail": "song=22.27"
+   "detail": "song=22.25"
   },
   {
    "name": "practice: free of charge",
@@ -1281,7 +1336,7 @@
   {
    "name": "deceptive/mountain: the run goes on through the dark stretch",
    "pass": true,
-   "detail": "state=playing song=50.1"
+   "detail": "state=playing song=50.0"
   },
   {
    "name": "deceptive/mountain: practice shows the coming corners",
@@ -1314,14 +1369,84 @@
    "detail": ""
   },
   {
+   "name": "scenes: the baseline changes nothing",
+   "pass": true,
+   "detail": "{\"changes\":0,\"jumps\":0,\"tiles\":false}"
+  },
+  {
+   "name": "scenes: drops are planned on the chosen route and named under the choice",
+   "pass": true,
+   "detail": "方块被挡 0% · 盲转 0/82 · 前方可见转角 11.6 · 场景变化点 4 · 跳跃 4（射线测算（竖屏），不是试玩结果） | 当前组合: D0 无遮挡（对照）·中 + E0 固定机位（对照）·中 + F4 落差与跳跃·中 @ 晨歌原野"
+  },
+  {
+   "name": "scenes: a stronger setting plans more drops",
+   "pass": true,
+   "detail": "4 -> 6"
+  },
+  {
+   "name": "scenes: votes on scene experiments join the summary",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "scenes/rise+fixed: builds and plays itself",
+   "pass": true,
+   "detail": "{\"tiles\":340,\"bends\":0,\"jumps\":0} lift=0.00 focusY=0.00 yaw=0.0 state=playing"
+  },
+  {
+   "name": "scenes/fall+sections: builds and plays itself",
+   "pass": true,
+   "detail": "{\"tiles\":340,\"bends\":0,\"jumps\":0} lift=0.00 focusY=0.00 yaw=4.5 state=playing"
+  },
+  {
+   "name": "scenes/sides+fixed: builds and plays itself",
+   "pass": true,
+   "detail": "{\"tiles\":340,\"bends\":0,\"jumps\":0} lift=0.00 focusY=0.00 yaw=0.0 state=playing"
+  },
+  {
+   "name": "scenes/steps+fixed: builds and plays itself, the head jumps the gap and the camera follows it down",
+   "pass": true,
+   "detail": "{\"tiles\":340,\"bends\":4,\"jumps\":4} lift=0.41 focusY=-3.30 yaw=0.0 state=playing"
+  },
+  {
+   "name": "scenes/hills+crane: builds and plays itself, the camera follows the slope",
+   "pass": true,
+   "detail": "{\"tiles\":340,\"bends\":6,\"jumps\":0} lift=0.00 focusY=-0.83 yaw=0.0 state=playing"
+  },
+  {
+   "name": "scenes/angles+fixed: builds and plays itself",
+   "pass": true,
+   "detail": "{\"tiles\":0,\"bends\":7,\"jumps\":0} lift=0.00 focusY=0.00 yaw=0.0 state=playing"
+  },
+  {
+   "name": "scenes/curve+fixed: builds and plays itself, the camera turns with the route",
+   "pass": true,
+   "detail": "{\"tiles\":0,\"bends\":6,\"jumps\":0} lift=0.00 focusY=0.00 yaw=6.5 state=playing"
+  },
+  {
+   "name": "scenes/mix+crane: builds and plays itself, the head jumps the gap and the camera follows it down",
+   "pass": true,
+   "detail": "{\"tiles\":340,\"bends\":6,\"jumps\":2} lift=0.42 focusY=-2.97 yaw=0.0 state=playing"
+  },
+  {
+   "name": "scenes: leaving the level unbends the world",
+   "pass": true,
+   "detail": "bends=0"
+  },
+  {
+   "name": "scenes: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "name": "maplab: the title screen has a way in",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "maplab: twelve ways to hide the road and twelve cameras, each with method, technique and what to watch for",
+   "name": "maplab: twelve ways to hide the road, thirteen cameras and nine scene experiments, each with method, technique and what to watch for",
    "pass": true,
-   "detail": "{\"occl\":12,\"cam\":12,\"tiers\":24,\"texts\":true,\"levels\":3}"
+   "detail": "{\"occl\":12,\"cam\":13,\"scene\":9,\"tiers\":34,\"texts\":true,\"levels\":3}"
   },
   {
    "name": "maplab: the baseline hides nothing",
@@ -1346,7 +1471,7 @@
   {
    "name": "maplab: the level is built with the chosen experiments, in practice mode",
    "pass": true,
-   "detail": "{\"levelId\":\"ode\",\"occl\":\"bridge\",\"occlStrength\":2,\"cam\":\"swing\",\"camStrength\":2,\"guide\":false,\"demo\":true,\"boxes\":105,\"studs\":0,\"lamps\":0,\"devices\":15,\"covered\":0}"
+   "detail": "{\"levelId\":\"ode\",\"occl\":\"bridge\",\"occlStrength\":2,\"cam\":\"swing\",\"camStrength\":2,\"scene\":\"flat\",\"sceneStrength\":2,\"guide\":false,\"demo\":true,\"boxes\":105,\"studs\":0,\"lamps\":0,\"devices\":15,\"covered\":0,\"lift\":0,\"focusY\":0}"
   },
   {
    "name": "maplab: the ready sheet names the experiments and offers no ranked run",
@@ -1361,7 +1486,7 @@
   {
    "name": "maplab: the demo plays itself through tunnels while the camera swings",
    "pass": true,
-   "detail": "state=playing yaw=-26.2 markers=0"
+   "detail": "state=playing yaw=-26.1 markers=0"
   },
   {
    "name": "maplab: leaving the level comes back to the test field",
@@ -1441,7 +1566,7 @@
   {
    "name": "maplab: the choice is remembered",
    "pass": true,
-   "detail": "{\"level\":\"ode\",\"occl\":\"arch\",\"occlStrength\":2,\"cam\":\"fixed\",\"camStrength\":2,\"guide\":true,\"votes\":{\"D3\":1,\"E4\":-1}}"
+   "detail": "{\"level\":\"ode\",\"occl\":\"arch\",\"occlStrength\":2,\"cam\":\"fixed\",\"camStrength\":2,\"scene\":\"flat\",\"sceneStrength\":2,\"guide\":true,\"votes\":{\"D3\":1,\"E4\":-1}}"
   },
   {
    "name": "maplab: the music lab is one tap away",
@@ -1464,19 +1589,59 @@
    "detail": ""
   },
   {
+   "name": "tunes: the title screen has a way in",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tunes: ten candidates, each with its source, how it was checked, play and download",
+   "pass": true,
+   "detail": "{\"n\":10,\"texts\":true}"
+  },
+  {
+   "name": "tunes: a tune is rendered and sounds",
+   "pass": true,
+   "detail": "peak=0.060 {\"tunes\":10,\"playing\":\"auld\",\"votes\":{},\"rendered\":1}"
+  },
+  {
+   "name": "tunes: the same button stops it",
+   "pass": true,
+   "detail": "null"
+  },
+  {
+   "name": "tunes: download gives a WAV file of the whole tune",
+   "pass": true,
+   "detail": "T01-frere.wav 6236588 bytes"
+  },
+  {
+   "name": "tunes: marks are summed up as text to copy",
+   "pass": true,
+   "detail": "👍 T6 D 大调卡农 / 👎 T10 康康舞曲"
+  },
+  {
+   "name": "tunes: no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tunes: opens from its own address",
+   "pass": true,
+   "detail": "10"
+  },
+  {
    "name": "calibration: taps sent 80 ms late measure as about 80 ms",
    "pass": true,
-   "detail": "中位偏移 84 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 52 ms"
+   "detail": "中位偏移 87 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 55 ms"
   },
   {
    "name": "calibration: applying stores the measured offset minus the reported output latency",
    "pass": true,
-   "detail": "stored 52 ms"
+   "detail": "stored 55 ms"
   },
   {
    "name": "calibration: the offset is saved",
    "pass": true,
-   "detail": "saved 52 ms"
+   "detail": "saved 55 ms"
   },
   {
    "name": "calibration: no console errors",
@@ -1516,7 +1681,7 @@
   {
    "name": "endurance: every retry under one second",
    "pass": true,
-   "detail": "max 175 ms"
+   "detail": "max 208 ms"
   },
   {
    "name": "endurance: switching levels releases the previous world",
@@ -1526,7 +1691,7 @@
   {
    "name": "endurance: retained JS heap is flat between the 2nd and 3rd visit of each level",
    "pass": true,
-   "detail": "largest growth 0.6 MB (after forced GC)"
+   "detail": "largest growth 0.5 MB (after forced GC)"
   },
   {
    "name": "endurance: no console errors",
@@ -1537,21 +1702,21 @@
  "measurements": {
   "clears": {
    "conservatory": {
-    "loadMs": 4622,
+    "loadMs": 5125,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.4,
-     "max": 15.85,
-     "samples": 205
+     "median": 4.45,
+     "max": 16.05,
+     "samples": 221
     },
     "load": {
-     "chartMs": 108,
-     "worldCodeMs": 109,
-     "musicMs": 1295,
-     "buildMs": 330,
-     "warmupMs": 2095,
+     "chartMs": 96,
+     "worldCodeMs": 100,
+     "musicMs": 1205,
+     "buildMs": 309,
+     "warmupMs": 2582,
      "musicCached": false,
-     "synthMs": 1176,
+     "synthMs": 1094,
      "synthInWorker": true,
      "scoreBytes": 7509
     },
@@ -1560,30 +1725,30 @@
      "rmsDb": -20,
      "distinctTapNotes": 16,
      "tuneNotesPlayed": 65,
-     "loudestOutputSample": 0.378
+     "loudestOutputSample": 0.369
     },
-    "avgFrameMsSoftwareGpu": 168.5,
-    "maxFrameMs": 316.7,
+    "avgFrameMsSoftwareGpu": 151.3,
+    "maxFrameMs": 266.7,
     "triangles": 78868,
     "drawCalls": 48,
-    "jsHeapMB": 69.9
+    "jsHeapMB": 69.7
    },
    "estuary": {
-    "loadMs": 3969,
+    "loadMs": 4333,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.57,
-     "max": 13.53,
-     "samples": 216
+     "median": 3.92,
+     "max": 15.41,
+     "samples": 236
     },
     "load": {
-     "chartMs": 81,
-     "worldCodeMs": 87,
-     "musicMs": 1435,
-     "buildMs": 359,
-     "warmupMs": 1729,
+     "chartMs": 73,
+     "worldCodeMs": 81,
+     "musicMs": 1346,
+     "buildMs": 331,
+     "warmupMs": 2057,
      "musicCached": false,
-     "synthMs": 1337,
+     "synthMs": 1256,
      "synthInWorker": true,
      "scoreBytes": 12209
     },
@@ -1592,30 +1757,30 @@
      "rmsDb": -21.6,
      "distinctTapNotes": 14,
      "tuneNotesPlayed": 86,
-     "loudestOutputSample": 0.401
+     "loudestOutputSample": 0.581
     },
-    "avgFrameMsSoftwareGpu": 119.4,
-    "maxFrameMs": 266.6,
+    "avgFrameMsSoftwareGpu": 106.5,
+    "maxFrameMs": 266.7,
     "triangles": 55034,
     "drawCalls": 59,
-    "jsHeapMB": 72.6
+    "jsHeapMB": 73.5
    },
    "archive": {
-    "loadMs": 3776,
+    "loadMs": 3614,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.36,
-     "max": 13.9,
-     "samples": 287
+     "median": 3.86,
+     "max": 14.01,
+     "samples": 292
     },
     "load": {
-     "chartMs": 91,
-     "worldCodeMs": 96,
-     "musicMs": 1621,
-     "buildMs": 164,
-     "warmupMs": 1549,
+     "chartMs": 85,
+     "worldCodeMs": 90,
+     "musicMs": 1416,
+     "buildMs": 246,
+     "warmupMs": 1532,
      "musicCached": false,
-     "synthMs": 1514,
+     "synthMs": 1312,
      "synthInWorker": true,
      "scoreBytes": 11650
     },
@@ -1624,30 +1789,30 @@
      "rmsDb": -20.63,
      "distinctTapNotes": 20,
      "tuneNotesPlayed": 114,
-     "loudestOutputSample": 0.608
+     "loudestOutputSample": 0.379
     },
-    "avgFrameMsSoftwareGpu": 70.2,
-    "maxFrameMs": 283.4,
+    "avgFrameMsSoftwareGpu": 64.9,
+    "maxFrameMs": 316.7,
     "triangles": 43016,
     "drawCalls": 72,
-    "jsHeapMB": 78
+    "jsHeapMB": 76.9
    },
    "starlight": {
-    "loadMs": 3461,
+    "loadMs": 3516,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.06,
-     "max": 13.35,
-     "samples": 234
+     "median": 4.29,
+     "max": 13.44,
+     "samples": 245
     },
     "load": {
      "chartMs": 69,
      "worldCodeMs": 73,
-     "musicMs": 1337,
-     "buildMs": 268,
-     "warmupMs": 1469,
+     "musicMs": 1043,
+     "buildMs": 303,
+     "warmupMs": 1763,
      "musicCached": false,
-     "synthMs": 1255,
+     "synthMs": 962,
      "synthInWorker": true,
      "scoreBytes": 10325
     },
@@ -1656,30 +1821,30 @@
      "rmsDb": -20,
      "distinctTapNotes": 14,
      "tuneNotesPlayed": 85,
-     "loudestOutputSample": 0.538
+     "loudestOutputSample": 0.489
     },
-    "avgFrameMsSoftwareGpu": 98.5,
-    "maxFrameMs": 283.2,
+    "avgFrameMsSoftwareGpu": 92.6,
+    "maxFrameMs": 350.1,
     "triangles": 157572,
     "drawCalls": 52,
-    "jsHeapMB": 67.5
+    "jsHeapMB": 67
    },
    "jasmine": {
-    "loadMs": 3853,
+    "loadMs": 4204,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.39,
-     "max": 15.24,
-     "samples": 265
+     "median": 4.56,
+     "max": 13,
+     "samples": 274
     },
     "load": {
-     "chartMs": 67,
-     "worldCodeMs": 71,
-     "musicMs": 1455,
-     "buildMs": 288,
-     "warmupMs": 1560,
+     "chartMs": 68,
+     "worldCodeMs": 73,
+     "musicMs": 1212,
+     "buildMs": 363,
+     "warmupMs": 2024,
      "musicCached": false,
-     "synthMs": 1376,
+     "synthMs": 1132,
      "synthInWorker": true,
      "scoreBytes": 11380
     },
@@ -1688,30 +1853,30 @@
      "rmsDb": -21.26,
      "distinctTapNotes": 10,
      "tuneNotesPlayed": 80,
-     "loudestOutputSample": 0.455
+     "loudestOutputSample": 0.476
     },
-    "avgFrameMsSoftwareGpu": 102.1,
-    "maxFrameMs": 166.7,
+    "avgFrameMsSoftwareGpu": 90.2,
+    "maxFrameMs": 116.8,
     "triangles": 54232,
     "drawCalls": 52,
-    "jsHeapMB": 67.1
+    "jsHeapMB": 67.8
    },
    "sleighbell": {
-    "loadMs": 3509,
+    "loadMs": 3732,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.36,
-     "max": 13.12,
-     "samples": 256
+     "median": 4.9,
+     "max": 12.87,
+     "samples": 271
     },
     "load": {
-     "chartMs": 86,
-     "worldCodeMs": 90,
-     "musicMs": 1171,
-     "buildMs": 306,
-     "warmupMs": 1588,
+     "chartMs": 73,
+     "worldCodeMs": 77,
+     "musicMs": 1014,
+     "buildMs": 298,
+     "warmupMs": 1893,
      "musicCached": false,
-     "synthMs": 1069,
+     "synthMs": 928,
      "synthInWorker": true,
      "scoreBytes": 11150
     },
@@ -1720,30 +1885,30 @@
      "rmsDb": -20,
      "distinctTapNotes": 10,
      "tuneNotesPlayed": 120,
-     "loudestOutputSample": 0.574
+     "loudestOutputSample": 0.47
     },
-    "avgFrameMsSoftwareGpu": 99.8,
-    "maxFrameMs": 166.6,
+    "avgFrameMsSoftwareGpu": 89.9,
+    "maxFrameMs": 166.7,
     "triangles": 108684,
     "drawCalls": 46,
-    "jsHeapMB": 65.7
+    "jsHeapMB": 65.3
    },
    "ode": {
-    "loadMs": 2944,
+    "loadMs": 3304,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.39,
-     "max": 13.81,
-     "samples": 254
+     "median": 4.53,
+     "max": 13.22,
+     "samples": 268
     },
     "load": {
-     "chartMs": 68,
-     "worldCodeMs": 70,
-     "musicMs": 1216,
-     "buildMs": 185,
-     "warmupMs": 1101,
+     "chartMs": 74,
+     "worldCodeMs": 79,
+     "musicMs": 1210,
+     "buildMs": 169,
+     "warmupMs": 1357,
      "musicCached": false,
-     "synthMs": 1164,
+     "synthMs": 1123,
      "synthInWorker": true,
      "scoreBytes": 13295
     },
@@ -1752,30 +1917,30 @@
      "rmsDb": -20,
      "distinctTapNotes": 11,
      "tuneNotesPlayed": 87,
-     "loudestOutputSample": 0.576
+     "loudestOutputSample": 0.377
     },
-    "avgFrameMsSoftwareGpu": 58.2,
-    "maxFrameMs": 150,
+    "avgFrameMsSoftwareGpu": 54.6,
+    "maxFrameMs": 100,
     "triangles": 54438,
     "drawCalls": 28,
-    "jsHeapMB": 69.2
+    "jsHeapMB": 66
    },
    "farewell": {
-    "loadMs": 2809,
+    "loadMs": 3402,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 3.94,
-     "max": 14.81,
-     "samples": 268
+     "median": 4.28,
+     "max": 13.3,
+     "samples": 260
     },
     "load": {
-     "chartMs": 62,
-     "worldCodeMs": 66,
-     "musicMs": 1020,
-     "buildMs": 156,
-     "warmupMs": 1248,
+     "chartMs": 88,
+     "worldCodeMs": 94,
+     "musicMs": 1244,
+     "buildMs": 142,
+     "warmupMs": 1482,
      "musicCached": false,
-     "synthMs": 944,
+     "synthMs": 1139,
      "synthInWorker": true,
      "scoreBytes": 9997
     },
@@ -1784,30 +1949,30 @@
      "rmsDb": -20.23,
      "distinctTapNotes": 9,
      "tuneNotesPlayed": 73,
-     "loudestOutputSample": 0.479
+     "loudestOutputSample": 0.488
     },
-    "avgFrameMsSoftwareGpu": 60.3,
-    "maxFrameMs": 100.1,
+    "avgFrameMsSoftwareGpu": 59.2,
+    "maxFrameMs": 116.7,
     "triangles": 50778,
     "drawCalls": 27,
-    "jsHeapMB": 63.6
+    "jsHeapMB": 73.9
    },
    "elise": {
-    "loadMs": 2912,
+    "loadMs": 3268,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 3.97,
-     "max": 12,
-     "samples": 254
+     "median": 4.31,
+     "max": 13.5,
+     "samples": 240
     },
     "load": {
-     "chartMs": 66,
-     "worldCodeMs": 70,
-     "musicMs": 995,
-     "buildMs": 148,
-     "warmupMs": 1257,
+     "chartMs": 74,
+     "worldCodeMs": 79,
+     "musicMs": 881,
+     "buildMs": 204,
+     "warmupMs": 1606,
      "musicCached": false,
-     "synthMs": 916,
+     "synthMs": 793,
      "synthInWorker": true,
      "scoreBytes": 6960
     },
@@ -1816,30 +1981,30 @@
      "rmsDb": -20,
      "distinctTapNotes": 10,
      "tuneNotesPlayed": 87,
-     "loudestOutputSample": 0.398
+     "loudestOutputSample": 0.401
     },
-    "avgFrameMsSoftwareGpu": 64.7,
+    "avgFrameMsSoftwareGpu": 62.9,
     "maxFrameMs": 100,
     "triangles": 91078,
     "drawCalls": 30,
-    "jsHeapMB": 64.6
+    "jsHeapMB": 63.3
    },
    "mountain": {
-    "loadMs": 3040,
+    "loadMs": 3991,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 3.98,
-     "max": 14.06,
-     "samples": 298
+     "median": 4.2,
+     "max": 13.35,
+     "samples": 291
     },
     "load": {
-     "chartMs": 71,
-     "worldCodeMs": 75,
-     "musicMs": 1145,
-     "buildMs": 170,
-     "warmupMs": 1284,
+     "chartMs": 94,
+     "worldCodeMs": 98,
+     "musicMs": 1299,
+     "buildMs": 180,
+     "warmupMs": 1730,
      "musicCached": false,
-     "synthMs": 1059,
+     "synthMs": 1218,
      "synthInWorker": true,
      "scoreBytes": 12632
     },
@@ -1848,30 +2013,30 @@
      "rmsDb": -20.45,
      "distinctTapNotes": 17,
      "tuneNotesPlayed": 127,
-     "loudestOutputSample": 0.601
+     "loudestOutputSample": 0.516
     },
-    "avgFrameMsSoftwareGpu": 62.5,
-    "maxFrameMs": 133.4,
+    "avgFrameMsSoftwareGpu": 65.7,
+    "maxFrameMs": 166.6,
     "triangles": 76790,
     "drawCalls": 32,
-    "jsHeapMB": 76.3
+    "jsHeapMB": 77.7
    },
    "bazaar": {
-    "loadMs": 3789,
+    "loadMs": 4677,
     "stallPauses": 0,
     "audioClockDriftMs": {
-     "median": 4.1,
-     "max": 13.21,
+     "median": 3.98,
+     "max": 13.48,
      "samples": 213
     },
     "load": {
-     "chartMs": 67,
-     "worldCodeMs": 71,
-     "musicMs": 1933,
-     "buildMs": 152,
-     "warmupMs": 1195,
+     "chartMs": 88,
+     "worldCodeMs": 94,
+     "musicMs": 1871,
+     "buildMs": 184,
+     "warmupMs": 1829,
      "musicCached": false,
-     "synthMs": 1856,
+     "synthMs": 1768,
      "synthInWorker": true,
      "scoreBytes": 12660
     },
@@ -1880,19 +2045,19 @@
      "rmsDb": -20,
      "distinctTapNotes": 11,
      "tuneNotesPlayed": 114,
-     "loudestOutputSample": 0.42
+     "loudestOutputSample": 0.406
     },
-    "avgFrameMsSoftwareGpu": 63.9,
-    "maxFrameMs": 100,
+    "avgFrameMsSoftwareGpu": 64.3,
+    "maxFrameMs": 116.8,
     "triangles": 57648,
     "drawCalls": 44,
-    "jsHeapMB": 62.4
+    "jsHeapMB": 59.6
    }
   },
   "musicCache": {
-   "firstLoadMusicMs": 1055,
+   "firstLoadMusicMs": 1270,
    "secondLoadMusicMs": 0,
-   "synthMs": 979,
+   "synthMs": 1175,
    "scoreBytes": 9997
   },
   "labStyles": [
@@ -1900,7 +2065,7 @@
     "style": "original",
     "lead": "celesta",
     "voices": 5,
-    "renderMs": 1295,
+    "renderMs": 1271,
     "inWorker": true,
     "peakDb": -2.82,
     "rmsDb": -20,
@@ -1910,27 +2075,27 @@
     "style": "solo",
     "lead": "musicbox",
     "voices": 3,
-    "renderMs": 568,
+    "renderMs": 630,
     "inWorker": true,
     "peakDb": -3.08,
     "rmsDb": -20,
-    "outputPeak": 0.124
+    "outputPeak": 0.139
    },
    {
     "style": "box",
     "lead": "musicbox",
     "voices": 5,
-    "renderMs": 1159,
+    "renderMs": 1164,
     "inWorker": true,
     "peakDb": -3.25,
     "rmsDb": -20,
-    "outputPeak": 0.145
+    "outputPeak": 0.141
    },
    {
     "style": "beat",
     "lead": "musicbox",
     "voices": 6,
-    "renderMs": 817,
+    "renderMs": 834,
     "inWorker": true,
     "peakDb": -3.61,
     "rmsDb": -20,
@@ -1940,17 +2105,17 @@
     "style": "piano",
     "lead": "piano",
     "voices": 4,
-    "renderMs": 1254,
+    "renderMs": 1580,
     "inWorker": true,
     "peakDb": -3.31,
     "rmsDb": -20,
-    "outputPeak": 0.14
+    "outputPeak": 0.152
    },
    {
     "style": "guitar",
     "lead": "guitar",
     "voices": 4,
-    "renderMs": 657,
+    "renderMs": 704,
     "inWorker": true,
     "peakDb": -2.78,
     "rmsDb": -20,
@@ -1960,27 +2125,27 @@
     "style": "guzheng",
     "lead": "guzheng",
     "voices": 4,
-    "renderMs": 868,
+    "renderMs": 913,
     "inWorker": true,
     "peakDb": -3.25,
     "rmsDb": -20,
-    "outputPeak": 0.224
+    "outputPeak": 0.228
    },
    {
     "style": "flute",
     "lead": "flute",
     "voices": 5,
-    "renderMs": 1770,
+    "renderMs": 1720,
     "inWorker": true,
     "peakDb": -5.91,
     "rmsDb": -20,
-    "outputPeak": 0.159
+    "outputPeak": 0.157
    },
    {
     "style": "orch",
     "lead": "glock",
     "voices": 6,
-    "renderMs": 1849,
+    "renderMs": 1838,
     "inWorker": true,
     "peakDb": -4.78,
     "rmsDb": -20,
@@ -1990,27 +2155,27 @@
     "style": "ambient",
     "lead": "glass",
     "voices": 4,
-    "renderMs": 1788,
+    "renderMs": 1831,
     "inWorker": true,
     "peakDb": -4.05,
     "rmsDb": -20,
-    "outputPeak": 0.156
+    "outputPeak": 0.191
    },
    {
     "style": "lofi",
     "lead": "epiano",
     "voices": 8,
-    "renderMs": 1336,
+    "renderMs": 1394,
     "inWorker": true,
     "peakDb": -4.35,
     "rmsDb": -20,
-    "outputPeak": 0.196
+    "outputPeak": 0.201
    },
    {
     "style": "marimba",
     "lead": "marimba",
     "voices": 7,
-    "renderMs": 866,
+    "renderMs": 1003,
     "inWorker": true,
     "peakDb": -2.53,
     "rmsDb": -20,
@@ -2020,7 +2185,7 @@
     "style": "chip",
     "lead": "chipLead",
     "voices": 7,
-    "renderMs": 662,
+    "renderMs": 757,
     "inWorker": true,
     "peakDb": -2.5,
     "rmsDb": -22.63,
@@ -2030,7 +2195,7 @@
     "style": "synth",
     "lead": "sawPluck",
     "voices": 8,
-    "renderMs": 2177,
+    "renderMs": 2807,
     "inWorker": true,
     "peakDb": -3.14,
     "rmsDb": -20,
@@ -2088,36 +2253,51 @@
    }
   },
   "retryMs": {
-   "clickToFirstFrameOfNewRun": 163,
-   "resetCodeOnly": 0.7
+   "clickToFirstFrameOfNewRun": 154,
+   "resetCodeOnly": 0.8
   },
   "tapTendency": {
    "injectedLateMs": 60,
-   "measuredMedianMs": 60.9,
-   "afterCompensationMs": 0.1
+   "measuredMedianMs": 61.1,
+   "afterCompensationMs": -0.1
   },
   "calibration": {
    "tapsSentLateByMs": 80,
-   "measuredMedianMs": 84,
+   "measuredMedianMs": 87,
    "browserReportedOutputLatencyMs": 32,
-   "resultText": "中位偏移 84 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 52 ms"
+   "resultText": "中位偏移 87 ms（离散 ±0 ms，有效 10 次） → 音频延迟补偿 55 ms"
   },
   "retries": {
    "samples": [
     {
      "geometries": 109,
      "textures": 9,
-     "heapMB": 73.8
+     "heapMB": 75.3
     },
     {
      "geometries": 109,
      "textures": 9,
-     "heapMB": 76.9
+     "heapMB": 79.1
     },
     {
      "geometries": 109,
      "textures": 9,
-     "heapMB": 70.7
+     "heapMB": 74.4
+    },
+    {
+     "geometries": 109,
+     "textures": 9,
+     "heapMB": 76.3
+    },
+    {
+     "geometries": 109,
+     "textures": 9,
+     "heapMB": 80.3
+    },
+    {
+     "geometries": 109,
+     "textures": 9,
+     "heapMB": 73.6
     },
     {
      "geometries": 109,
@@ -2127,33 +2307,18 @@
     {
      "geometries": 109,
      "textures": 9,
-     "heapMB": 72.3
-    },
-    {
-     "geometries": 109,
-     "textures": 9,
-     "heapMB": 68.5
-    },
-    {
-     "geometries": 109,
-     "textures": 9,
-     "heapMB": 67.9
-    },
-    {
-     "geometries": 109,
-     "textures": 9,
-     "heapMB": 69.4
+     "heapMB": 73
     }
    ],
    "clickToFirstFrameMs": [
-    171,
-    169,
-    171,
-    172,
-    171,
-    175,
-    169,
-    164
+    157,
+    156,
+    158,
+    158,
+    208,
+    154,
+    155,
+    157
    ]
   },
   "levelSwitches": [
@@ -2161,238 +2326,238 @@
     "id": "estuary",
     "geometries": 68,
     "textures": 11,
-    "heapMB": 122,
-    "loadMs": 3424
+    "heapMB": 122.2,
+    "loadMs": 3820
    },
    {
     "id": "archive",
     "geometries": 67,
     "textures": 9,
-    "heapMB": 121.8,
-    "loadMs": 3198
+    "heapMB": 121.9,
+    "loadMs": 3456
    },
    {
     "id": "starlight",
     "geometries": 54,
     "textures": 7,
-    "heapMB": 125.4,
-    "loadMs": 2716
+    "heapMB": 125.6,
+    "loadMs": 3325
    },
    {
     "id": "jasmine",
     "geometries": 66,
     "textures": 9,
-    "heapMB": 116.4,
-    "loadMs": 3563
+    "heapMB": 116.5,
+    "loadMs": 4230
    },
    {
     "id": "sleighbell",
     "geometries": 71,
     "textures": 8,
-    "heapMB": 116.7,
-    "loadMs": 3228
+    "heapMB": 116.9,
+    "loadMs": 3583
    },
    {
     "id": "ode",
     "geometries": 55,
     "textures": 6,
-    "heapMB": 110.4,
-    "loadMs": 2673
+    "heapMB": 110.6,
+    "loadMs": 3391
    },
    {
     "id": "farewell",
     "geometries": 53,
     "textures": 6,
-    "heapMB": 114.3,
-    "loadMs": 2740
+    "heapMB": 114.4,
+    "loadMs": 3053
    },
    {
     "id": "elise",
     "geometries": 44,
     "textures": 6,
-    "heapMB": 113.7,
-    "loadMs": 2531
-   },
-   {
-    "id": "mountain",
-    "geometries": 56,
-    "textures": 6,
-    "heapMB": 116.4,
-    "loadMs": 2817
-   },
-   {
-    "id": "bazaar",
-    "geometries": 82,
-    "textures": 10,
-    "heapMB": 109.1,
-    "loadMs": 3716
-   },
-   {
-    "id": "conservatory",
-    "geometries": 97,
-    "textures": 9,
-    "heapMB": 109.8,
-    "loadMs": 3978
-   },
-   {
-    "id": "estuary",
-    "geometries": 68,
-    "textures": 11,
-    "heapMB": 123.7,
-    "loadMs": 3558
-   },
-   {
-    "id": "archive",
-    "geometries": 67,
-    "textures": 9,
-    "heapMB": 123.2,
-    "loadMs": 3213
-   },
-   {
-    "id": "starlight",
-    "geometries": 54,
-    "textures": 7,
-    "heapMB": 126.6,
-    "loadMs": 3051
-   },
-   {
-    "id": "jasmine",
-    "geometries": 66,
-    "textures": 9,
-    "heapMB": 117.4,
-    "loadMs": 3774
-   },
-   {
-    "id": "sleighbell",
-    "geometries": 71,
-    "textures": 8,
-    "heapMB": 117.6,
-    "loadMs": 3187
-   },
-   {
-    "id": "ode",
-    "geometries": 55,
-    "textures": 6,
-    "heapMB": 111.3,
+    "heapMB": 113.8,
     "loadMs": 2932
    },
    {
-    "id": "farewell",
-    "geometries": 53,
-    "textures": 6,
-    "heapMB": 115.2,
-    "loadMs": 2892
-   },
-   {
-    "id": "elise",
-    "geometries": 44,
-    "textures": 6,
-    "heapMB": 114.4,
-    "loadMs": 2713
-   },
-   {
     "id": "mountain",
     "geometries": 56,
     "textures": 6,
-    "heapMB": 117,
-    "loadMs": 2821
+    "heapMB": 116.6,
+    "loadMs": 3066
    },
    {
     "id": "bazaar",
     "geometries": 82,
     "textures": 10,
-    "heapMB": 109.8,
-    "loadMs": 3698
+    "heapMB": 109.3,
+    "loadMs": 3963
    },
    {
     "id": "conservatory",
     "geometries": 97,
     "textures": 9,
-    "heapMB": 110.3,
-    "loadMs": 3809
+    "heapMB": 109.9,
+    "loadMs": 4334
    },
    {
     "id": "estuary",
     "geometries": 68,
     "textures": 11,
-    "heapMB": 124.2,
-    "loadMs": 3463
+    "heapMB": 123.9,
+    "loadMs": 4028
    },
    {
     "id": "archive",
     "geometries": 67,
     "textures": 9,
-    "heapMB": 123.7,
-    "loadMs": 3205
+    "heapMB": 123.4,
+    "loadMs": 3657
    },
    {
     "id": "starlight",
     "geometries": 54,
     "textures": 7,
-    "heapMB": 127.1,
-    "loadMs": 2832
+    "heapMB": 126.8,
+    "loadMs": 3588
+   },
+   {
+    "id": "jasmine",
+    "geometries": 66,
+    "textures": 9,
+    "heapMB": 117.6,
+    "loadMs": 4431
+   },
+   {
+    "id": "sleighbell",
+    "geometries": 71,
+    "textures": 8,
+    "heapMB": 117.8,
+    "loadMs": 3840
+   },
+   {
+    "id": "ode",
+    "geometries": 55,
+    "textures": 6,
+    "heapMB": 111.4,
+    "loadMs": 3500
+   },
+   {
+    "id": "farewell",
+    "geometries": 53,
+    "textures": 6,
+    "heapMB": 115.3,
+    "loadMs": 3131
+   },
+   {
+    "id": "elise",
+    "geometries": 44,
+    "textures": 6,
+    "heapMB": 114.5,
+    "loadMs": 3016
+   },
+   {
+    "id": "mountain",
+    "geometries": 56,
+    "textures": 6,
+    "heapMB": 117.1,
+    "loadMs": 3190
+   },
+   {
+    "id": "bazaar",
+    "geometries": 82,
+    "textures": 10,
+    "heapMB": 109.9,
+    "loadMs": 3990
+   },
+   {
+    "id": "conservatory",
+    "geometries": 97,
+    "textures": 9,
+    "heapMB": 110.5,
+    "loadMs": 4453
+   },
+   {
+    "id": "estuary",
+    "geometries": 68,
+    "textures": 11,
+    "heapMB": 124.4,
+    "loadMs": 4105
+   },
+   {
+    "id": "archive",
+    "geometries": 67,
+    "textures": 9,
+    "heapMB": 123.8,
+    "loadMs": 3617
+   },
+   {
+    "id": "starlight",
+    "geometries": 54,
+    "textures": 7,
+    "heapMB": 127.2,
+    "loadMs": 3353
    },
    {
     "id": "jasmine",
     "geometries": 66,
     "textures": 9,
     "heapMB": 118,
-    "loadMs": 3719
+    "loadMs": 4239
    },
    {
     "id": "sleighbell",
     "geometries": 71,
     "textures": 8,
-    "heapMB": 117.9,
-    "loadMs": 3146
+    "heapMB": 118.2,
+    "loadMs": 3715
    },
    {
     "id": "ode",
     "geometries": 55,
     "textures": 6,
-    "heapMB": 111.7,
-    "loadMs": 2956
+    "heapMB": 111.8,
+    "loadMs": 3493
    },
    {
     "id": "farewell",
     "geometries": 53,
     "textures": 6,
-    "heapMB": 115.5,
-    "loadMs": 2609
+    "heapMB": 115.6,
+    "loadMs": 2917
    },
    {
     "id": "elise",
     "geometries": 44,
     "textures": 6,
-    "heapMB": 114.7,
-    "loadMs": 2640
+    "heapMB": 114.8,
+    "loadMs": 2867
    },
    {
     "id": "mountain",
     "geometries": 56,
     "textures": 6,
-    "heapMB": 117.4,
-    "loadMs": 2735
+    "heapMB": 117.5,
+    "loadMs": 3234
    },
    {
     "id": "bazaar",
     "geometries": 82,
     "textures": 10,
-    "heapMB": 110.2,
-    "loadMs": 3758
+    "heapMB": 110.3,
+    "loadMs": 3956
    },
    {
     "id": "conservatory",
     "geometries": 97,
     "textures": 9,
-    "heapMB": 110.8,
-    "loadMs": 4090
+    "heapMB": 110.9,
+    "loadMs": 4436
    }
   ]
  },
- "finishedAt": "2027-01-01T01:58:24.088Z",
+ "finishedAt": "2027-01-02T03:28:19.382Z",
  "summary": {
-  "total": 305,
+  "total": 338,
   "failed": 0
  }
 }
