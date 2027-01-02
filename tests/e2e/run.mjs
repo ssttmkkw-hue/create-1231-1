@@ -741,10 +741,108 @@ const tests = {
   },
 
   // ------------------------------------------------------------------ the map and camera test field
+  /** The map lab's third axis: the scene itself takes part (assembled road, drops and jumps, corner angles, a curving route). */
+  async scenes() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
+    await page.click('#open-maplab');
+    await page.waitForSelector('#maplab');
+    const settled = async () => {
+      await page.waitForFunction(() => {
+        const x = window.__maplab?.snapshot();
+        return x && !x.measuring && x.measure;
+      });
+      return page.evaluate(() => window.__maplab.snapshot());
+    };
+    const pick = async (kind, id) => {
+      await page.click(`[data-pick="${kind}:${id}"]`);
+      return settled();
+    };
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await waitState(page, ['paused']);
+      await page.click('#pause-exit');
+      await page.waitForSelector('#maplab');
+    };
+    await pick('occl', 'none');
+    await pick('cam', 'fixed');
+    const flat = await pick('scene', 'flat');
+    check('scenes: the baseline changes nothing', flat.scene.changes === 0 && flat.scene.jumps === 0 && flat.scene.tiles === false, JSON.stringify(flat.scene));
+    const steps = await pick('scene', 'steps');
+    const line = await page.textContent('#maplab-measure');
+    const now = await page.textContent('#maplab-now');
+    check('scenes: drops are planned on the chosen route and named under the choice', steps.scene.jumps === 4 && steps.scene.tiles && /跳跃 4/.test(line) && /F4/.test(now), `${line} | ${now}`);
+    await page.click('#maplab-scene-strength [data-value="3"]');
+    const more = await settled();
+    check('scenes: a stronger setting plans more drops', more.scene.jumps > steps.scene.jumps, `${steps.scene.jumps} -> ${more.scene.jumps}`);
+    await page.click('#maplab-scene-strength [data-value="2"]');
+    await settled();
+    await page.click('[data-vote="F4:1"]');
+    check('scenes: votes on scene experiments join the summary', /👍 F4/.test(await page.inputValue('#maplab-feedback')), '');
+    const chart = await chartOf(page, 'ode');
+    const sec = (beat) => chart.beatZeroSec + (beat * 60) / chart.tempoMap[0].bpm;
+
+    // every experiment once, each with a camera; watch it play itself
+    const PAIRS = [['rise', 'fixed'], ['fall', 'sections'], ['sides', 'fixed'], ['steps', 'fixed'], ['hills', 'crane'], ['angles', 'fixed'], ['curve', 'fixed'], ['mix', 'crane']];
+    for (const [scene, cam] of PAIRS) {
+      await pick('scene', scene);
+      await pick('cam', cam);
+      await page.click('#maplab-demo');
+      await page.waitForSelector('#begin', { timeout: 60000 });
+      const r = await waitState(page, ['ready']);
+      await page.click('#begin');
+      await waitState(page, ['playing']);
+      const t = r.trial ?? {};
+      if (t.sceneBends !== r.bends) throw new Error(`the shader has ${r.bends} bends, the plan ${t.sceneBends}`);
+      const jumpy = scene === 'steps' || scene === 'mix';
+      let top = 0;
+      let low = 0;
+      let turned = 0;
+      let s = null;
+      const done = () => (jumpy ? top > 0.3 && low < -1.5 : scene === 'hills' ? low < -0.8 : scene === 'curve' ? turned > 6 : true);
+      // the first change comes with the second phrase at the earliest; a drop needs a long straight after that
+      const until = sec(jumpy ? 56 : scene === 'hills' || scene === 'curve' ? 40 : 12);
+      const t0 = Date.now();
+      // sample the run: the head leaves the road over a gap, the camera goes down after it, a curving route turns the camera
+      while (Date.now() - t0 < 150000) {
+        s = await snap(page);
+        top = Math.max(top, s.trial?.lift ?? 0);
+        low = Math.min(low, s.trial?.focusY ?? 0);
+        turned = Math.max(turned, Math.abs(s.camera.yawDeg));
+        if (s.state !== 'playing' || s.song >= until) break;
+        if (s.song >= sec(12) && done()) break;
+        await page.waitForTimeout(40);
+      }
+      const built =
+        scene === 'rise' || scene === 'fall' || scene === 'sides'
+          ? t.sceneTiles > 100 && t.sceneBends === 0
+          : scene === 'steps'
+            ? t.sceneTiles > 100 && t.sceneJumps === 4
+            : scene === 'hills'
+              ? t.sceneTiles > 100 && t.sceneBends >= 3 && t.sceneJumps === 0
+              : scene === 'mix'
+                ? t.sceneTiles > 100 && t.sceneJumps === 2 && t.sceneBends > 2
+                : t.sceneTiles === 0 && t.sceneBends >= 3;
+      const moved = done();
+      check(
+        `scenes/${scene}+${cam}: builds and plays itself${jumpy ? ', the head jumps the gap and the camera follows it down' : scene === 'curve' ? ', the camera turns with the route' : scene === 'hills' ? ', the camera follows the slope' : ''}`,
+        built && moved && t.scene === scene && t.cam === cam && s.state === 'playing' && s.alive && r.practice,
+        `${JSON.stringify({ tiles: t.sceneTiles, bends: t.sceneBends, jumps: t.sceneJumps })} lift=${top.toFixed(2)} focusY=${low.toFixed(2)} yaw=${turned.toFixed(1)} state=${s.state}`,
+      );
+      await shot(page, `scene-${scene}-${cam}-portrait`);
+      await leave();
+    }
+
+    // after a bent level the picture is flat again
+    const after = await snap(page);
+    check('scenes: leaving the level unbends the world', after.bends === 0, `bends=${after.bends}`);
+    check('scenes: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+  },
+
   async maplab() {
     const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
     const OCCL = ['none', 'bridge', 'arch', 'house', 'roof', 'cutaway', 'glass', 'pillars', 'walls', 'dark', 'reveal', 'decoy'];
-    const CAMS = ['fixed', 'sections', 'swing', 'cut', 'turn', 'low', 'high', 'zoom', 'orbit', 'drift', 'ahead', 'pulse'];
+    const CAMS = ['fixed', 'sections', 'swing', 'cut', 'turn', 'low', 'high', 'zoom', 'orbit', 'drift', 'ahead', 'pulse', 'crane'];
     const settled = async () => {
       await page.waitForFunction(() => {
         const x = window.__maplab?.snapshot();
@@ -768,11 +866,12 @@ const tests = {
     const counts = await page.evaluate(() => ({
       occl: document.querySelectorAll('[data-pick^="occl:"]').length,
       cam: document.querySelectorAll('[data-pick^="cam:"]').length,
+      scene: document.querySelectorAll('[data-pick^="scene:"]').length,
       tiers: document.querySelectorAll('.lab-tier').length,
       texts: [...document.querySelectorAll('.lab-card')].every((c) => c.querySelectorAll('p').length === 3 && [...c.querySelectorAll('p')].every((x) => x.textContent.length > 8)),
       levels: document.querySelectorAll('#maplab-levels button').length,
     }));
-    check('maplab: twelve ways to hide the road and twelve cameras, each with method, technique and what to watch for', counts.occl === 12 && counts.cam === 12 && counts.tiers === 24 && counts.texts && counts.levels === 3, JSON.stringify(counts));
+    check('maplab: twelve ways to hide the road, thirteen cameras and nine scene experiments, each with method, technique and what to watch for', counts.occl === 12 && counts.cam === 13 && counts.scene === 9 && counts.tiers === 34 && counts.texts && counts.levels === 3, JSON.stringify(counts));
     await shot(page, 'maplab-portrait');
 
     // the numbers under the choice come from rays cast in the page

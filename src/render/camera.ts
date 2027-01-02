@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bendAt, bendEvents, bendPoint } from './bend';
 import { fromUV, type RouteProfile } from '../core/profile';
 
 const S = Math.SQRT1_2;
@@ -38,6 +39,8 @@ export interface CameraStyle {
   drift?: { units: number; periodSec: number };
   /** Keep the head at the same place on the screen while the camera is rotated (the focus moves with the view). */
   anchor?: boolean;
+  /** In a bent world (see bend.ts): turn with the heading of the route by this fraction of its angle. */
+  follow?: number;
   /** The camera leans in on every beat by this fraction of its distance. */
   pulse?: { amount: number; beatAt: (song: number) => number };
 }
@@ -64,6 +67,10 @@ export const FRAMING = {
 export class CameraRig {
   readonly camera = new THREE.PerspectiveCamera(46, 1, 0.5, 400);
   readonly focus = new THREE.Vector3();
+  /** The focus in the flat level, before the world is bent: what the shadow camera is aimed at. */
+  readonly flat = new THREE.Vector3();
+  private bendY = 0;
+  private bendSnap = true;
   private aspect = 1;
   private pitch = 0.9;
   private dist = 30;
@@ -127,6 +134,7 @@ export class CameraRig {
   snap(): void {
     if (this.camera.view) this.camera.clearViewOffset();
     this.initialised = false;
+    this.bendSnap = true;
     this.outroT = 0;
     this.yaw = 0;
   }
@@ -144,7 +152,9 @@ export class CameraRig {
     const p = this.profile;
     const want = this.shotAt(song);
     const targetV = p.centerAt(u);
-    const span = p.spanAt(u) + 1.6;
+    const bent = bendEvents().length > 0;
+    // a wider zigzag needs a wider view
+    const span = p.spanAt(u) * (bent ? Math.max(1, bendAt(u).s) : 1) + 1.6;
     const targetZoom = THREE.MathUtils.clamp(span / this.fitHalfWidth(), 1, 1.55 / (this.shot.dist < 0.95 ? this.shot.dist : 1));
     if (!this.initialised) {
       this.vc = targetV;
@@ -186,6 +196,7 @@ export class CameraRig {
         dist *= 1 - st.pulse.amount * Math.exp(-5 * (b - Math.floor(b)));
       }
     }
+    if (bent && st.follow && !reducedMotion && mode !== 'preview') yaw += Math.atan(bendAt(u + ahead).k) * st.follow;
     const playYaw = yaw;
     if (mode === 'outro') {
       // Non-interactive: a slow reveal of the hero vista.
@@ -209,6 +220,15 @@ export class CameraRig {
     const ay = st.anchor && mode === 'play' ? this.yaw : 0;
     const [fx, fz] = fromUV(u + ahead * Math.cos(ay), this.vc + ahead * Math.sin(ay));
     this.focus.set(fx, 0, fz);
+    this.flat.copy(this.focus);
+    if (bent) {
+      // the picture is the flat level drawn through the bend: look where the focus is drawn.
+      // Height follows with a lag, so a drop is felt instead of cancelled out.
+      const b = bendPoint(fx, fz);
+      this.bendY = this.bendSnap ? b.dy : this.bendY + (b.dy - this.bendY) * (1 - Math.exp(-dt * 3.2));
+      this.focus.set(fx + b.dx, this.bendY, fz + b.dz);
+    } else this.bendY = 0;
+    this.bendSnap = false;
     let shift = 0;
     if (mode === 'outro' && this.hero) {
       // Settle on the hero vista, framed in the upper part of the screen above the result sheet.
@@ -217,7 +237,8 @@ export class CameraRig {
       const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
       const hHalf = Math.atan(Math.tan(vHalf) * this.aspect);
       const fit = Math.max((h.radius * 1.25) / Math.tan(hHalf), (h.height * 0.8) / Math.tan(vHalf));
-      this.heroFocus.set(h.x, h.height * 0.46, h.z);
+      const hb = bendPoint(h.x, h.z);
+      this.heroFocus.set(h.x + hb.dx, h.height * 0.46 + hb.dy, h.z + hb.dz);
       this.focus.lerp(this.heroFocus, e);
       dist = dist + (Math.min(fit, 60) - dist) * e;
       pitch = pitch + (THREE.MathUtils.degToRad(17) - pitch) * e;

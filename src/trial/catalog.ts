@@ -4,6 +4,7 @@
  */
 import { CAM_IDS, type CamId } from './cameras';
 import { OCCL_IDS, type OcclId } from './plan';
+import { SCENE_IDS, type SceneId } from './scene';
 
 export type L = { zh: string; en: string };
 /** base = the comparison; mid = a candidate for medium levels; care = use sparingly; hard = hard levels only. */
@@ -261,15 +262,99 @@ const E: Omit<TrialEntry<CamId>, 'code'>[] = [
     watch: { zh: '节拍感更强，还是干扰。', en: 'Does it strengthen the beat or get in the way?' },
     tier: 'care',
   },
+  {
+    id: 'crane',
+    name: { zh: '摇臂升降', en: 'Crane up and down' },
+    method: { zh: '每个乐句开头镜头又低又近，到乐句中段慢慢升到又高又远，下一句开头再降回来。镜头一直在缓慢地动，但不转向。', en: 'Each phrase starts low and close; by its middle the camera has risen high and far, and it comes down again for the next. Always moving, never turning.' },
+    tech: { zh: '每句两个关键帧（句首：俯仰 −5° / −8° / −11°、距离 ×0.92 / ×0.86 / ×0.8；35% 处：+8° / +13° / +19°、×1.1 / ×1.18 / ×1.28），缓动速率降到 0.38/s，一个动作铺满半句。', en: 'Two keys per phrase (start: pitch −5° / −8° / −11°, distance ×0.92 / ×0.86 / ×0.8; at 35%: +8° / +13° / +19°, ×1.1 / ×1.18 / ×1.28), eased at 0.38/s so one move fills half a phrase.' },
+    watch: { zh: '比“每句换一次机位”更像电影镜头；低的时候前面看得少，注意会不会因此变难。', en: 'More like a film crane than one change per phrase; at the low end less road is in sight — does that make it harder?' },
+    tier: 'mid',
+  },
+];
+
+const F: Omit<TrialEntry<SceneId>, 'code'>[] = [
+  {
+    id: 'flat',
+    name: { zh: '不变（对照）', en: 'As it is (baseline)' },
+    method: { zh: '路是一整条、地面是平的、转角都是直角、路线一直朝一个方向。', en: 'One solid road, flat ground, right-angle corners, one direction all the way.' },
+    tech: { zh: '不加任何东西。', en: 'Nothing is added.' },
+    watch: { zh: '和下面几种比。', en: 'The comparison for the rest.' },
+    tier: 'base',
+  },
+  {
+    id: 'rise',
+    name: { zh: '路从下面升起来拼好', en: 'The road rises into place' },
+    method: { zh: '前方的路不是现成的：一块一块的路面从下方升上来，在方块到达之前拼好。离方块 1.1–1.7 秒的路已经是完整的。', en: 'The road ahead is not there yet: tiles come up from below and lock into place before the head arrives. What is 1.1–1.7 s ahead is always complete.' },
+    tech: { zh: '把通道切成约 1.4 长的路砖（每个点只属于一块），一张网格一次绘制。每块砖带自己的中心坐标，顶点着色器按“砖中心到前沿的距离”算进度：从 3 / 5 / 8 个单位以下升起，同时从一个点长到原大，落位时有一点过冲。前沿在方块前 9 / 7.5 / 6.5 个单位。判定用的还是原来的通道。', en: 'The corridor is cut into tiles about 1.4 long (every point in exactly one tile), one mesh, one draw call. Each tile carries its centre; the vertex shader turns “distance from tile centre to the front” into progress: up from 3 / 5 / 8 units below, growing from a point, with a small overshoot on arrival. The front runs 9 / 7.5 / 6.5 units ahead of the head. Collision still uses the level’s corridor.' },
+    watch: { zh: '这是“路是临时拼装的”那种感觉吗？强度只改变砖飞多远，不改变你能提前看到多少路。', en: 'Is this the “road assembled on the spot” feeling? Strength changes how far the tiles travel, not how early you see the road.' },
+    tier: 'mid',
+  },
+  {
+    id: 'fall',
+    name: { zh: '路从天上落下来', en: 'The road drops from the sky' },
+    method: { zh: '同上，但路砖从上方落下，砸到位。', en: 'As above, but the tiles fall from above and land in place.' },
+    tech: { zh: '同一套路砖，位移方向换成向上 3.6 / 6 / 9.6 个单位。', en: 'The same tiles, displaced upwards by 3.6 / 6 / 9.6 units instead.' },
+    watch: { zh: '落下来的砖会不会挡住前面的路。', en: 'Do the falling tiles get in the way of the view ahead?' },
+    tier: 'mid',
+  },
+  {
+    id: 'sides',
+    name: { zh: '路从两侧滑进来', en: 'The road slides in from both sides' },
+    method: { zh: '路砖一左一右交替从两边滑进来合拢。', en: 'Tiles slide in alternately from the left and the right and close up.' },
+    tech: { zh: '同一套路砖，沿屏幕左右方向位移 3 / 5 / 8 个单位，奇偶块方向相反，并略微下沉。', en: 'The same tiles, displaced sideways on screen by 3 / 5 / 8 units, odd and even tiles from opposite sides, slightly sunk.' },
+    watch: { zh: '和“升起”比哪种更好看；拼合的过程会不会让人误判路的位置。', en: 'Better or worse than rising? Does the closing movement mislead about where the road is?' },
+    tier: 'mid',
+  },
+  {
+    id: 'steps',
+    name: { zh: '落差与跳跃', en: 'Drops and jumps' },
+    method: { zh: '整个场景是一级一级往下的台地。路到崖边断开，方块自己飞出去、落到下一级继续走。全程最多 2 / 4 / 6 次（路线上够长的直道少时会更少），每次落差 2.2 / 3.4 / 4.6。只放在够长的直道中间，起跳和落地前后都没有要点的转角——跳跃不需要任何操作。', en: 'The whole scene steps down in terraces. The road stops at the edge, the head flies off by itself and lands on the next level. Up to 2 / 4 / 6 times (fewer on a route with few long straights), 2.2 / 3.4 / 4.6 down each. Only in the middle of a long straight, with no corner to tap around take-off or landing: a jump needs no input.' },
+    tech: { zh: '规则层完全不变（路线、通道、判定还是平的）。画面上所有顶点按“沿行进方向的距离”整体下移（顶点着色器里的阶跃函数，见 render/bend.ts）：地面、景物、路、方块、尾迹一起下去，所以不用给每个系统加高度。崖边前 0.95、后 0.6–0.85 个单位的路和尾迹在片元着色器里丢弃，形成缺口；方块在缺口上方的抛物线由同一组参数在脚本里算出。镜头的高度跟随有 0.3 秒左右的滞后，落下去的一瞬间能感觉到。', en: 'The rules do not change at all (route, corridor and collision stay flat). In the picture every vertex is lowered by a step function of its distance along the journey (vertex shader, see render/bend.ts): ground, scenery, road, head and trail go down together, so no system needs a height of its own. Road and trail are discarded 0.95 before and 0.6–0.85 after the edge to make the gap; the head’s arc over it is computed in script from the same numbers. The camera follows the height with about 0.3 s of lag, so the drop is felt.' },
+    watch: { zh: '跳的那一下有没有“哇”的感觉；会不会打断节奏；落差大小哪档合适。从后上方看不到崖面，所以崖下的地面加了一条阴影、崖边加了一点亮边来表示高差。', en: 'Is there a “whoa” in the jump? Does it break the rhythm? Which height feels right? From behind and above the cliff face cannot be seen, so the ground below the edge is shaded and the edge catches a little light.' },
+    tier: 'mid',
+  },
+  {
+    id: 'hills',
+    name: { zh: '缓坡起伏', en: 'Rolling slopes' },
+    method: { zh: '地面不再是一马平川：每个乐句下坡或上坡 1.6 / 2.6 / 3.8，坡长约 10 个单位。没有缺口，不跳。', en: 'The ground is no longer dead flat: every phrase it slopes down or up by 1.6 / 2.6 / 3.8 over about 10 units. No gaps, no jumps.' },
+    tech: { zh: '同一个着色器函数，只是阶跃的过渡宽度从 0.35 拉到 10。路改用路砖绘制，这样每 1.4 个单位就有顶点贴合坡面。', en: 'The same shader function with the step’s width stretched from 0.35 to 10. The road is drawn as tiles so it has vertices every 1.4 units to follow the slope.' },
+    watch: { zh: '最温和的“有高低”。和落差跳跃相比，够不够有变化。', en: 'The gentlest form of height. Is it enough of a change compared with drops?' },
+    tier: 'mid',
+  },
+  {
+    id: 'angles',
+    name: { zh: '转角不是 90°', en: 'Corners that are not 90°' },
+    method: { zh: '按乐句换“折线的张开程度”：一句是平缓的折线（转角 77° / 70° / 62°，路更直），一句回到直角，一句是更尖的折线（103° / 109° / 116°），如此循环。点击的时间点完全不变。', en: 'The zigzag opens and closes by phrase: one with gentle corners (77° / 70° / 62° of turn, a straighter road), one back to right angles, one with sharper corners (103° / 109° / 116°), and round again. The tap times do not change at all.' },
+    tech: { zh: '同一个着色器里的“横向缩放”：画面上每个点到路线中轴的横向距离乘以 0.8 / 0.7 / 0.6 或 1.25 / 1.4 / 1.6，在乐句交界的 6 个单位内平滑过渡。因为是连续的一一映射，“在不在路上”和规则层一致。代价：景物也一起被横向压扁或拉宽（正式做关卡时景物应当按映射后的位置摆放而不变形）；尖折线时方块在屏幕上跑得更快。', en: 'A sideways scale in the same shader: every point’s sideways distance from the route’s axis is multiplied by 0.8 / 0.7 / 0.6 or 1.25 / 1.4 / 1.6, blended over 6 units at phrase boundaries. Being a continuous one-to-one map, “on the road” means the same as in the rules. The cost: scenery is squeezed or stretched with it (a real level would place scenery at the mapped position, undeformed), and on the sharp zigzag the head moves faster on screen.' },
+    watch: { zh: '平缓折线是不是更“流畅”，尖折线是不是更“急”；景物变形看不看得出来。', en: 'Does the gentle zigzag flow and the sharp one feel urgent? Is the squeezed scenery noticeable?' },
+    tier: 'mid',
+  },
+  {
+    id: 'curve',
+    name: { zh: '路线拐弯（不再一直朝一个方向）', en: 'A route that curves' },
+    method: { zh: '整条路线每个乐句向左或向右偏转 12° / 20° / 27°，像一条蛇形的大弯；镜头跟着转过去 70%。', en: 'The whole route veers left or right by 12° / 20° / 27° every phrase, in long S-curves; the camera turns 70% of the way with it.' },
+    tech: { zh: '同一个着色器里的“横向偏移”：中轴的斜率在乐句交界的 12 个单位内平滑变化，偏移量是它的积分。镜头样式 follow = 0.7（偏转角 = 中轴方向角 × 0.7）。弯折后视锥裁剪按原位置会出错，试验场里直接关掉了裁剪。', en: 'A sideways offset in the same shader: the slope of the axis changes smoothly over 12 units at phrase boundaries, the offset is its integral. Rig style follow = 0.7 (rotation = heading × 0.7). Frustum culling by the flat positions would be wrong, so the test field turns culling off.' },
+    watch: { zh: '有没有“在一个更大的地方旅行”的感觉；镜头跟着转会不会晕。', en: 'Does it feel like travelling through a larger place? Is the turning camera queasy?' },
+    tier: 'mid',
+  },
+  {
+    id: 'mix',
+    name: { zh: '合在一起（像一关那样）', en: 'All together (as a level would)' },
+    method: { zh: '每样来一点：路升起来拼好；第一个乐句折线变缓，之后恢复并开始拐弯；中途有 1 / 2 / 3 次落差跳跃。', en: 'A little of each: the road rises into place; the zigzag eases for a phrase, then returns and the route starts to curve; 1 / 2 / 3 drops on the way.' },
+    tech: { zh: '上面几项的参数取较小的值叠加（拼装位移 2.5 / 4 / 6，缩放 0.85 / 0.75 / 0.65，偏转 9° / 15° / 20°，落差 2.2 / 3 / 3.8）。最多 8 个变化点。', en: 'The items above at smaller values, combined (tile travel 2.5 / 4 / 6, scale 0.85 / 0.75 / 0.65, heading 9° / 15° / 20°, drops 2.2 / 3 / 3.8). Eight change points at most.' },
+    watch: { zh: '这是最接近“朋友分享版里一关的样子”的一项：变化够不够、会不会太乱。', en: 'The closest to what a level of the friends edition might look like: enough variety, or too busy?' },
+    tier: 'mid',
+  },
 ];
 
 export const TRIAL = {
   occl: D.map((e, i) => ({ ...e, code: `D${i}` })) as TrialEntry<OcclId>[],
   cams: E.map((e, i) => ({ ...e, code: `E${i}` })) as TrialEntry<CamId>[],
+  scenes: F.map((e, i) => ({ ...e, code: `F${i}` })) as TrialEntry<SceneId>[],
 };
 
 /** The three simple levels the experiments run on. */
 export const TRIAL_LEVELS = ['ode', 'farewell', 'elise'] as const;
 
 // the lists must cover every id exactly once, in the plan's order
-if (TRIAL.occl.map((e) => e.id).join() !== OCCL_IDS.join() || TRIAL.cams.map((e) => e.id).join() !== CAM_IDS.join()) throw new Error('trial catalog out of step with the plans');
+if (TRIAL.occl.map((e) => e.id).join() !== OCCL_IDS.join() || TRIAL.cams.map((e) => e.id).join() !== CAM_IDS.join() || TRIAL.scenes.map((e) => e.id).join() !== SCENE_IDS.join()) throw new Error('trial catalog out of step with the plans');

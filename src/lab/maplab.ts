@@ -11,6 +11,7 @@ import { CAM_IDS, planCamera, type CamId } from '../trial/cameras';
 import { TIER_TEXT, TRIAL, TRIAL_LEVELS, type L, type TrialEntry } from '../trial/catalog';
 import { measure, type Visibility } from '../trial/measure';
 import { OCCL_IDS, planOcclusion, type OcclId, type Strength } from '../trial/plan';
+import { SCENE_IDS, planScene, type SceneId } from '../trial/scene';
 
 type Lang = 'zh' | 'en';
 type Child = Node | string | null | undefined | false;
@@ -42,6 +43,13 @@ const TEXT = {
   level: { zh: '用哪一关的路线', en: 'Route to use' },
   occl: { zh: '遮挡与隐藏（D）', en: 'Hiding the road (D)' },
   cams: { zh: '镜头（E）', en: 'Camera (E)' },
+  scenes: { zh: '场景互动（F）', en: 'The scene takes part (F)' },
+  scenesNote: {
+    zh: '这一组不是为了变难，而是让场景自己“动起来”：路是临时拼出来的、地面有落差、转角不一定是直角、路线会拐弯。规则层（路线、判定、点击时间）完全不变。做“落差”“转角”“拐弯”时射线测算不适用，下面的数字只按遮挡和镜头计算。',
+    en: 'This group is not about difficulty: the scene itself comes alive — a road put together on the spot, ground that drops, corners that are not right angles, a route that curves. The rules (route, collision, tap times) do not change. The ray counts below ignore these and cover occlusion and camera only.',
+  },
+  mScene: { zh: '场景变化点', en: 'scene changes' },
+  mJumps: { zh: '跳跃', en: 'jumps' },
   strength: { zh: '强度', en: 'Strength' },
   s1: { zh: '轻', en: 'Light' },
   s2: { zh: '中', en: 'Medium' },
@@ -86,6 +94,8 @@ interface MapLabState {
   occlStrength: Strength;
   cam: CamId;
   camStrength: Strength;
+  scene: SceneId;
+  sceneStrength: Strength;
   guide: boolean;
   votes: Record<string, 1 | -1>;
 }
@@ -93,7 +103,7 @@ interface MapLabState {
 const STORE = 'resonant-atlas.maplab';
 
 function loadState(): MapLabState {
-  const d: MapLabState = { level: 'ode', occl: 'bridge', occlStrength: 2, cam: 'sections', camStrength: 2, guide: false, votes: {} };
+  const d: MapLabState = { level: 'ode', occl: 'bridge', occlStrength: 2, cam: 'sections', camStrength: 2, scene: 'flat', sceneStrength: 2, guide: false, votes: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<MapLabState> | null;
     if (!raw) return d;
@@ -102,6 +112,8 @@ function loadState(): MapLabState {
     if ((CAM_IDS as readonly string[]).includes(raw.cam ?? '')) d.cam = raw.cam!;
     if ([1, 2, 3].includes(raw.occlStrength as number)) d.occlStrength = raw.occlStrength!;
     if ([1, 2, 3].includes(raw.camStrength as number)) d.camStrength = raw.camStrength!;
+    if ((SCENE_IDS as readonly string[]).includes(raw.scene ?? '')) d.scene = raw.scene!;
+    if ([1, 2, 3].includes(raw.sceneStrength as number)) d.sceneStrength = raw.sceneStrength!;
     if (typeof raw.guide === 'boolean') d.guide = raw.guide;
     if (raw.votes && typeof raw.votes === 'object') for (const [k, v] of Object.entries(raw.votes)) if (v === 1 || v === -1) d.votes[k] = v;
   } catch {
@@ -124,6 +136,7 @@ export class MapLab {
   private timer = 0;
   private lastMeasure: Visibility | null = null;
   private lastCount = 0;
+  private lastScene = { changes: 0, jumps: 0, tiles: false };
 
   constructor(
     private game: Game,
@@ -138,7 +151,7 @@ export class MapLab {
 
   /** State for the browser tests (`window.__maplab`). */
   snapshot() {
-    return { state: { ...this.state }, measure: this.lastMeasure, devices: this.lastCount, measuring: this.timer !== 0 };
+    return { state: { ...this.state }, measure: this.lastMeasure, devices: this.lastCount, scene: this.lastScene, measuring: this.timer !== 0 };
   }
 
   dispose(): void {
@@ -191,13 +204,13 @@ export class MapLab {
     return box;
   }
 
-  private list(entries: TrialEntry[], kind: 'occl' | 'cam'): HTMLElement {
+  private list(entries: TrialEntry[], kind: 'occl' | 'cam' | 'scene'): HTMLElement {
     const box = el('div', { class: 'lab-list' });
     const paint = () => {
       const s = this.state;
       box.replaceChildren(
         ...entries.map((e) => {
-          const selected = (kind === 'occl' ? s.occl : s.cam) === e.id;
+          const selected = (kind === 'occl' ? s.occl : kind === 'cam' ? s.cam : s.scene) === e.id;
           const vote = s.votes[e.code] ?? 0;
           const voteBtn = (v: 1 | -1, glyph: string, label: string) =>
             el(
@@ -222,7 +235,8 @@ export class MapLab {
           const select = () =>
             this.choose(() => {
               if (kind === 'occl') s.occl = e.id as OcclId;
-              else s.cam = e.id as CamId;
+              else if (kind === 'cam') s.cam = e.id as CamId;
+              else s.scene = e.id as SceneId;
             });
           const card = el(
             'div',
@@ -326,6 +340,14 @@ export class MapLab {
             (v) => (s.camStrength = v),
           ),
           this.list(TRIAL.cams, 'cam'),
+          el('h2', {}, this.t(TEXT.scenes)),
+          el('p', { class: 'lab-intro' }, this.t(TEXT.scenesNote)),
+          strengthRow(
+            'maplab-scene-strength',
+            () => s.sceneStrength,
+            (v) => (s.sceneStrength = v),
+          ),
+          this.list(TRIAL.scenes, 'scene'),
           el('h2', {}, this.t(TEXT.options)),
           guide,
           el('p', { class: 'lab-intro' }, this.t(TEXT.guideNote)),
@@ -340,8 +362,8 @@ export class MapLab {
     );
   }
 
-  private entries(): { occl: TrialEntry; cam: TrialEntry } {
-    return { occl: TRIAL.occl.find((e) => e.id === this.state.occl)!, cam: TRIAL.cams.find((e) => e.id === this.state.cam)! };
+  private entries(): { occl: TrialEntry; cam: TrialEntry; scene: TrialEntry } {
+    return { occl: TRIAL.occl.find((e) => e.id === this.state.occl)!, cam: TRIAL.cams.find((e) => e.id === this.state.cam)!, scene: TRIAL.scenes.find((e) => e.id === this.state.scene)! };
   }
 
   private strengthName(v: Strength): string {
@@ -352,7 +374,7 @@ export class MapLab {
     const s = this.state;
     const c = this.entries();
     const level = LEVELS.find((l) => l.id === s.level)?.name[this.lang] ?? s.level;
-    return `${c.occl.code} ${c.occl.name[this.lang]}·${this.strengthName(s.occlStrength)} + ${c.cam.code} ${c.cam.name[this.lang]}·${this.strengthName(s.camStrength)} @ ${level}`;
+    return `${c.occl.code} ${c.occl.name[this.lang]}·${this.strengthName(s.occlStrength)} + ${c.cam.code} ${c.cam.name[this.lang]}·${this.strengthName(s.camStrength)}${s.scene === 'flat' ? '' : ` + ${c.scene.code} ${c.scene.name[this.lang]}·${this.strengthName(s.sceneStrength)}`} @ ${level}`;
   }
 
   private refresh(): void {
@@ -364,7 +386,7 @@ export class MapLab {
 
   private paintFeedback(): void {
     const s = this.state;
-    const all = [...TRIAL.occl, ...TRIAL.cams];
+    const all = [...TRIAL.occl, ...TRIAL.cams, ...TRIAL.scenes];
     const pick = (v: 1 | -1) => all.filter((e) => s.votes[e.code] === v).map((e) => `${e.code} ${e.name[this.lang]}`);
     const liked = pick(1);
     const disliked = pick(-1);
@@ -390,8 +412,10 @@ export class MapLab {
           const profile = buildProfile(route);
           const occl = planOcclusion(s.occl, s.occlStrength, chart, route, profile);
           const m = measure(route, profile, occl, planCamera(s.cam, s.camStrength, chart, route));
+          const scene = planScene(s.scene, s.sceneStrength, chart, route, profile);
           this.lastMeasure = m;
           this.lastCount = occl.count;
+          this.lastScene = { changes: scene.count, jumps: scene.jumps, tiles: scene.tileRoad };
           this.timer = 0;
           const pct = (x: number) => `${Math.round(x * 100)}%`;
           const parts = [
@@ -402,6 +426,8 @@ export class MapLab {
             `${this.t(TEXT.mAhead)} ${m.cornersAhead.toFixed(1)}`,
             m.maxYawDeg > 0.5 ? `${this.t(TEXT.mYaw)} ${Math.round(m.maxYawDeg)}°` : '',
             m.cuts ? `${this.t(TEXT.mCuts)} ${m.cuts}` : '',
+            scene.count ? `${this.t(TEXT.mScene)} ${scene.count}` : '',
+            scene.jumps ? `${this.t(TEXT.mJumps)} ${scene.jumps}` : '',
           ].filter(Boolean);
           this.measureEl.replaceChildren(el('span', { class: 'lab-stats' }, parts.join(' · ')), el('span', {}, `（${this.t(TEXT.rays)}）`));
         },
@@ -416,7 +442,7 @@ export class MapLab {
 
   private async start(demo: boolean): Promise<void> {
     const s = this.state;
-    const spec: TrialSpec = { levelId: s.level, occl: s.occl, occlStrength: s.occlStrength, cam: s.cam, camStrength: s.camStrength, guide: s.guide, demo };
+    const spec: TrialSpec = { levelId: s.level, occl: s.occl, occlStrength: s.occlStrength, cam: s.cam, camStrength: s.camStrength, scene: s.scene, sceneStrength: s.sceneStrength, guide: s.guide, demo };
     this.buttons.demo.disabled = this.buttons.play.disabled = true;
     this.statusEl.textContent = this.t(TEXT.loading);
     this.game.trial = spec;

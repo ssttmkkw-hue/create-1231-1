@@ -63,10 +63,27 @@ technique, playable automatically, by hand, or inside the real level. See `docs/
 每一项的说明和实测表见 [`docs/map-lab.md`](docs/map-lab.md)。**这些变体同样没有人玩过**——试验场就是为了让人来试，
 试出来效果好的再用到以后的中等难度关卡里。
 
+第 7 轮给试验场加了第三组 **F · 场景互动**（F0–F8）和一种镜头（E12 摇臂升降）：路从下面升起 / 从天上落下 / 从两侧滑入拼好，
+落差与跳跃，缓坡，不是 90° 的转角，会拐弯的路线，以及把它们合在一起的一项。这一组不是为了变难：规则层（路线、判定、点击时间）
+一个数都不改，画面是把平的关卡通过顶点着色器里一个连续的一一映射画出来（`src/render/bend.ts`）；跳跃不需要操作。
+
 The **map lab** (title screen, or `?maplab`) tries occlusion and camera work on a route you already know:
 12 ways of hiding the road and 12 cameras at three strengths each, in any combination, as a demo that plays
 itself or in practice mode. The route, the judging and the music never change. Ray-cast visibility numbers
 are shown live; see `docs/map-design-research.md` and `docs/map-lab.md`.
+Round 7 adds a third group, **F: the scene takes part** — a road that assembles itself ahead of the head, drops
+and jumps, slopes, corners that are not 90°, a route that curves — and a crane camera. None of it changes a
+rule: the level stays flat for route, collision and timing, and is drawn through a one-to-one map in the vertex
+shader (`src/render/bend.ts`).
+
+### 候选曲试听 Candidate tunes（第 7 轮）
+
+标题页的 **🎼 候选曲试听**（或 `?tunes`）：十首耳熟能详、没有版权问题的旋律，按现在的音乐风格（清脆的主音色 + 淡淡的分解和弦）
+合成，可以逐首播放、下载 WAV、点 👍 / 👎。`npm run tunes` 会把它们渲染成音频并压成 MP3（`build/tunes/`）。
+五首对着公开乐谱核对过，五首凭记忆写出，见 [`docs/candidate-tunes.md`](docs/candidate-tunes.md)。**没有人听过这些音频。**
+
+同一轮里：拾取物弹的音改成了“当时和弦里的音”（原来是重复上一个旋律音），见 `src/audio/music.ts` 的 `chordAt` / `pickupPitch`。
+“朋友分享版”8 关的规划草案见 [`docs/friends-edition-plan.md`](docs/friends-edition-plan.md)。
 
 前三关旋律为原创；第 4–11 关用公有领域的旋律（1761 年、清代民歌、1857 年、1824 年、1851 年、约 1810 年、1875 年、约 1783 年），出处见 [`docs/assets.md`](docs/assets.md)。
 谱面、编曲、3D 模型、贴图与界面均为本项目所作并由脚本程序化生成；不含任何第三方录音或素材，
@@ -195,7 +212,7 @@ src/core/      与渲染无关的玩法内核：谱面类型、节拍、路线�
 src/audio/     乐谱合成器（synth.ts，纯函数）、合成乐器（instruments.ts：弦模型、调频、减法、芯片波形、吹管、鼓）、后台线程渲染、点击弹音、Web Audio 传输（单一音频时钟、暂停续播、延迟补偿）
 src/render/    Three.js 舞台、相机、路面、光带、贴图与几何工具
 src/worlds/    十一个世界的场景（全部是歌曲时间的纯函数；第 7–11 关共用 simple.ts，迷惑机关的位置在 deceive.ts）
-src/lab/       音乐测试场：曲谱骨架（sheet.ts）、编曲器（arrange.ts）、目录与说明（catalog.ts）、界面（lab.ts）；地图试验场界面（maplab.ts）
+src/lab/       音乐测试场：曲谱骨架（sheet.ts）、编曲器（arrange.ts）、目录与说明（catalog.ts）、界面（lab.ts）；地图试验场界面（maplab.ts）；候选曲试听（tunes.ts）
 src/trial/     地图试验场：遮挡方案（plan.ts，纯几何）、镜头方案（cameras.ts）、射线测算（measure.ts）、渲染（build.ts）、目录与说明（catalog.ts）
 src/game/      游戏主循环、角色与拾取物
 src/ui/        中英双语界面
@@ -209,6 +226,7 @@ docs/          开发提示词、关卡设计表、进度与决策、QA 报告
 - [`docs/progress.md`](docs/progress.md) — 里程碑、技术决策、各轮迭代记录（第 4 轮：轻音乐引擎与加载时间；第 5 轮：音乐测试场与迷惑关卡；第 6 轮：地图试验场）、已知限制
 - [`docs/map-design-research.md`](docs/map-design-research.md) — 第 6 轮：遮挡、镜头与难度设计的调研和试验方案
 - [`docs/map-lab.md`](docs/map-lab.md) — 地图试验场：每种遮挡和镜头的方法与技术实现，射线测算表，初步结论
+- [`docs/friends-edition-plan.md`](docs/friends-edition-plan.md) — 朋友分享版 8 关的规划草案：难度阶梯、三段式场景、曲目建议、制作规矩
 - [`docs/candidate-tunes.md`](docs/candidate-tunes.md) — 十首候选曲（`?tunes` 试听）：出处、核对情况、实测
 - [`docs/lessons.md`](docs/lessons.md) — 经验记录：查出来的问题、怎么查的、以后的规矩（第 1 条：点击音和伴奏里的旋律音不能挨得太近）
 - [`docs/music-lab.md`](docs/music-lab.md) — 音乐测试场：每种音色、编曲、点击方式的方法与技术实现，实测电平与合成用时

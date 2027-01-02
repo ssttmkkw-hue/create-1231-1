@@ -1,6 +1,9 @@
 import { planOcclusion, type OcclId, type Strength } from '../trial/plan';
 import { planCamera, type CamId } from '../trial/cameras';
 import { buildTrial, type TrialScene } from '../trial/build';
+import { planScene, type SceneId } from '../trial/scene';
+import { buildSceneView, type SceneView } from '../trial/sceneBuild';
+import { bendEvents, jumpLift } from '../render/bend';
 import * as THREE from 'three';
 import { AudioEngine, Transport } from '../audio/engine';
 import { loadMusic, musicFromScore, NotePlayer, trackMelodyGain, type LevelMusic, type TapDesign } from '../audio/music';
@@ -96,6 +99,7 @@ interface Loaded {
   uniforms: SharedUniforms;
   trial: TrialScene | null;
   trialSpec: TrialSpec | null;
+  scene: SceneView | null;
 }
 
 /** The map and camera test field: while set, the level with that id is built with these experiments on top. */
@@ -105,6 +109,9 @@ export interface TrialSpec {
   occlStrength: Strength;
   cam: CamId;
   camStrength: Strength;
+  /** How the scene itself takes part (assembled road, drops, angles, curves); 'flat' when unset. */
+  scene?: SceneId;
+  sceneStrength?: Strength;
   /** Show the route markers. */
   guide: boolean;
   /** Play by itself, to watch. */
@@ -153,6 +160,8 @@ export class Game {
   /** Cache key of the music the loaded level plays (`lab:…` while it is the lab's). */
   /** How many coming corners are marked on the road right now. */
   private markerCount = 0;
+  /** Height of the head above the road (a jump in the map test field). */
+  private lastLift = 0;
   private musicKey = '';
   /** Next turn whose tune note has not been played yet. */
   private noteCursor = 0;
@@ -360,6 +369,8 @@ export class Game {
       const tBuild = performance.now();
       const world = factory({ stage, chart, route, profile, quality: stage.quality, uniforms, clear: occl?.clear });
       const trial = occl ? buildTrial(occl, { fog: stage.scene.fog as THREE.Fog | null, road: world.road ?? null, groundY: world.groundY ?? -1 }) : null;
+      const scenePlan = trialSpec?.scene && trialSpec.scene !== 'flat' ? planScene(trialSpec.scene, trialSpec.sceneStrength ?? 2, chart, route, profile) : null;
+      const scene = scenePlan ? buildSceneView(scenePlan, route, { road: world.road ?? null }) : null;
       timing.buildMs = performance.now() - tBuild;
       this.ui.onLoading(def, 0.6, 'audio');
       const music = await musicP;
@@ -367,6 +378,7 @@ export class Game {
         world.dispose();
         disposeObject(world.group);
         trial?.dispose();
+        scene?.dispose();
         return;
       }
       if (music.score.turns.length !== chart.turns.length) throw new Error('score and chart disagree on the number of turns');
@@ -384,18 +396,24 @@ export class Game {
       const sim = new Sim(route);
       stage.scene.add(world.group, ribbon.group, head.group, pickups.mesh, markers.group, sparks.points, ripples.group);
       if (trial) stage.scene.add(trial.group);
+      if (scene) {
+        stage.scene.add(scene.group);
+        scene.tagTrail(materialsOf(ribbon.group));
+      }
       tagMaterials(stage.scene);
+      // a bent picture is not where three expects it: nothing may be culled by its flat position
+      if (scenePlan?.bends.length) stage.scene.traverse((o) => (o.frustumCulled = false));
       this.rig = new CameraRig(profile);
       this.rig.worldScale = world.cameraScale;
       this.rig.hero = world.hero ?? null;
       this.rig.setShots(camPlan?.keys ?? world.camera ?? [], (b) => route.tempo.beatToSec(b));
-      if (camPlan) this.rig.style = camPlan.style;
+      if (camPlan) this.rig.style = { ...camPlan.style, follow: scenePlan?.follow || undefined };
       if (this.dev.cam) this.rig.bias = this.dev.cam;
       this.rig.setAspect(window.innerWidth, window.innerHeight);
       stage.setCamera(this.rig.camera);
       this.sfx.chord = def.sfxChord;
       this.notes.use(music);
-      this.level = { def, chart, route, profile, transport, music, world, sim, ribbon, head, pickups, markers, sparks, ripples, uniforms, trial, trialSpec };
+      this.level = { def, chart, route, profile, transport, music, world, sim, ribbon, head, pickups, markers, sparks, ripples, uniforms, trial, trialSpec, scene };
       this.viewSong = route.startTime;
       this.phraseIndex = 0;
       this.placeAtStart();
@@ -445,6 +463,10 @@ export class Game {
     this.stage.scene.remove(lv.world.group, lv.ribbon.group, lv.head.group, lv.pickups.mesh, lv.markers.group, lv.sparks.points, lv.ripples.group);
     lv.world.dispose();
     disposeObject(lv.world.group);
+    if (lv.scene) {
+      this.stage.scene.remove(lv.scene.group);
+      lv.scene.dispose();
+    }
     if (lv.trial) {
       this.stage.scene.remove(lv.trial.group);
       lv.trial.dispose();
@@ -885,11 +907,14 @@ export class Game {
     if (state !== 'failed') lv.ribbon.update(lv.sim.trail, { x: hx, z: hz }, lv.sim.axis);
 
     const [headU, headV] = toUV(hx, hz);
+    const lift = lv.scene ? jumpLift(headU) : 0;
+    if (lv.scene) lv.head.raise(lift);
+    this.lastLift = lift;
     const mode: CameraMode = state === 'cleared' ? 'outro' : state === 'failed' ? 'fail' : state === 'ready' ? 'preview' : 'play';
     // The camera follows the journey distance, which is a function of song time only.
     const camU = state === 'failed' || state === 'cleared' ? headU : lv.profile.uAtTime(Math.max(song, lv.sim.moveStart));
     rig.update(dt, camU, mode, s.reducedMotion, song);
-    stage.aimSun(rig.focus, 36 * lv.world.cameraScale);
+    stage.aimSun(rig.flat, 36 * lv.world.cameraScale);
 
     // tall scenery on the near side of the head dissolves; the closing vista shows everything
     atmosphere.cutU = state === 'cleared' ? -1e6 : headU;
@@ -911,6 +936,7 @@ export class Game {
       cleared: state === 'cleared',
     });
     lv.trial?.update({ headX: hx, headZ: hz, headU, cameraPos: rig.camera.position, cleared: state === 'cleared' });
+    lv.scene?.update(headU, state === 'cleared');
     // the head is a lamp: brighter on the beat, out when it falls
     atmosphere.lamp.set(hx, 0.75, hz);
     atmosphere.lampColor.set(lv.world.headColor);
@@ -1076,7 +1102,8 @@ export class Game {
       energy: this.energy.charges,
       music: lv ? { ...lv.music.level, notes: lv.music.notes.size, noteCursor: this.noteCursor, turnsStarted: this.notes.turnsStarted, pickupMidi: this.notes.lastPickupMidi, melodyInTrack: !!lv.transport.melody, mode: this.save.settings.melody, design: this.tapDesign(lv), lab: this.lab && this.musicKey === `lab:${this.lab.key}` ? this.lab.key : null, outputPeak: this.dev.enabled ? this.engine.outputPeak() : null } : null,
       scenery: lv?.world.debug ?? null,
-      trial: lv?.trialSpec && lv.trial ? { ...lv.trialSpec, ...lv.trial.debug } : null,
+      bends: bendEvents().length,
+      trial: lv?.trialSpec && lv.trial ? { ...lv.trialSpec, ...lv.trial.debug, ...(lv.scene?.debug ?? {}), lift: this.lastLift, focusY: this.rig?.focus.y ?? 0 } : null,
       camera: this.rig ? { ...this.rig.last } : null,
       routePreview: this.markerCount,
       driftMs: lv?.transport.driftMs ?? null,
@@ -1102,6 +1129,15 @@ export class Game {
 }
 
 class AudioError extends Error {}
+
+function materialsOf(root: THREE.Object3D): THREE.Material[] {
+  const out = new Set<THREE.Material>();
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material;
+    if (m) for (const x of Array.isArray(m) ? m : [m]) out.add(x);
+  });
+  return [...out];
+}
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));

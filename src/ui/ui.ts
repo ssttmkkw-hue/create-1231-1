@@ -116,7 +116,8 @@ export class Ui implements UiHooks {
     if (!tr) return null;
     const d = TRIAL.occl.find((e) => e.id === tr.occl)!;
     const c = TRIAL.cams.find((e) => e.id === tr.cam)!;
-    const text = `${this.t('trialNote')} ${d.code} ${d.name[this.lang]} + ${c.code} ${c.name[this.lang]}${tr.demo ? this.t('trialDemo') : ''}`;
+    const f = tr.scene && tr.scene !== 'flat' ? TRIAL.scenes.find((e) => e.id === tr.scene) : null;
+    const text = `${this.t('trialNote')} ${d.code} ${d.name[this.lang]} + ${c.code} ${c.name[this.lang]}${f ? ` + ${f.code} ${f.name[this.lang]}` : ''}${tr.demo ? this.t('trialDemo') : ''}`;
     return el('p', { class: 'warn', id: 'trial-note' }, text);
   }
 
@@ -241,7 +242,7 @@ export class Ui implements UiHooks {
       ),
       el('div', { class: 'meta-row' }, energy, el('span', {}, this.t('atlasProgress', { n: cleared, t: LEVELS.length })), el('span', {}, `🎧 ${this.t('headphones')}`)),
       cards,
-      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.6')),
+      el('div', { class: 'foot' }, el('span', {}, 'Original & public-domain melodies · procedural 3D · no ads'), el('span', {}, 'v0.7')),
     );
     this.setScreen(screen);
   }

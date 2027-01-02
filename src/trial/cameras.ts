@@ -7,7 +7,7 @@ import type { Route } from '../core/route';
 import type { CameraKey, CameraStyle } from '../render/camera';
 import type { Strength } from './plan';
 
-export const CAM_IDS = ['fixed', 'sections', 'swing', 'cut', 'turn', 'low', 'high', 'zoom', 'orbit', 'drift', 'ahead', 'pulse'] as const;
+export const CAM_IDS = ['fixed', 'sections', 'swing', 'cut', 'turn', 'low', 'high', 'zoom', 'orbit', 'drift', 'ahead', 'pulse', 'crane'] as const;
 export type CamId = (typeof CAM_IDS)[number];
 
 export interface CamPlan {
@@ -95,6 +95,22 @@ export function planCamera(id: CamId, strength: Strength, chart: Chart, route: R
     case 'pulse':
       style.pulse = { amount: pick(strength, 0.015, 0.03, 0.05), beatAt: (song) => route.tempo.secToBeat(song) };
       break;
+    case 'crane': {
+      // a crane: low and close at the start of every phrase, rising to high and far by its middle, and down again
+      const lowP = pick(strength, -5, -8, -11);
+      const highP = pick(strength, 8, 13, 19);
+      const near = pick(strength, 0.92, 0.86, 0.8);
+      const far = pick(strength, 1.1, 1.18, 1.28);
+      keys.push({ beat: lead, pitch: lowP, dist: near });
+      for (let i = 0; i < ph.length; i++) {
+        const end = ph[i + 1] ?? chart.finishBeat;
+        if (i > 0) keys.push({ beat: ph[i], pitch: lowP, dist: near });
+        keys.push({ beat: ph[i] + (end - ph[i]) * 0.35, pitch: highP, dist: far });
+      }
+      // slow enough that the move lasts the whole half phrase
+      style.ease = 0.38;
+      break;
+    }
   }
   return { id, strength, keys, style };
 }

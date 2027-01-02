@@ -89,6 +89,16 @@ export class Head {
     this.tumble = 0;
   }
 
+  /** Height above the road while jumping a gap (cosmetic; after `update`). */
+  raise(lift: number): void {
+    if (this.falling) return;
+    this.core.position.y += lift;
+    this.halo.position.y = this.restY + lift;
+    const air = lift > 0.06;
+    this.pool.visible = !air;
+    this.contact.visible = !air;
+  }
+
   /** The block swings a quarter turn into the new direction (cosmetic). */
   turn(): void {
     this.turnT = 1;

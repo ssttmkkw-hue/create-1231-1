@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BEND_FRAGMENT, BEND_PARS_FRAGMENT, BEND_PARS_VERTEX, BEND_VERTEX, bendUniform } from './bend';
 
 /**
  * Shared air, light and distance for every fogged material in the game.
@@ -112,23 +113,29 @@ export function installAtmosphere(): void {
   installed = true;
   for (const name of ['basic', 'lambert', 'phong', 'standard', 'physical', 'toon', 'points', 'sprite'] as const) {
     const lib = (THREE.ShaderLib as unknown as Record<string, { uniforms: Record<string, THREE.IUniform> } | undefined>)[name];
-    if (lib) lib.uniforms.uAtmos = atmosphereUniform;
+    if (lib) {
+      lib.uniforms.uAtmos = atmosphereUniform;
+      lib.uniforms.uBend = bendUniform;
+    }
   }
   const C = THREE.ShaderChunk as unknown as Record<string, string>;
   C.fog_pars_vertex = /* glsl */ `
 #ifdef USE_FOG
   varying vec3 vAir;
+  ${BEND_PARS_VERTEX}
 #endif`;
   // the view matrix is rigid, so its transpose undoes the rotation: world position for every
   // material type (instanced, sprite, points) from the one variable they all have
   C.fog_vertex = /* glsl */ `
 #ifdef USE_FOG
   vAir = (mvPosition.xyz - viewMatrix[3].xyz) * mat3(viewMatrix);
+  ${BEND_VERTEX}
 #endif`;
   C.fog_pars_fragment = /* glsl */ `
 #ifdef USE_FOG
   varying vec3 vAir;
   ${AIR_GLSL}
+  ${BEND_PARS_FRAGMENT}
   float airHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float airNoise(vec2 p) {
     vec2 i = floor(p);
@@ -141,6 +148,7 @@ export function installAtmosphere(): void {
   C.opaque_fragment = /* glsl */ `
 #ifdef USE_FOG
   {
+    ${BEND_FRAGMENT}
     #ifdef ATMOS_REVEAL
     {
       // a road that appears as the head gets near: nothing beyond the front, a dither up to it
