@@ -209,6 +209,7 @@ docs/          开发提示词、关卡设计表、进度与决策、QA 报告
 - [`docs/progress.md`](docs/progress.md) — 里程碑、技术决策、各轮迭代记录（第 4 轮：轻音乐引擎与加载时间；第 5 轮：音乐测试场与迷惑关卡；第 6 轮：地图试验场）、已知限制
 - [`docs/map-design-research.md`](docs/map-design-research.md) — 第 6 轮：遮挡、镜头与难度设计的调研和试验方案
 - [`docs/map-lab.md`](docs/map-lab.md) — 地图试验场：每种遮挡和镜头的方法与技术实现，射线测算表，初步结论
+- [`docs/candidate-tunes.md`](docs/candidate-tunes.md) — 十首候选曲（`?tunes` 试听）：出处、核对情况、实测
 - [`docs/lessons.md`](docs/lessons.md) — 经验记录：查出来的问题、怎么查的、以后的规矩（第 1 条：点击音和伴奏里的旋律音不能挨得太近）
 - [`docs/music-lab.md`](docs/music-lab.md) — 音乐测试场：每种音色、编曲、点击方式的方法与技术实现，实测电平与合成用时
 - [`docs/qa-report.md`](docs/qa-report.md) — 实测证据（未测量的项目明确标注）

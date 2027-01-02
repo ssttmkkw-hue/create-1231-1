@@ -1,0 +1,212 @@
+[
+ {
+  "id": "frere",
+  "zh": "两只老虎",
+  "en": "Frère Jacques",
+  "year": "18 世纪",
+  "origin": "法国儿歌（传统）",
+  "checked": "凭记忆写出（旋律极简单，把握高）",
+  "bpm": 104,
+  "meter": "4/4",
+  "key": "C 大调",
+  "timbre": "musicbox",
+  "mood": "最简单，四个音一句，句句重复——适合做教学关",
+  "seconds": 48.7,
+  "tuneNotes": 64,
+  "notesPerSec": 1.79,
+  "shortestGapMs": 288,
+  "range": [
+   "G4",
+   "A5"
+  ]
+ },
+ {
+  "id": "xinnian",
+  "zh": "新年好",
+  "en": "Happy New Year (Oh My Darling, Clementine)",
+  "year": "1884",
+  "origin": "美国民歌 Clementine（Percy Montrose 1884），中文儿歌《新年好》用的是这个调",
+  "checked": "凭记忆写出（按通行的简谱）",
+  "bpm": 132,
+  "meter": "3/4",
+  "key": "C 大调",
+  "timbre": "glock",
+  "mood": "三拍子，轻快，每句节奏都一样——也可以做教学关或第二关",
+  "seconds": 41.6,
+  "tuneNotes": 90,
+  "notesPerSec": 2.83,
+  "shortestGapMs": 227,
+  "range": [
+   "G4",
+   "G5"
+  ]
+ },
+ {
+  "id": "auld",
+  "zh": "友谊地久天长",
+  "en": "Auld Lang Syne",
+  "year": "1788",
+  "origin": "苏格兰民歌（传统曲调）",
+  "checked": "凭记忆写出（五声音阶旋律，把握高）",
+  "bpm": 88,
+  "meter": "4/4",
+  "key": "C 大调",
+  "timbre": "celesta",
+  "mood": "舒缓、温暖，附点节奏；五声音阶，八音盒音色很合适",
+  "seconds": 56.8,
+  "tuneNotes": 56,
+  "notesPerSec": 1.35,
+  "shortestGapMs": 341,
+  "range": [
+   "G4",
+   "C6"
+  ]
+ },
+ {
+  "id": "sakura",
+  "zh": "樱花",
+  "en": "Sakura Sakura",
+  "year": "江户时代",
+  "origin": "日本传统民谣",
+  "checked": "凭记忆写出（音阶只有五个音，把握高）",
+  "bpm": 76,
+  "meter": "4/4",
+  "key": "A 小调（都节音阶）",
+  "timbre": "zither",
+  "mood": "慢、空灵、带一点东方的忧伤；适合安静的关或有雾、有遮挡的关",
+  "seconds": 58.8,
+  "tuneNotes": 50,
+  "notesPerSec": 1.22,
+  "shortestGapMs": 395,
+  "range": [
+   "B4",
+   "C6"
+  ]
+ },
+ {
+  "id": "silent",
+  "zh": "平安夜",
+  "en": "Silent Night (Stille Nacht)",
+  "year": "1818",
+  "origin": "Franz Xaver Gruber 曲（奥地利）",
+  "checked": "与 Mutopia 乐谱逐音核对",
+  "bpm": 100,
+  "meter": "3/4",
+  "key": "C 大调",
+  "timbre": "celesta",
+  "mood": "摇篮曲一样的三拍子，很慢很静；适合雪景或夜景",
+  "seconds": 53.5,
+  "tuneNotes": 46,
+  "notesPerSec": 1.16,
+  "shortestGapMs": 300,
+  "range": [
+   "C5",
+   "F6"
+  ]
+ },
+ {
+  "id": "canon",
+  "zh": "D 大调卡农",
+  "en": "Canon in D",
+  "year": "约 1680",
+  "origin": "Johann Pachelbel 曲（德国）",
+  "checked": "与 Mutopia 乐谱（第一小提琴）逐音核对；只取开头最熟悉的三段",
+  "bpm": 84,
+  "meter": "4/4",
+  "key": "D 大调",
+  "timbre": "musicbox",
+  "mood": "先是一拍一个音的长句，再变成两倍密的流动句——天然的“前段简单、中段变化”",
+  "seconds": 53.6,
+  "tuneNotes": 64,
+  "notesPerSec": 1.91,
+  "shortestGapMs": 179,
+  "range": [
+   "B4",
+   "A6"
+  ]
+ },
+ {
+  "id": "lullaby",
+  "zh": "摇篮曲（勃拉姆斯）",
+  "en": "Brahms' Lullaby (Wiegenlied, Op. 49 No. 4)",
+  "year": "1868",
+  "origin": "Johannes Brahms 曲（德国）",
+  "checked": "与 Mutopia 乐谱逐音核对（两处装饰音按通行唱法简化）",
+  "bpm": 92,
+  "meter": "3/4",
+  "key": "C 大调",
+  "timbre": "musicbox",
+  "mood": "八音盒里最常见的曲子；三拍子，摇晃感",
+  "seconds": 42.1,
+  "tuneNotes": 51,
+  "notesPerSec": 1.7,
+  "shortestGapMs": 326,
+  "range": [
+   "C5",
+   "C6"
+  ]
+ },
+ {
+  "id": "minuet",
+  "zh": "G 大调小步舞曲",
+  "en": "Minuet in G (BWV Anh. 114)",
+  "year": "约 1725",
+  "origin": "Christian Petzold 曲，收在《安娜·玛格达莱娜·巴赫笔记本》（过去署名巴赫）",
+  "checked": "与 Mutopia 乐谱逐音核对",
+  "bpm": 116,
+  "meter": "3/4",
+  "key": "G 大调",
+  "timbre": "celesta",
+  "mood": "端正、明亮的三拍子；“一个长音 + 一串跑动”的句型，跑动可以整串交给点击（中高难度）或整串放伴奏",
+  "seconds": 56.0,
+  "tuneNotes": 126,
+  "notesPerSec": 2.62,
+  "shortestGapMs": 259,
+  "range": [
+   "D5",
+   "B6"
+  ]
+ },
+ {
+  "id": "nachtmusik",
+  "zh": "小夜曲（莫扎特）",
+  "en": "Eine kleine Nachtmusik, K. 525 (opening)",
+  "year": "1787",
+  "origin": "W. A. Mozart 曲（奥地利）",
+  "checked": "与 Mutopia 乐谱（第一小提琴）核对；颤音和倚音按八音盒能弹的样子简化",
+  "bpm": 126,
+  "meter": "4/4",
+  "key": "G 大调",
+  "timbre": "piano",
+  "mood": "精神、跳跃，开头一响就认得；速度快，适合放在后半的关",
+  "seconds": 41.0,
+  "tuneNotes": 88,
+  "notesPerSec": 2.72,
+  "shortestGapMs": 238,
+  "range": [
+   "E4",
+   "D6"
+  ]
+ },
+ {
+  "id": "cancan",
+  "zh": "康康舞曲",
+  "en": "Can-Can (Galop infernal, from Orphée aux enfers)",
+  "year": "1858",
+  "origin": "Jacques Offenbach 曲（法国）",
+  "checked": "凭记忆写出（只取最熟悉的主句，反复四遍）",
+  "bpm": 138,
+  "meter": "4/4",
+  "key": "C 大调",
+  "timbre": "glock",
+  "mood": "最快最闹，压轴用；“两下重拍 + 一串下行”的句型",
+  "seconds": 37.8,
+  "tuneNotes": 104,
+  "notesPerSec": 3.77,
+  "shortestGapMs": 217,
+  "range": [
+   "C5",
+   "C6"
+  ]
+ }
+]

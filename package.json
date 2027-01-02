@@ -20,7 +20,9 @@
     "music:render": "vitest run tests/tools/render-music.test.ts",
     "music:meter": "npm run music:render && python3 tools/music/meter.py",
     "lab:doc": "vitest run tests/tools/lab-doc.test.ts",
-    "map:doc": "vitest run tests/tools/map-doc.test.ts"
+    "map:doc": "vitest run tests/tools/map-doc.test.ts",
+    "tunes:render": "python3 tools/music/candidates.py && vitest run tests/tools/render-candidates.test.ts",
+    "tunes": "npm run tunes:render && python3 tools/music/encode_tunes.py"
   },
   "dependencies": {
     "three": "^0.171.0"

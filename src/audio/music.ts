@@ -123,6 +123,56 @@ export const trackMelodyGain = (d: TapDesign): number => (d === 'tap' || d === '
 export const REWARD_WINDOW_SEC = 0.045;
 
 /**
+ * Pitch classes of the chord sounding at `t` (s). A score may carry its chord chart (`harmony`); one that
+ * does not is read from what its accompaniment has struck in the last moments, most recent first.
+ */
+export function chordAt(score: LightScore, t: number): number[] {
+  if (score.harmony?.length) {
+    let cur = score.harmony[0][1];
+    for (const [at, pcs] of score.harmony) {
+      if (at > t + 0.02) break;
+      cur = pcs;
+    }
+    return cur;
+  }
+  const weight = new Map<number, number>();
+  for (const n of score.notes) {
+    if (n[1] > t + 0.06) break;
+    if (n[0] === score.lead || score.voices[n[0]]?.timbre === 'tick') continue;
+    const age = Math.max(0, t - n[1]);
+    if (age > 2.4) continue;
+    // the newest notes say most; an arpeggio spells its chord over a beat or two, so older ones still count
+    const w = Math.exp(-age / 0.8) * n[4];
+    weight.set(n[3] % 12, (weight.get(n[3] % 12) ?? 0) + w);
+  }
+  const ranked = [...weight.entries()].sort((x, y) => y[1] - x[1]);
+  return ranked.filter((e) => e[1] >= ranked[0][1] * 0.25).slice(0, 3).map((e) => e[0]);
+}
+
+/**
+ * The note a pickup adds: a tone of the chord near an octave above the last tune note, and if the chord
+ * allows a different one from it, so that collecting adds to the harmony instead of repeating the tune.
+ */
+export function pickupPitch(chord: number[], lastMidi: number): number {
+  const aim = lastMidi + 12;
+  if (!chord.length) return aim;
+  const others = chord.filter((pc) => pc !== lastMidi % 12);
+  const pcs = others.length ? others : chord;
+  let best = aim;
+  let far = Infinity;
+  for (let m = aim - 7; m <= aim + 7; m++) {
+    if (!pcs.includes(((m % 12) + 12) % 12)) continue;
+    // on a tie the lower tone: it sits closer to the tune
+    const d = Math.abs(m - aim) + (m > aim ? 0.1 : 0);
+    if (d < far) {
+      far = d;
+      best = m;
+    }
+  }
+  return best;
+}
+
+/**
  * Plays single notes of the tune: the note a tap answers, the sparkle of a pickup, the closing chord.
  * They go through the music bus, because they are part of the music.
  */
@@ -215,9 +265,26 @@ export class NotePlayer {
     if (started) this.turnsStarted++;
   }
 
-  /** A pickup answers with the last tune note an octave up: always in tune with what was just played. */
-  sparkle(): void {
-    if (this.lastMidi) this.start(this.lastMidi, 0, 0.22, 2);
+  /** Pitch of the most recent pickup note (for the debug snapshot and the browser tests). */
+  lastPickupMidi = 0;
+
+  /**
+   * A pickup adds a tone of the chord sounding at song time `songSec`, about an octave above the last
+   * tune note (see pickupPitch). It is played from the nearest prepared note, retuned.
+   */
+  sparkle(songSec: number): void {
+    const music = this.music;
+    if (!music || !this.lastMidi) return;
+    const target = pickupPitch(chordAt(music.score, songSec), this.lastMidi);
+    let src = 0;
+    for (const key of music.notes.keys()) {
+      if (key % 1024) continue;
+      const midi = key / 1024;
+      if (!src || Math.abs(midi - (target - 12)) < Math.abs(src - (target - 12))) src = midi;
+    }
+    if (!src) return;
+    this.lastPickupMidi = target;
+    this.start(src, 0, 0.24, 2 ** ((target - src) / 12));
   }
 
   /** The closing chord, rolled upwards. */

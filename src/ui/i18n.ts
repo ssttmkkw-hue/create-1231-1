@@ -62,6 +62,7 @@ const STR = {
   labOpen: { zh: '音乐测试场', en: 'Music lab' },
   labHint: { zh: '试验音色、编曲、点击方式，以及遮挡与镜头', en: 'Try instruments, arrangements, tap designs, occlusion and camera work' },
   mapLabOpen: { zh: '地图试验场', en: 'Map lab' },
+  tunesOpen: { zh: '候选曲试听', en: 'Candidate tunes' },
   trialNote: { zh: '地图试验场：', en: 'Map lab:' },
   trialDemo: { zh: '（自动演示，点“开始”后自己走）', en: ' (demo: it plays itself after “begin”)' },
   clearPractice: { zh: '练习完成（不计入通关）', en: 'Practice run complete (not a clear)' },

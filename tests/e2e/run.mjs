@@ -7,7 +7,7 @@
 // normal play has no autoplay. Frame timings measured here come from a software GPU and
 // say nothing about phones: they are recorded as measured, with that caveat in the report.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -868,6 +868,57 @@ const tests = {
     });
     check('maplab: opens from its own address and fits a landscape phone', fits && wide.errors.length === 0, wide.errors.slice(0, 2).join(' | '));
     await wide.context.close();
+  },
+
+  // ------------------------------------------------------------------ candidate tunes to listen to
+  async tunes() {
+    const { page, context, errors } = await open(VIEWPORTS.portrait, 'dev&q=low&overlay=0&nostall');
+    check('tunes: the title screen has a way in', !!(await page.$('#open-tunes')), '');
+    await page.click('#open-tunes');
+    await page.waitForSelector('[data-tune]');
+    const cards = await page.evaluate(() => ({
+      n: document.querySelectorAll('[data-tune]').length,
+      texts: [...document.querySelectorAll('[data-tune]')].every((c) => c.querySelectorAll('p').length === 4 && c.querySelector('[data-play-tune]') && c.querySelector('[data-download]')),
+    }));
+    check('tunes: ten candidates, each with its source, how it was checked, play and download', cards.n === 10 && cards.texts, JSON.stringify(cards));
+    await shot(page, 'tunes-portrait');
+    await page.click('[data-play-tune="auld"]');
+    await page.waitForSelector('#tunes[data-playing="auld"]', { timeout: 60000 });
+    const lvl = await page.evaluate(async () => {
+      const a = window.__atlas.engine;
+      const an = a.ctx.createAnalyser();
+      a.musicGain.connect(an);
+      const buf = new Float32Array(2048);
+      let peak = 0;
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        an.getFloatTimeDomainData(buf);
+        for (const v of buf) peak = Math.max(peak, Math.abs(v));
+      }
+      a.musicGain.disconnect(an);
+      return { peak, snap: window.__tunes.snapshot() };
+    });
+    check('tunes: a tune is rendered and sounds', lvl.peak > 0.02 && lvl.snap.playing === 'auld', `peak=${lvl.peak.toFixed(3)} ${JSON.stringify(lvl.snap)}`);
+    await page.click('[data-play-tune="auld"]');
+    const stopped = await page.evaluate(() => window.__tunes.snapshot().playing);
+    check('tunes: the same button stops it', stopped === null, String(stopped));
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('[data-download="frere"]')]);
+    const file = await download.path();
+    const size = file ? statSync(file).size : 0;
+    const head = file ? readFileSync(file).subarray(0, 12).toString('latin1') : '';
+    check('tunes: download gives a WAV file of the whole tune', /^RIFF....WAVE/s.test(head) && size > 2_000_000 && download.suggestedFilename() === 'T01-frere.wav', `${download.suggestedFilename()} ${size} bytes`);
+    await page.click('[data-vote="canon:1"]');
+    await page.click('[data-vote="cancan:-1"]');
+    const notes = await page.inputValue('#tunes-feedback');
+    check('tunes: marks are summed up as text to copy', /👍 T6/.test(notes) && /👎 T10/.test(notes), notes.replace(/\n/g, ' / '));
+    await page.click('#tunes-back');
+    await page.waitForSelector('[data-play]');
+    check('tunes: no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    await context.close();
+    const direct = await open(VIEWPORTS.landscape, 'tunes&dev&q=low&overlay=0&nostall', null, '[data-tune]');
+    const kept = await direct.page.evaluate(() => document.querySelectorAll('[data-tune]').length);
+    check('tunes: opens from its own address', kept === 10 && direct.errors.length === 0, String(kept));
+    await direct.context.close();
   },
 
   // ------------------------------------------------------------------ latency calibration

@@ -283,3 +283,9 @@ body.reduced .title::before, body.reduced .thumb * { animation: none !important;
 }
 
 .sheet p.warn { color: #ffd890; font-size: 12.5px; line-height: 1.5; border-left: 2px solid #ffd890; padding-left: 8px; }
+
+.tunes .lab-head h1 { flex: 1; }
+.tunes .lab-card { cursor: default; }
+.tunes .lab-card .lab-buttons { margin-top: 10px; }
+.tunes .lab-card .lab-buttons .chip-btn { flex: 1 1 0; height: 40px; }
+.lab-gap { flex: 0 0 4px; }

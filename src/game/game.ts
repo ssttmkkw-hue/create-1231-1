@@ -726,8 +726,8 @@ export class Game {
         const p = lv.route.pickups[ev.id];
         lv.pickups.take(ev.id);
         lv.sparks.burst(p.x, 0.6, p.z, lv.world.pickupColor, 16, 2.8);
-        // not on top of a tune note: the sparkle answers it
-        if (!lv.route.turnTimes.some((t) => Math.abs(t - ev.t) < 0.09)) this.notes.sparkle();
+        // not on top of a tune note; it adds a tone of the chord sounding there
+        if (!lv.route.turnTimes.some((t) => Math.abs(t - ev.t) < 0.09)) this.notes.sparkle(ev.t);
         break;
       }
       case 'fail': {
@@ -1074,7 +1074,7 @@ export class Game {
       pickupsTotal: lv?.route.pickups.length ?? 0,
       turns: lv ? lv.sim.trail.length - 1 : 0,
       energy: this.energy.charges,
-      music: lv ? { ...lv.music.level, notes: lv.music.notes.size, noteCursor: this.noteCursor, turnsStarted: this.notes.turnsStarted, melodyInTrack: !!lv.transport.melody, mode: this.save.settings.melody, design: this.tapDesign(lv), lab: this.lab && this.musicKey === `lab:${this.lab.key}` ? this.lab.key : null, outputPeak: this.dev.enabled ? this.engine.outputPeak() : null } : null,
+      music: lv ? { ...lv.music.level, notes: lv.music.notes.size, noteCursor: this.noteCursor, turnsStarted: this.notes.turnsStarted, pickupMidi: this.notes.lastPickupMidi, melodyInTrack: !!lv.transport.melody, mode: this.save.settings.melody, design: this.tapDesign(lv), lab: this.lab && this.musicKey === `lab:${this.lab.key}` ? this.lab.key : null, outputPeak: this.dev.enabled ? this.engine.outputPeak() : null } : null,
       scenery: lv?.world.debug ?? null,
       trial: lv?.trialSpec && lv.trial ? { ...lv.trialSpec, ...lv.trial.debug } : null,
       camera: this.rig ? { ...this.rig.last } : null,

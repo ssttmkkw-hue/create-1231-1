@@ -38,6 +38,8 @@ export interface LightScore {
   turns: TurnNote[];
   /** Extra pitches to prepare as single notes (the final chord, for the clear flourish). */
   chord?: number[];
+  /** The chord under each stretch of the music, by start time: [timeSec, pitch classes]. Optional: see chordAt. */
+  harmony?: [number, number[]][];
   /** Echo on everything that is sent to the room: repeats `sec` apart, each `feedback` times the last. */
   echo?: { sec: number; feedback: number; mix: number };
   /** Extra single sounds a tap may trigger, for the tap designs of the music lab. */

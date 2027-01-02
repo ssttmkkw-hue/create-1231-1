@@ -8,6 +8,7 @@ import type { Game, HudState, ReadyInfo, RunSummary, UiHooks } from '../game/gam
 import { LEVELS, type LevelDef } from '../levels';
 import type { Lab } from '../lab/lab';
 import type { MapLab } from '../lab/maplab';
+import type { Tunes } from '../lab/tunes';
 import { TRIAL } from '../trial/catalog';
 import { tr, type Lang, type StrKey } from './i18n';
 import { THUMBS } from './thumbs';
@@ -51,6 +52,7 @@ export class Ui implements UiHooks {
   private calibrating: (() => void) | null = null;
   private lab: Lab | null = null;
   private mapLab: MapLab | null = null;
+  private tunes: Tunes | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -63,6 +65,7 @@ export class Ui implements UiHooks {
     document.body.classList.toggle('reduced', game.save.settings.reducedMotion);
     const q = new URLSearchParams(location.search);
     if (q.has('maplab')) void this.showMapLab();
+    else if (q.has('tunes')) void this.showTunes();
     else if (q.has('lab')) void this.showLab();
     else this.showTitle();
     if (game.saveRecovered) this.toast(this.t('saveRecovered'));
@@ -85,6 +88,10 @@ export class Ui implements UiHooks {
     if (this.mapLab && node !== this.mapLab.node) {
       this.mapLab.dispose();
       this.mapLab = null;
+    }
+    if (this.tunes && node !== this.tunes.node) {
+      this.tunes.dispose();
+      this.tunes = null;
     }
     this.screen?.remove();
     this.screen = node;
@@ -156,6 +163,21 @@ export class Ui implements UiHooks {
     this.mapLab = lab;
   }
 
+  /** Candidate tunes for future levels, to listen to and download: loaded on first use. */
+  async showTunes(): Promise<void> {
+    window.clearInterval(this.energyTimer);
+    this.setModal(null);
+    this.hud?.remove();
+    this.hud = null;
+    document.body.classList.remove('playing');
+    const { Tunes } = await import('../lab/tunes');
+    if (this.game.state !== 'title') return;
+    const page = new Tunes(this.game, this.lang, () => this.showTitle());
+    (window as unknown as { __tunes?: Tunes }).__tunes = page;
+    this.setScreen(page.node);
+    this.tunes = page;
+  }
+
   showTitle(): void {
     // a level started from a lab returns to that lab
     if (this.game.trial) {
@@ -214,6 +236,7 @@ export class Ui implements UiHooks {
         { class: 'lab-entry' },
         this.button(`🎵 ${this.t('labOpen')}`, () => void this.showLab(), 'chip-btn', { id: 'open-lab' }),
         this.button(`🗺 ${this.t('mapLabOpen')}`, () => void this.showMapLab(), 'chip-btn', { id: 'open-maplab' }),
+        this.button(`🎼 ${this.t('tunesOpen')}`, () => void this.showTunes(), 'chip-btn', { id: 'open-tunes' }),
         el('span', {}, this.t('labHint')),
       ),
       el('div', { class: 'meta-row' }, energy, el('span', {}, this.t('atlasProgress', { n: cleared, t: LEVELS.length })), el('span', {}, `🎧 ${this.t('headphones')}`)),
