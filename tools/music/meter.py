@@ -13,6 +13,11 @@ Nobody listens here; these numbers stand in for ears and say only what they meas
   tuneOverAccompDb       level of the tune (all notes of the lead voice) over the accompaniment
   tapShareOfTune         share of the tune's notes that a tap plays (the rest the track plays)
   onsetsPerSec           struck notes per second in the score (light scores only)
+  handoffMinMs           shortest gap between a tune note the track plays and a neighbouring tune
+                         note a tap plays. A tap note sounds late by the device's output delay and
+                         the player's own error, so a short gap turns that lateness into a limp
+  handoffsUnder300ms     how many such neighbours are closer than 300 ms (0 is the aim for a level
+                         whose taps play the tune; see docs/lessons.md)
 """
 import json
 import os
@@ -89,10 +94,14 @@ def main():
         struck = [n for n in score['notes'] if first <= n[1] <= last]
         m['onsetsPerSec'] = round((len(struck) + len(score['turns'])) / (last - first), 2)
         m['tapShareOfTune'] = round(len(score['turns']) / (len(score['turns']) + sum(1 for n in score['notes'] if n[0] == score['lead'])), 2)
+        tune_events = sorted([(n[1], 0) for n in score['notes'] if n[0] == score['lead']] + [(t[0], 1) for t in score['turns']])
+        gaps = [b[0] - a[0] for a, b in zip(tune_events, tune_events[1:]) if a[1] != b[1] and b[0] - a[0] > 0.01]
+        m['handoffMinMs'] = round(min(gaps) * 1000) if gaps else None
+        m['handoffsUnder300ms'] = sum(1 for g in gaps if g < 0.3)
         m['voices'] = [f"{v['name']}: {v['timbre']}" for v in score['voices']]
         m.update({k: info[k] for k in ('scoreBytes', 'renderMs', 'trackNotes', 'turnNotes', 'tapPitches')})
         out['levels'][lid] = m
-        print(lid, {k: m[k] for k in ('lufs', 'truePeakDb', 'crestDb', 'flatness2to10k', 'centroidHz', 'tuneOverAccompDb', 'onsetsPerSec', 'tapShareOfTune')}, m['bands'])
+        print(lid, {k: m[k] for k in ('lufs', 'truePeakDb', 'crestDb', 'flatness2to10k', 'centroidHz', 'tuneOverAccompDb', 'onsetsPerSec', 'tapShareOfTune', 'handoffMinMs', 'handoffsUnder300ms')}, m['bands'])
     with open(os.path.join(ROOT, 'docs', 'music', 'light-measurements.json'), 'w') as f:
         json.dump(out, f, indent=1)
 

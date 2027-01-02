@@ -20,6 +20,8 @@
    "tuneOverAccompDb": 8.4,
    "onsetsPerSec": 5.06,
    "tapShareOfTune": 0.87,
+   "handoffMinMs": 227,
+   "handoffsUnder300ms": 3,
    "voices": [
     "lead: glass",
     "analog_bass: bass",
@@ -27,7 +29,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11650,
-   "renderMs": 1819,
+   "renderMs": 1623,
    "trackNotes": 307,
    "turnNotes": 114,
    "tapPitches": 20
@@ -51,13 +53,15 @@
    "tuneOverAccompDb": 8.7,
    "onsetsPerSec": 8.9,
    "tapShareOfTune": 0.42,
+   "handoffMinMs": 114,
+   "handoffsUnder300ms": 127,
    "voices": [
     "lead: piano",
     "left: pianoAcc",
     "count-in: tick"
    ],
    "scoreBytes": 12660,
-   "renderMs": 1915,
+   "renderMs": 1909,
    "trackNotes": 407,
    "turnNotes": 114,
    "tapPitches": 11
@@ -81,6 +85,8 @@
    "tuneOverAccompDb": 8.6,
    "onsetsPerSec": 3.97,
    "tapShareOfTune": 0.64,
+   "handoffMinMs": 312,
+   "handoffsUnder300ms": 0,
    "voices": [
     "lead: celesta",
     "piano_left: felt",
@@ -89,7 +95,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 7509,
-   "renderMs": 855,
+   "renderMs": 901,
    "trackNotes": 229,
    "turnNotes": 65,
    "tapPitches": 16
@@ -113,13 +119,15 @@
    "tuneOverAccompDb": 8.3,
    "onsetsPerSec": 4.27,
    "tapShareOfTune": 0.46,
+   "handoffMinMs": 250,
+   "handoffsUnder300ms": 128,
    "voices": [
     "lead: musicbox",
     "harp: harp",
     "count-in: tick"
    ],
    "scoreBytes": 6960,
-   "renderMs": 803,
+   "renderMs": 903,
    "trackNotes": 221,
    "turnNotes": 87,
    "tapPitches": 10
@@ -143,6 +151,8 @@
    "tuneOverAccompDb": 7.4,
    "onsetsPerSec": 5.7,
    "tapShareOfTune": 0.78,
+   "handoffMinMs": 259,
+   "handoffsUnder300ms": 3,
    "voices": [
     "lead: marimba",
     "analog_bass: bass",
@@ -151,7 +161,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 12209,
-   "renderMs": 1003,
+   "renderMs": 984,
    "trackNotes": 346,
    "turnNotes": 86,
    "tapPitches": 14
@@ -175,6 +185,8 @@
    "tuneOverAccompDb": 7.6,
    "onsetsPerSec": 4.67,
    "tapShareOfTune": 0.76,
+   "handoffMinMs": 357,
+   "handoffsUnder300ms": 0,
    "voices": [
     "lead: kalimba",
     "harp: harp",
@@ -182,7 +194,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 9997,
-   "renderMs": 1061,
+   "renderMs": 1019,
    "trackNotes": 287,
    "turnNotes": 73,
    "tapPitches": 9
@@ -206,6 +218,8 @@
    "tuneOverAccompDb": 7.2,
    "onsetsPerSec": 5.07,
    "tapShareOfTune": 0.58,
+   "handoffMinMs": 341,
+   "handoffsUnder300ms": 0,
    "voices": [
     "lead: zither",
     "harp: harp",
@@ -215,7 +229,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11380,
-   "renderMs": 1251,
+   "renderMs": 1261,
    "trackNotes": 318,
    "turnNotes": 80,
    "tapPitches": 10
@@ -239,6 +253,8 @@
    "tuneOverAccompDb": 8.4,
    "onsetsPerSec": 5.8,
    "tapShareOfTune": 0.49,
+   "handoffMinMs": 179,
+   "handoffsUnder300ms": 139,
    "voices": [
     "lead: guitar",
     "bass: pizz",
@@ -246,7 +262,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 12632,
-   "renderMs": 1016,
+   "renderMs": 1001,
    "trackNotes": 341,
    "turnNotes": 127,
    "tapPitches": 17
@@ -270,6 +286,8 @@
    "tuneOverAccompDb": 8.0,
    "onsetsPerSec": 6.35,
    "tapShareOfTune": 0.64,
+   "handoffMinMs": 268,
+   "handoffsUnder300ms": 10,
    "voices": [
     "lead: celesta",
     "harp: harp",
@@ -277,7 +295,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 13295,
-   "renderMs": 1258,
+   "renderMs": 1231,
    "trackNotes": 393,
    "turnNotes": 87,
    "tapPitches": 11
@@ -301,6 +319,8 @@
    "tuneOverAccompDb": 8.0,
    "onsetsPerSec": 5.25,
    "tapShareOfTune": 0.86,
+   "handoffMinMs": 238,
+   "handoffsUnder300ms": 11,
    "voices": [
     "lead: glock",
     "pizz_bass: bass",
@@ -308,7 +328,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 11150,
-   "renderMs": 950,
+   "renderMs": 900,
    "trackNotes": 283,
    "turnNotes": 120,
    "tapPitches": 10
@@ -332,6 +352,8 @@
    "tuneOverAccompDb": 7.7,
    "onsetsPerSec": 5.19,
    "tapShareOfTune": 0.79,
+   "handoffMinMs": 288,
+   "handoffsUnder300ms": 3,
    "voices": [
     "lead: musicbox",
     "piano_left: harp",
@@ -340,7 +362,7 @@
     "count-in: tick"
    ],
    "scoreBytes": 10325,
-   "renderMs": 992,
+   "renderMs": 929,
    "trackNotes": 282,
    "turnNotes": 85,
    "tapPitches": 14
